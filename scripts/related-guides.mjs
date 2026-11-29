@@ -67,6 +67,7 @@ const TAGS = {
   'kom-jaiyay-gavir-palan-labh': ['dairy', 'management'],
   'goru-motatajakoron-khaddo-talika': ['beef', 'feeding'],
   'qurbani-goru-motatajakoron-porikolpona': ['beef', 'management'],
+  'kena-goru-anar-por-prothom-3-soptaho': ['beef', 'management'],
   'goru-motatajakoron-dainik-ojon-briddhi': ['beef', 'feeding'],
   'gorur-ojon-mapar-niyom': ['management', 'feeding'],
   'gorur-khamar-shuru-korar-upay': ['management', 'cost'],

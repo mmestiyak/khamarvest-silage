@@ -6,7 +6,14 @@
     <atom:link href="https://silage.khamarvest.com/feed.xml" rel="self" type="application/rss+xml"/>
     <description>ভুট্টা সাইলেজ, গরুর খাদ্য ও খামার ব্যবস্থাপনা নিয়ে বাংলা গাইড।</description>
     <language>bn-BD</language>
-    <lastBuildDate>Sat, 07 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 29 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>কোরবানির গরু বাড়িতে আনার পর: প্রথম ৩ সপ্তাহের নিয়ম</title>
+      <link>https://silage.khamarvest.com/blog/kena-goru-anar-por-prothom-3-soptaho</link>
+      <guid isPermaLink="true">https://silage.khamarvest.com/blog/kena-goru-anar-por-prothom-3-soptaho</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
+      <description>হাট থেকে গরু আনার পর প্রথম ৩ সপ্তাহে কী খাওয়াবেন: আগে আঁশ ও পানি, কত দিনে খাবার বাড়বে, আলাদা রাখার সময় আর কখন ভেটকে ডাকবেন। এক্সটেনশন গবেষণার সূত্রসহ।</description>
+    </item>
     <item>
       <title>সাইলেজ কত দিনে তৈরি হয়: কখন খুলবেন, কীভাবে বুঝবেন</title>
       <link>https://silage.khamarvest.com/blog/silage-koto-dine-toiri-hoy</link>
@@ -174,13 +181,6 @@
       <guid isPermaLink="true">https://silage.khamarvest.com/blog/danadar-khaddo-goru-ration</guid>
       <pubDate>Tue, 15 Sep 2026 00:00:00 GMT</pubDate>
       <description>দানাদার খাদ্য আসলে কী, সাইলেজের সাথে কেন লাগে, দুধের পরিমাণ অনুযায়ী দৈনিক কত কেজি, শক্তি ও প্রোটিনের উপাদান কী কী, নিজে মেশানোর নিয়ম এবং যে ভুলগুলোতে খরচ বাড়ে।</description>
-    </item>
-    <item>
-      <title>সাইলেজের পুষ্টিমান: DM, CP, TDN ও সংখ্যা যাচাই</title>
-      <link>https://silage.khamarvest.com/blog/silage-pushtiman-dm-cp-tdn</link>
-      <guid isPermaLink="true">https://silage.khamarvest.com/blog/silage-pushtiman-dm-cp-tdn</guid>
-      <pubDate>Tue, 15 Sep 2026 00:00:00 GMT</pubDate>
-      <description>সাইলেজের বিজ্ঞাপনে লেখা ড্রাই ম্যাটার, ক্রুড প্রোটিন ও TDN আসলে কী বোঝায়, ভুট্টা সাইলেজের প্রকাশিত সাধারণ মান কত, আর ল্যাব রিপোর্ট ছাড়া কোনো সংখ্যাকে কেন স্পেসিফিকেশন বলা যায় না।</description>
     </item>
   </channel>
 </rss>
