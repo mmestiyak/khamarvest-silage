@@ -6,7 +6,14 @@
     <atom:link href="https://silage.khamarvest.com/feed.xml" rel="self" type="application/rss+xml"/>
     <description>ভুট্টা সাইলেজ, গরুর খাদ্য ও খামার ব্যবস্থাপনা নিয়ে বাংলা গাইড।</description>
     <language>bn-BD</language>
-    <lastBuildDate>Sun, 29 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 30 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>ভুসি ও কুঁড়ায় প্রোটিন কত: গম, চাল, খেসারি ও মসুরের হিসাব</title>
+      <link>https://silage.khamarvest.com/blog/vushi-kunra-protein-koto</link>
+      <guid isPermaLink="true">https://silage.khamarvest.com/blog/vushi-kunra-protein-koto</guid>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
+      <description>গমের ভুসিতে কত পার্সেন্ট প্রোটিন থাকে? বাংলাদেশের ল্যাব নমুনায় ১২.৬-১৫.৮%। চালের কুঁড়ায় তুষ মেশালে ৭-৯%। খেসারি ও মসুর ভুসির প্রোটিন, ব্যাগ দেখে কেনার নিয়ম আর খৈলের সাথে হিসাব, সূত্রসহ।</description>
+    </item>
     <item>
       <title>কোরবানির গরু বাড়িতে আনার পর: প্রথম ৩ সপ্তাহের নিয়ম</title>
       <link>https://silage.khamarvest.com/blog/kena-goru-anar-por-prothom-3-soptaho</link>
@@ -174,13 +181,6 @@
       <guid isPermaLink="true">https://silage.khamarvest.com/blog/silage-kothay-pawa-jay</guid>
       <pubDate>Wed, 16 Sep 2026 00:00:00 GMT</pubDate>
       <description>বাংলাদেশে সাইলেজ পাওয়ার তিনটি উপায়, বিক্রেতা খুঁজবেন কোথায়, যোগাযোগের পর কোন ৭টি প্রশ্ন করবেন, দাম কীভাবে যাচাই করবেন এবং টাকা দেওয়ার আগে কী কী দেখে নেবেন।</description>
-    </item>
-    <item>
-      <title>গরুর দানাদার খাবার তৈরির নিয়ম: উপাদান ও ৩:২ অনুপাত</title>
-      <link>https://silage.khamarvest.com/blog/danadar-khaddo-goru-ration</link>
-      <guid isPermaLink="true">https://silage.khamarvest.com/blog/danadar-khaddo-goru-ration</guid>
-      <pubDate>Tue, 15 Sep 2026 00:00:00 GMT</pubDate>
-      <description>দানাদার খাদ্য আসলে কী, সাইলেজের সাথে কেন লাগে, দুধের পরিমাণ অনুযায়ী দৈনিক কত কেজি, শক্তি ও প্রোটিনের উপাদান কী কী, নিজে মেশানোর নিয়ম এবং যে ভুলগুলোতে খরচ বাড়ে।</description>
     </item>
   </channel>
 </rss>
