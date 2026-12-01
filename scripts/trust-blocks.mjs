@@ -321,17 +321,7 @@ const guides = [
   ...(await readdir(join(PAGES, 'blog'))).filter((f) => f.endsWith('.astro') && f.includes('silage') && f !== 'index.astro').map((f) => `blog/${f}`),
   'vutta-silage-prothombar-khawano-rules.astro',
 ];
-for (const file of guides) {
-  changed += await update(file, (h) => {
-    h = strip(h, 'mid-guide');
-    const body = h.indexOf('<article');
-    if (body < 0) return h;
-    const ids = [...h.slice(body).matchAll(/[ \t]*<h2 id="/g)];
-    if (ids.length < 4) return h; // too short for a mid-page box
-    const at = body + ids[2].index;
-    return h.slice(0, at) + block('mid-guide', midGuide) + '\n\n' + h.slice(at);
-  });
-}
+// mid-guide is now src/components/MidGuide.astro (Phase 3); nothing to inject.
 
 for (const file of ADVANCE_GUIDES) {
   changed += await update(file, (h) => before(strip(h, 'advance-booking'), /[ \t]*<!-- faq:start -->/, block('advance-booking', advanceGuide), file));
