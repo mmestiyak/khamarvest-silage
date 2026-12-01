@@ -14,15 +14,15 @@
 // visible. Nothing here names a place or says where a photo was taken: the same delivery
 // photos appear on all 41 district pages.
 import GalleryPicture from './GalleryPicture.astro';
-import { loadManifest, pickPhotos, pickOnePerGroup } from '../../scripts/gallery-lib.mjs';
+import { loadManifest, pickPhotos, pickOnePerGroup, pickOrderRow } from '../../scripts/gallery-lib.mjs';
 
 const { variant } = Astro.props;
 const manifest = loadManifest();
 const link = 'font-semibold text-[#0b6a3e] underline underline-offset-4';
 
 const photos = {
-  // No boat here: the line under the row talks about loading our own vehicles.
-  order: () => pickPhotos(manifest, { stages: ['delivery'], landscape: true, exclude: /নৌকা/, n: 3 }),
+  // Hand-picked in src/data/gallery.json with "orderRow" (big loaded trucks and the team).
+  order: () => pickOrderRow(manifest),
   district: () => pickPhotos(manifest, { stages: ['delivery'], landscape: true, n: 4 }),
   guide: () => pickOnePerGroup(manifest, [['chopping', 'field'], ['bagging'], ['delivery']]),
   about: () => pickPhotos(manifest, { stages: ['field', 'chopping', 'bagging'], n: 4 }),
