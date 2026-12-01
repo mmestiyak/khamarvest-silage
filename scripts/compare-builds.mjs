@@ -221,7 +221,12 @@ const bFiles = (await walk(newDir)).sort();
 const aSet = new Set(aFiles);
 const bSet = new Set(bFiles);
 
-const missing = aFiles.filter((f) => !bSet.has(f));
+// The ONE documented exception to "identical file set": the old site published a
+// stale copy of wrangler.jsonc at /wrangler.jsonc; the owner-approved cutover
+// removes it on purpose (MIGRATION_NOTES.md). Exactly this file, only when it is
+// missing from the new build; nothing else is allowed to disappear.
+const REMOVED_ON_PURPOSE = new Set(['wrangler.jsonc']);
+const missing = aFiles.filter((f) => !bSet.has(f) && !REMOVED_ON_PURPOSE.has(f));
 const extra = bFiles.filter((f) => !aSet.has(f));
 const common = aFiles.filter((f) => bSet.has(f));
 

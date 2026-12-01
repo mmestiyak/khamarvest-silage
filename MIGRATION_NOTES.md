@@ -38,11 +38,14 @@ deviation; there were none.
 
 ## Decisions worth knowing
 
-- **`/wrangler.jsonc` is served today** (`curl` returned 200). To keep that,
-  `wrangler.jsonc` stays at the repo root for the config and a copy lives in
-  `public/wrangler.jsonc` so it is still published from `dist/`. If the owner
-  would rather NOT serve the config, delete `public/wrangler.jsonc` and accept
-  that one URL disappears (a deliberate change, not part of this migration).
+- **`/wrangler.jsonc` is intentionally no longer served.** The old site served
+  it (200) as a leftover of publishing the repo root. `wrangler.jsonc` now lives
+  only at the repo root as config; the stale published copy
+  (`public/wrangler.jsonc`, which still said directory ".") was deleted, so the
+  URL will 404 after cutover. Nothing (watchdog, checker, IndexNow, comparer)
+  expects it. `scripts/compare-builds.mjs` carries one named exception
+  (`REMOVED_ON_PURPOSE`, this file only) so the baseline's copy is not reported
+  as missing.
 - **`package.json` now has `"type": "module"`**, and `tailwind.config.js` was
   renamed to `tailwind.config.cjs` (it uses `module.exports`). The ration engine
   in `public/js/ration/` is imported by Node (`build:ration`, `test:ration`) as
@@ -65,8 +68,7 @@ deviation; there were none.
   unchanged.
 - `.assetsignore` is left in place but is now inert: only `dist/` is uploaded,
   and `dist/` contains only pages plus `public/`. It still documents what used to
-  be withheld from the repo-root deploy. (`/wrangler.jsonc` is still served,
-  matching today, because a copy is in `public/`.)
+  be withheld from the repo-root deploy. (`/wrangler.jsonc` is no longer served, see above.)
 - GitHub workflows updated: `indexnow.yml` triggers on `src/pages/**` and
   `public/**`; `new-year.yml` runs `npm ci`, `npm run build`, `npm run check`
   before committing; `watchdog.yml` reads `public/js/leads.js`; Node set to 22;
@@ -75,7 +77,7 @@ deviation; there were none.
   every status matched, including `/` `/blog/` `/tools/` `/area/` `/about`
   `/form` `/review` `/courier` `/guide-book` `/vutta-silage-prothombar-...`
   `/sitemap.xml` `/feed.xml` `/llms.txt` `/robots.txt` `/css/site.css`
-  `/<indexnow-key>.txt` `/wrangler.jsonc` -> **200**; `.html` form -> **307** to
+  `/<indexnow-key>.txt` -> **200** (`/wrangler.jsonc` was 200 here too, removed later on purpose); `.html` form -> **307** to
   the extensionless URL; `/this-does-not-exist` -> **404** (serving the 404 page,
   with links back to `/`, `/blog/`, `/tools/`, `/area/`); `/AGENTS.md` and
   `/scripts/check-site.mjs` -> **404**. `Cache-Control` on `/css/site.css`
