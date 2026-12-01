@@ -6,6 +6,7 @@
 // shipped without Open Graph tags, an em dash, a raw multi-MB image, a page
 // missing from the sitemap) before they reach production.
 import { readdir, readFile, stat } from 'node:fs/promises';
+import { GALLERY_DIR, galleryOrder, hasGps, hasMetadata, loadManifest, manifestProblems } from './gallery-lib.mjs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { product as PRODUCT, money } from './product.mjs';
 import { evaluate, MARKER } from './calc.mjs';
@@ -794,7 +795,8 @@ if (PRODUCT.previous && PRODUCT.previous.pricePerKg < PRODUCT.pricePerKg) {
 // /about, district pages) and the three buying steps (homepage). They are the
 // site's proof that the silage, the machine and the people are real.
 {
-  const need = [['index.html', 'photo-strip'], ['index.html', 'buy-steps'], ['about.html', 'photo-strip']];
+  // The homepage shows the photo marquee instead of the strip (see the Photo gallery block below).
+  const need = [['index.html', 'buy-steps'], ['about.html', 'photo-strip']];
   for (const file of files.filter((f) => /^area\/silage-.+\.html$/.test(f))) need.push([file, 'photo-strip']);
   const missing = [];
   for (const [file, name] of need) {
@@ -919,6 +921,60 @@ for (const f of ['js/ga.js', 'index.html']) {
   }
   { const bd = JSON.parse(await readFile(join(root, 'scripts/bd-districts.json'), 'utf8')); if (bd.length !== 64) errors.push(`scripts/bd-districts.json has ${bd.length} entries, expected 64`); }
   if (!leads.includes("form_type: 'shared_delivery'") || !leads.includes("'shared_delivery'")) errors.push('js/leads.js: shared-delivery form no longer tags leads form_type shared_delivery');
+}
+
+// --- Photo gallery (/gallery and the homepage marquee) ---
+// Both are rendered from src/data/gallery.json (scripts/gallery-lib.mjs). A photo
+// without a caption or alt text, a manifest entry whose files are gone, an image
+// nobody listed, or any EXIF/GPS left in a published file fails here.
+{
+  for (const problem of manifestProblems()) errors.push(`src/data/gallery.json: ${problem}`);
+  const { readFile: rf } = await import('node:fs/promises');
+  for (const f of await readdir(GALLERY_DIR).catch(() => [])) {
+    if (f.startsWith('.')) continue;
+    if (hasMetadata(await rf(join(GALLERY_DIR, f)))) errors.push(`public/img/gallery/${f}: carries EXIF/XMP/ICC metadata (phone photos hold GPS). Re-run npm run photos:add on the original`);
+  }
+  // GPS location must never ship, in ANY published image (the older photos in img/ came straight from phones).
+  const walkImgs = async (dir) => (await readdir(dir, { withFileTypes: true })).flatMap((e) => (e.isDirectory() ? [] : [join(dir, e.name)]));
+  const imgRoot = join(root, 'public/img');
+  const allImgs = [...await walkImgs(imgRoot), ...await walkImgs(GALLERY_DIR).catch(() => [])].filter((f) => /\.(jpe?g|webp)$/i.test(f));
+  for (const f of allImgs) if (hasGps(await rf(f))) errors.push(`${f.slice(root.length + 1)}: contains GPS location EXIF. Strip it (sharp drops metadata by default; never use withMetadata)`);
+  const manifest = loadManifest();
+  const photos = galleryOrder(manifest);
+  const page = await rf(join(DIST, 'gallery.html'), 'utf8').catch(() => '');
+  if (!page) errors.push('gallery.html: page missing from the build');
+  else {
+    const grid = page.split('<main>')[1] || '';
+    if ((page.match(/<h1[ >]/g) || []).length !== 1) errors.push('gallery.html: needs exactly one <h1>');
+    if ((page.match(/data-gallery-photo/g) || []).length !== photos.length) errors.push(`gallery.html: shows ${(page.match(/data-gallery-photo/g) || []).length} photos, the manifest has ${photos.length}`);
+    if ((page.match(/"@type":\s*"ImageObject"/g) || []).length !== photos.length) errors.push('gallery.html: ImageGallery JSON-LD does not list every photo as an ImageObject');
+    if (!/"@type":\s*"ImageGallery"/.test(page) || !/"@type":\s*"BreadcrumbList"/.test(page)) errors.push('gallery.html: needs ImageGallery and BreadcrumbList JSON-LD');
+    if (!page.includes('src="/js/gallery.js"')) errors.push('gallery.html: does not load /js/gallery.js');
+    const imgs = [...grid.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]).filter((t) => /\/img\/gallery\//.test(t));
+    if (imgs.length !== photos.length) errors.push(`gallery.html: ${imgs.length} gallery <img> tags for ${photos.length} photos`);
+    if (imgs.length && !/fetchpriority="high"/.test(imgs[0])) errors.push('gallery.html: the first image should be loading=eager fetchpriority=high');
+    if (imgs.slice(1).some((t) => /fetchpriority="high"|loading="eager"/.test(t))) errors.push('gallery.html: only the first image may be eager');
+    for (const t of imgs) {
+      if (!/\balt="[^"]+"/.test(t)) errors.push('gallery.html: a photo has empty alt text');
+      if (!/\bwidth="\d+"/.test(t) || !/\bheight="\d+"/.test(t)) errors.push('gallery.html: a photo lacks width/height');
+    }
+    for (const id of ['field', 'chopping', 'bagging', 'delivery']) {
+      if (manifest.some((e) => e.stage === id) && !page.includes(`id="${id}"`)) errors.push(`gallery.html: missing the "${id}" section`);
+    }
+  }
+  const home = await rf(join(DIST, 'index.html'), 'utf8');
+  if (!home.includes('data-cta="photo_marquee"')) errors.push('index.html: photo marquee missing (src/components/PhotoMarquee.astro)');
+  else {
+    const marquee = home.split('data-cta="photo_marquee"')[1].split('</section>')[0];
+    const lists = marquee.match(/<ul\b[^>]*>/g) || [];
+    if (lists.length !== 2 || !/aria-hidden="true"/.test(lists[1])) errors.push('index.html: the marquee must hold the photo list twice, the second copy aria-hidden');
+    if (!marquee.includes('href="/gallery"')) errors.push('index.html: the marquee has no link to /gallery');
+    if (marquee.split('<li').length - 1 !== 2 * manifest.filter((e) => e.home).slice(0, 12).length) errors.push('index.html: marquee photo count does not match the home:true entries in the manifest');
+  }
+  if (home.includes('<!-- photo-strip:start -->')) errors.push('index.html: the old photo strip is back, the marquee replaced it (scripts/trust-blocks.mjs)');
+  if (!sitemap.includes('xmlns:image=') || (sitemap.match(/<image:loc>/g) || []).length !== photos.length) errors.push('sitemap.xml: /gallery must list every photo as an <image:image> (npm run build:blog)');
+  const headers = await rf(join(root, 'public/_headers'), 'utf8');
+  if (!/\/img\/gallery\/\*\s+(?:!\s*Cache-Control\s+)?Cache-Control:[^\n]*immutable/.test(headers)) errors.push('public/_headers: /img/gallery/* needs Cache-Control ... immutable');
 }
 
 // --- Report ---

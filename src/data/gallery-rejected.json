@@ -1,0 +1,18 @@
+[
+  {
+    "src_sha1": "649879c4e0293c3f84611deb37e4ee33a62a0e8e",
+    "was": "delivery-2026-04-649879",
+    "source": "IMG_5234",
+    "reason": "owner removed 2026-12-01"
+  },
+  {
+    "src_sha1": "3f20acb6d2050d7a5bd05d68cb4644888fbf0cb8",
+    "source": "IMG_5079",
+    "reason": "not relevant: no silage, field or delivery visible (2026-12-01)"
+  },
+  {
+    "src_sha1": "9f7c99caaabe70693248766ff62db407375bef85",
+    "source": "IMG_5135",
+    "reason": "not relevant: no silage, field or delivery visible (2026-12-01)"
+  }
+]

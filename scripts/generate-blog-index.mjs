@@ -3,6 +3,7 @@ import { join, relative } from 'node:path';
 import { readMap as readLastmodMap } from './lastmod.mjs';
 import { product } from './product.mjs';
 import { wrapWithBase } from './basewrap.mjs';
+import { absUrl, galleryOrder, loadManifest } from './gallery-lib.mjs';
 
 const root = process.cwd();
 const PAGES = join(root, 'src/pages');
@@ -118,7 +119,11 @@ const lastmodFor = (url) => (url === '/blog/' ? newestPost : postModified.get(ur
 
 const entries = [...sitemapUrls.map((url) => ({ url, priority: url === '/' ? '1.0' : '0.8', changefreq: url === '/' ? 'weekly' : 'monthly' })),
   { url: '/blog/', priority: '0.9', changefreq: 'weekly' }];
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.map(({ url, priority, changefreq }) => `  <url>\n    <loc>${siteUrl}${url}</loc>\n    <lastmod>${lastmodFor(url)}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`).join('\n')}\n</urlset>\n`;
+// /gallery lists every photo of src/data/gallery.json as an image sitemap entry
+// (xmlns:image), so Google Images can find the photos and their captions.
+const galleryImages = galleryOrder(loadManifest());
+const imageTags = (url) => (url !== '/gallery' ? '' : galleryImages.map((p) => `\n    <image:image>\n      <image:loc>${esc(absUrl(p.full.url))}</image:loc>\n      <image:caption>${esc(p.caption)}</image:caption>\n    </image:image>`).join(''));
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${entries.map(({ url, priority, changefreq }) => `  <url>\n    <loc>${siteUrl}${url}</loc>\n    <lastmod>${lastmodFor(url)}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>${imageTags(url)}\n  </url>`).join('\n')}\n</urlset>\n`;
 await writeFile(join(root, 'public/sitemap.xml'), sitemap);
 
 // RSS feed. Feed readers are a small audience here, but an always-current feed

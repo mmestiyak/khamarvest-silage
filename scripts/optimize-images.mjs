@@ -30,6 +30,8 @@ const JPEG_QUALITY = 72;
 // otherwise no .webp is written and the wrapper serves the JPEG srcset alone.
 // Per image, not per width, so a WebP srcset never lacks the size a screen needs.
 
+// No .withMetadata() anywhere here on purpose: sharp then drops all EXIF, including the GPS
+// position phones write. scripts/check-site.mjs fails on GPS in any file in public/img.
 const sources = (await readdir(imgDir)).filter((f) => /-\d{3,4}\.jpeg$/.test(f) && !/-\d{3,4}w\./.test(f)).sort();
 if (!sources.length) throw new Error('img/: no optimized *-1200.jpeg / *-1400.jpeg sources found');
 

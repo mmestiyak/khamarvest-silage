@@ -12,6 +12,9 @@ module.exports = {
   theme: {
     extend: {
       // Mirrors the inline tailwind.config the homepage used with the CDN build.
+      // Homepage photo marquee (src/components/PhotoMarquee.astro): the track holds the list twice.
+      keyframes: { marquee: { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(-50%)' } } },
+      animation: { marquee: 'marquee 60s linear infinite' },
       fontFamily: {
         hind: ['"Plus Jakarta Sans"', '"Noto Serif Bengali"', 'serif'],
         noto: ['"Plus Jakarta Sans"', '"Noto Serif Bengali"', 'serif'],

@@ -2,8 +2,8 @@
 // (part of npm run build, after the generators and before build:images, which
 // wraps the <img> tags written here in <picture>).
 //
-// 1. photo-strip: four real photos of our own work, field to bag, on the
-//    homepage, /about and every district page. Before this the site showed one
+// 1. photo-strip: four real photos of our own work, field to bag, on
+//    /about and every district page (the homepage has the photo marquee instead). Before this the site showed one
 //    production photo per page, and a farmer weighing an unknown online seller
 //    had no way to see that the silage, the machine and the people are real.
 // 2. buy-steps: "how buying works" in three steps on the homepage, right after
@@ -236,32 +236,13 @@ function before(html, anchor, text, file) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
 let changed = 0;
 
-// Homepage only: the photo strip styled like the restyled homepage sections (owner, 2026-11-21).
-// /about and the district pages keep the original strip.
-const homePhotoStrip = (() => {
-  let html = `  <div class="bg-white px-4 pb-10">\n${photoStrip}\n  </div>`;
-  const swaps = [
-    ['bg-white px-4 pb-10', 'bg-white px-[10px] py-16 font-hind md:py-24'],
-    ['class="mx-auto mt-9 w-full max-w-5xl"', 'class="mx-auto w-full max-w-[1140px] px-[10px]"'],
-    ['text-2xl font-bold text-[#123b28]', 'text-center font-semibold text-[rgb(14,124,75)] text-[30px] leading-[1.35] md:text-[44px] md:leading-[1.3]'],
-    ['mt-2 text-base leading-7 text-[#456451]', 'mt-4 text-center text-[18px] leading-[32px] text-[#4b5a51] md:text-[20px]'],
-    ['mt-4 grid grid-cols-2 gap-3 md:grid-cols-4', 'mt-10 grid grid-cols-2 gap-5 md:grid-cols-4'],
-    [/aspect-\[4\/3\] w-full rounded-xl object-cover shadow-sm/g, 'aspect-[4/5] w-full rounded-2xl object-cover'],
-    [/mt-2 text-sm leading-6 text-\[#33483a\]/g, 'mt-3 text-[16px] leading-[26px] text-[#33483a]'],
-    ['mt-3 text-base text-[#456451]', 'mt-8 text-center text-[17px] text-[#456451]'],
-  ];
-  for (const [from, to] of swaps) {
-    const next = html.replace(from, to);
-    if (next === html) throw new Error(`homePhotoStrip: pattern not found: ${from}`);
-    html = next;
-  }
-  return html;
-})();
-
+// The homepage no longer carries the photo strip (owner, 2026-12-01): it was replaced by
+// the photo marquee (src/components/PhotoMarquee.astro, rendered from src/data/gallery.json).
+// The strip is still stripped here so an old copy can never come back; /about and the
+// district pages keep it.
 changed += await update('index.astro', (h) => {
   h = strip(strip(strip(strip(h, 'photo-strip'), 'advance-booking'), 'shared-delivery'), 'farmer-profile');
   h = before(h, /[ \t]*<!-- ═+ SECTION 3 · /, block('farmer-profile', profileHome), 'index.astro');
-  h = before(h, /[ \t]*<!-- ═+ DELIVERY AREAS/, block('photo-strip', homePhotoStrip), 'index.astro');
   return h;
 });
 

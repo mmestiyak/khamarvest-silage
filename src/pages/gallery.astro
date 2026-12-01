@@ -1,0 +1,192 @@
+---
+import Base from '../layouts/Base.astro';
+import GalleryPicture from '../components/GalleryPicture.astro';
+import { SITE, STAGES, absUrl, loadManifest, byStage } from '../../scripts/gallery-lib.mjs';
+
+// /gallery is rendered entirely from src/data/gallery.json (see AGENTS.md, "Photo gallery").
+const manifest = loadManifest();
+const sections = STAGES.map((s) => ({ ...s, photos: byStage(manifest, s.id) })).filter((s) => s.photos.length);
+const all = sections.flatMap((s) => s.photos);
+
+const url = `${SITE}/gallery`;
+const title = 'খামারভেস্ট সাইলেজের ছবি: মাঠ থেকে ডেলিভারি পর্যন্ত | খামারভেস্ট';
+const heading = 'খামারভেস্ট সাইলেজের ছবি: মাঠ থেকে ডেলিভারি পর্যন্ত';
+const description = 'খামারভেস্ট সাইলেজের নিজেদের কাজের ছবি: মাঠে ভুট্টা, মেশিনে চপ করা, বস্তায় ভরা আর গাড়িতে বোঝাই। কোনো স্টক ছবি নয়।';
+const ogPhoto = all.find((p) => p.stage === 'delivery') || all[0];
+const ogImage = absUrl((ogPhoto.jpeg.find((v) => v.w === 1200) || ogPhoto.full).url);
+
+const org = { '@type': 'Organization', name: 'খামারভেস্ট (Khamarvest)', url: `${SITE}/` };
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ImageGallery',
+      '@id': url,
+      name: heading,
+      description,
+      url,
+      inLanguage: 'bn-BD',
+      publisher: org,
+      associatedMedia: all.map((p) => ({
+        '@type': 'ImageObject',
+        contentUrl: absUrl(p.full.url),
+        thumbnailUrl: absUrl(p.jpeg[0].url),
+        name: p.caption,
+        caption: p.caption,
+        description: p.alt,
+        width: p.full.w,
+        height: Math.round((p.full.w * p.h) / p.w),
+        ...(p.date ? { dateCreated: p.date } : {}),
+        creator: org,
+        copyrightHolder: org,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'হোম', item: `${SITE}/` },
+        { '@type': 'ListItem', position: 2, name: 'ছবি', item: url },
+      ],
+    },
+  ],
+};
+
+// The facts under each heading come from the homepage and /about; no new claims.
+const paragraphs = {
+  field: 'খামারভেস্ট সাইলেজের জন্য আস্ত ভুট্টা গাছ সঠিক বয়সে কেটে নেওয়া হয়। মূল উৎপাদন বগুড়া জেলায়।',
+  chopping: 'কাটা গাছ মেশিনে চপ করে কুচি করা হয়। ভুট্টা সাইলেজে কোনো রাসায়নিক সংরক্ষক বা মোলাসেস মেশানো হয় না, বস্তায় থাকে শুধু কুচি করা ভুট্টা গাছ।',
+  bagging: 'কুচি করা ভুট্টা সাথে সাথে চেপে এয়ারটাইট বস্তায় ভরা হয়, তারপর প্রাকৃতিক গাঁজনে সংরক্ষিত হয়।',
+  delivery: 'ভুট্টা সাইলেজের বস্তা ট্রাক বা পিকআপে তুলে সারাদেশে খামারির কাছে পাঠানো হয়। পরিবহন খরচ ঠিকানা ও পরিমাণ ধরে আলাদা, কনফার্মেশন কলে জানানো হয়। টাকা দেবেন বস্তা হাতে পেয়ে।',
+};
+
+// Column count follows the photo count so a stage with one or two photos is not a lonely half-width strip.
+const colsM = { 1: 'columns-1', 2: 'columns-2' };
+const colsMd = { 1: 'md:columns-1', 2: 'md:columns-2', 3: 'md:columns-3' };
+const colsXl = { 1: 'xl:columns-1', 2: 'xl:columns-2', 3: 'xl:columns-3', 4: 'xl:columns-4' };
+const cap = { 1: 'max-w-[360px] md:max-w-[420px]', 2: 'max-w-[760px]' };
+const gridClass = (n) => `mx-auto mt-8 gap-3 md:mt-10 md:gap-5 ${cap[n] || ''} ${colsM[Math.min(n, 2)]} ${colsMd[Math.min(n, 3)]} ${colsXl[Math.min(n, 4)]}`;
+const lightboxUrl = (p) => (p.jpeg.find((v) => v.w >= 1200) || p.full).url;
+const link = 'font-semibold text-[#0b6a3e] underline underline-offset-4';
+let n = 0;
+---
+<Base lang="bn" bodyClass="bg-white font-hind text-[#233126] antialiased" orderBar={true}>
+<Fragment slot="head">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href={url}>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="bn_BD">
+  <meta property="og:site_name" content="খামারভেস্ট (Khamarvest)">
+  <meta property="og:title" content={heading}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={url}>
+  <meta property="og:image" content={ogImage}>
+  <meta property="og:image:alt" content={ogPhoto.alt}>
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/fonts/noto-serif-bengali-400-700-bengali.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="stylesheet" href="/css/site.css?v=cc6ffee8">
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(ld, null, 2)}></script>
+  <!-- favicon:start --><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/favicon-180.png"><!-- favicon:end -->
+
+</Fragment>
+
+  <header class="sticky top-0 z-20 border-b border-[#184d32]/10 bg-white/95 backdrop-blur">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6" aria-label="প্রধান নেভিগেশন">
+      <a href="/" class="text-lg font-bold tracking-tight text-[#075a35] sm:text-xl">খামারভেস্ট সাইলেজ</a>
+      <div class="flex items-center gap-3">
+        <a href="/blog/" class="rounded-full px-3 py-1.5 text-sm font-semibold text-[#075a35] transition hover:bg-[#e7f3e9] focus:outline-none focus:ring-2 focus:ring-[#0e7c4b]">সব গাইড</a>
+        <a href="https://www.facebook.com/khamarvestSilage/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full bg-[#0b5fcc]/10 px-3 py-1 font-semibold text-sm text-[#0b5fcc] transition hover:bg-[#0b5fcc] hover:text-white"><svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"></path></svg><span>Facebook</span></a>
+      </div>
+    </nav>
+  </header>
+
+
+  <main>
+    <section class="bg-[rgb(245,255,248)] px-[10px] py-16 md:py-24">
+      <div class="mx-auto max-w-[1140px]">
+        <p class="text-center text-[15px] font-bold tracking-wide text-[#147447] md:text-[17px]">ছবি</p>
+        <h1 class="mx-auto mt-3 max-w-[900px] text-center font-semibold text-[rgb(14,124,75)] text-[32px] leading-[1.35] md:text-[50px] md:leading-[1.3]">{heading}</h1>
+        <div class="mx-auto mt-7 w-[80%] max-w-[440px] border-t-2 border-[rgb(218,165,47)]"></div>
+        <p class="mx-auto mt-6 max-w-[760px] text-center text-[18px] leading-[34px] text-[#4b5a51] md:text-[20px] md:leading-[38px]">এই পাতার সব ছবি খামারভেস্ট সাইলেজের নিজেদের মাঠ, মেশিন আর ডেলিভারির কাজের, কোনো স্টক ছবি নয়। ভুট্টা কাটা থেকে বস্তা ট্রাকে ওঠা পর্যন্ত ভুট্টা সাইলেজ তৈরির ধাপগুলো ছবিতে দেখুন; ডেলিভারি হয় সারাদেশে। ছবিতে ট্যাপ করলে বড় করে দেখা যায়। আমরা কারা, তা <a href="/about" class={link}>আমাদের সম্পর্কে</a> পাতায় আছে, আর অর্ডারের নিয়ম <a href="/#order" class={link}>এখানে</a>।</p>
+        <div class="mt-10 grid items-start gap-5 md:grid-cols-[2fr_1fr]">
+          <button type="button" data-video-id="nMe4kThhAEg" data-video-title="খামারভেস্ট সাইলেজের ড্রোন ভিডিও" aria-label="ড্রোন ভিডিও চালু করুন" class="group relative block aspect-video w-full overflow-hidden rounded-[8px] border-[5px] border-[rgb(14,124,75)] bg-black">
+            <img src="https://i.ytimg.com/vi/nMe4kThhAEg/maxresdefault.jpg" loading="lazy" decoding="async" width="1280" height="720" alt="ড্রোন থেকে তোলা খামারভেস্টের ভুট্টা খেত আর সাইলেজ তৈরির ভিডিও" class="h-full w-full object-cover transition group-hover:scale-105" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/nMe4kThhAEg/hqdefault.jpg'">
+            <span class="absolute inset-0 flex items-center justify-center bg-black/10 transition group-hover:bg-black/20"><span class="flex h-[52px] w-[72px] items-center justify-center rounded-[14px] bg-[#f00] shadow-lg"><svg viewBox="0 0 24 24" class="h-8 w-8 fill-white" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></span></span>
+          </button>
+          <button type="button" data-video-id="n8sSOV0KQ64" data-video-shape="vertical" data-video-title="খামারভেস্ট সাইলেজের কাজের ছোট ভিডিও" aria-label="ছোট ভিডিও চালু করুন" class="group relative mx-auto block aspect-[9/16] w-full max-w-[240px] overflow-hidden rounded-[8px] border-[5px] border-[rgb(14,124,75)] bg-black">
+            <img src="https://i.ytimg.com/vi/n8sSOV0KQ64/hqdefault.jpg" loading="lazy" decoding="async" width="480" height="360" alt="খামারভেস্ট সাইলেজের কাজের ছোট ভিডিও" class="h-full w-full object-cover transition group-hover:scale-105">
+            <span class="absolute inset-0 flex items-center justify-center bg-black/10 transition group-hover:bg-black/20"><span class="flex h-[52px] w-[72px] items-center justify-center rounded-[14px] bg-[#f00] shadow-lg"><svg viewBox="0 0 24 24" class="h-8 w-8 fill-white" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></span></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    {sections.map((s, i) => (
+      <section id={s.id} data-cta={`gallery_${s.id}`} class={`${i % 2 ? 'bg-[rgb(250,251,252)]' : 'bg-white'} px-[10px] py-16 md:py-24`}>
+        <div class="mx-auto max-w-[1140px]">
+          <h2 class="text-center font-semibold text-[rgb(14,124,75)] text-[30px] leading-[1.35] md:text-[44px] md:leading-[1.3]">{s.title}</h2>
+          <p class="mx-auto mt-4 max-w-[720px] text-center text-[18px] leading-[32px] text-[#4b5a51] md:text-[20px] md:leading-[36px]">{paragraphs[s.id]}</p>
+          <div class={gridClass(s.photos.length)}>
+            {s.photos.map((p) => {
+              const first = n === 0;
+              n += 1;
+              return (
+                <figure class="mb-3 break-inside-avoid md:mb-5">
+                  <a href={lightboxUrl(p)} data-gallery-photo data-file={p.file} data-stage={p.stage} data-full={lightboxUrl(p)} data-w={p.w} data-h={p.h} data-alt={p.alt} data-caption={p.caption} class="block overflow-hidden rounded-[8px] bg-[#eaf5eb]">
+                    <GalleryPicture photo={p} eager={first} sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw" class="h-auto w-full" />
+                  </a>
+                  <figcaption class="mt-2 text-[15px] leading-[24px] text-[#4b5a51] md:text-[16px] md:leading-[26px]">{p.caption}</figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    ))}
+
+    <section data-cta="gallery_cta" class="bg-white px-[10px] pb-16 md:pb-24">
+      <div class="mx-auto max-w-[1140px] rounded-2xl bg-[rgb(14,124,75)] px-6 py-10 text-white md:px-12 md:py-14">
+        <h2 class="text-[26px] font-semibold leading-[1.35] md:text-[36px]">আপনার খামারের জন্য কথা বলুন</h2>
+        <p class="mt-4 max-w-[720px] text-[18px] leading-[32px] text-[#e1f5e6] md:text-[19px] md:leading-[34px]">কারা বানায়, কোথায় বানায় আর কীভাবে বিক্রি করি, সবই খোলাখুলি লেখা আছে। এলাকা আর কত বস্তা লাগবে, WhatsApp-এ জানান।</p>
+        <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <a href="https://wa.me/8801334211984" target="_blank" rel="noopener" class="inline-flex min-h-12 items-center whitespace-nowrap rounded-[8px] bg-white px-5 py-3 text-[17px] font-semibold leading-none text-[#075a35] transition hover:-translate-y-0.5">WhatsApp-এ কথা বলুন</a>
+          <a href="/#order" class="text-[17px] font-semibold text-white underline underline-offset-4">অর্ডারের নিয়ম দেখুন</a>
+          <a href="/about" class="text-[17px] font-semibold text-white underline underline-offset-4">আমরা কারা</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="gallery-lightbox" hidden role="dialog" aria-modal="true" aria-label="ছবি বড় করে দেখুন" class="fixed inset-0 z-[60] bg-[#0b0f0c]">
+    <div data-lightbox-backdrop class="mx-auto flex h-[100dvh] w-full max-w-[1000px] flex-col px-3 pb-[max(14px,env(safe-area-inset-bottom))] pt-[max(10px,env(safe-area-inset-top))] md:px-6">
+      <div class="flex h-14 shrink-0 items-center justify-between">
+        <span data-lightbox-count class="rounded-full bg-white/10 px-3 py-1 text-[15px] text-white/85"></span>
+        <button type="button" data-lightbox-close aria-label="বন্ধ করুন" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-[26px] leading-none text-white transition hover:bg-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">&times;</button>
+      </div>
+      <div data-lightbox-backdrop data-lightbox-slot class="flex min-h-0 flex-1 items-center justify-center"></div>
+      <div class="shrink-0 pt-3 text-center">
+        <p data-lightbox-caption class="mx-auto max-w-[640px] text-[16px] leading-[26px] text-white"></p>
+        <div class="mt-3 flex items-center justify-center gap-5">
+          <button type="button" data-lightbox-prev aria-label="আগের ছবি" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-[26px] leading-none text-white transition hover:bg-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">&lsaquo;</button>
+          <button type="button" data-lightbox-next aria-label="পরের ছবি" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-[26px] leading-none text-white transition hover:bg-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">&rsaquo;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-[#184d32]/10 bg-white px-5 py-7 text-center text-sm text-[#54705d]">© ২০২৬ খামারভেস্ট সাইলেজ · <a href="/blog/" class="font-medium text-[#0b6a3e] underline">সব গাইড</a> · <a href="/about" class="font-medium text-[#0b6a3e] underline">আমাদের সম্পর্কে</a> · <a href="/area/" class="font-medium text-[#0b6a3e] underline">ডেলিভারি এলাকা</a> · <a href="/corn-silage-bangladesh" lang="en" class="font-medium text-[#0b6a3e] underline">About us in English</a>
+    <!-- credit:start -->
+    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] text-[#54705d]">খামারভেস্ট ছাদবাগান ও টবের জন্য ট্রাইকো কম্পোস্টও বানায়: <a href="https://compost.khamarvest.com/" class="underline underline-offset-2">compost.khamarvest.com</a></p>
+    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] text-[#54705d]">সাইলেজের সহজ গাইড ও তথ্যসূত্র: <a href="https://silagebd.com/" class="underline underline-offset-2">Silage BD</a></p>
+    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] text-[#54705d]">খামারিদের প্রশ্নোত্তর গ্রুপ: <a href="https://www.facebook.com/groups/3200411093487700" target="_blank" rel="noopener" class="underline underline-offset-2">Silage BD ফেসবুক গ্রুপ</a></p>
+        <p class="mx-auto max-w-[1140px] px-2 pb-3 text-center text-[14px] text-[#54705d]">ওয়েবসাইট তৈরি ও দেখাশোনা: <a href="https://mmestiyak.com" rel="author" class="underline underline-offset-2">মীর ইশতিয়াক (Meer Estiyak)</a>, সহপ্রতিষ্ঠাতা, খামারভেস্ট</p>
+    <!-- credit:end -->
+  </footer>
+<script is:inline src="/js/gallery.js" defer></script>
+<script src="/js/ga.js" defer="" is:inline></script>
+
+</Base>

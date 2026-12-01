@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://silage.khamarvest.com/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -410,7 +410,7 @@
   </url>
   <url>
     <loc>https://silage.khamarvest.com/about</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -419,6 +419,96 @@
     <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://silage.khamarvest.com/gallery</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/field-corn-harvest-8d1b3a-900w.jpeg</image:loc>
+      <image:caption>সাইলেজের জন্য কাটা ভুট্টা গাছের মাঝে দানা-ভরা মোচা হাতে, আমাদের ভুট্টা খেতে</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/chopping-corn-chopper-in-field-b5551f-1400w.jpeg</image:loc>
+      <image:caption>মাঠেই চপার মেশিনে ভুট্টা গাছ চপ করে কর্ন সাইলেজ তৈরি, পাশে ভরা বস্তা</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/chopping-chopped-corn-closeup-78d02d-900w.jpeg</image:loc>
+      <image:caption>খামারভেস্ট সাইলেজের কুচি করা ভুট্টা কাছ থেকে: পাতা, কাণ্ড আর দানা</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/delivery-2026-07-2d4d8e-1600w.jpeg</image:loc>
+      <image:caption>খোলা মাঠে প্লাস্টিকের ভেতরের আবরণসহ সাইলেজের বস্তা তৈরি করছেন কর্মীরা, সামনে খামারভেস্ট টিমের দুজন</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/bagging-at-machine-9ca2cb-900w.jpeg</image:loc>
+      <image:caption>চপ মেশিনের মুখ থেকে কুচি ভুট্টা সরাসরি সাইলেজের বস্তায় পড়ছে</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/bagging-chopped-corn-detail-b46fb9-900w.jpeg</image:loc>
+      <image:caption>কাছ থেকে কর্ন সাইলেজ: কুচি করা ভুট্টার পাতা, কাণ্ড আর দানা মেশানো</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/delivery-2026-04-e20093-1600w.jpeg</image:loc>
+      <image:caption>গাছের ছায়ায় সারি করে রাখা ভুট্টা সাইলেজের বস্তা, পাশে মোটরসাইকেলে আমাদের টিমের একজন</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/delivery-2026-08-225695-1600w.jpeg</image:loc>
+      <image:caption>নৌকায় সাজানো খামারভেস্ট সাইলেজের বস্তা, নদীপথে ডেলিভারির জন্য, সামনে টিমের দুজন</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/delivery-2026-04-966b98-1600w.jpeg</image:loc>
+      <image:caption>বস্তা বোঝাই পিকআপের সামনে খামারভেস্ট টিমের দুজন, পেছনে বস্তা তোলা চলছে</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/delivery-pickup-team-9249bd-1600w.jpeg</image:loc>
+      <image:caption>পিকআপে ভুট্টা সাইলেজের বস্তা বোঝাই, ডেলিভারির আগে সামনে দাঁড়িয়ে তিনজন, দুজনের হাতে বুড়ো আঙুল তোলা</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/delivery-2026-06-595a49-1600w.jpeg</image:loc>
+      <image:caption>রাস্তায় বস্তা বোঝাই নীল পিকআপের সামনে খামারভেস্ট টিমের দুজন, ডেলিভারির দিনে</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/delivery-2026-12-8f0bf0-1200w.jpeg</image:loc>
+      <image:caption>ভুট্টা সাইলেজের বস্তা বোঝাই পিকআপের সামনে খামারভেস্ট টিম</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/delivery-truck-loaded-5984f0-1200w.jpeg</image:loc>
+      <image:caption>খামারে পাঠানোর জন্য ট্রাকে বোঝাই ভুট্টা সাইলেজের বস্তার সামনে দাঁড়ানো একজন</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/delivery-2026-08-94b4c0-1200w.jpeg</image:loc>
+      <image:caption>উঁচু করে বস্তা সাজানো ট্রাকের সামনে খামারভেস্ট টিম, পাশে বস্তা তোলার মই</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/delivery-truck-bed-team-188f7c-1200w.jpeg</image:loc>
+      <image:caption>ট্রাকের ডালায় সাজানো খামারভেস্ট সাইলেজের বস্তা, ওপরে একজন আর দুই পাশে দুজন</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/delivery-2026-11-7e590e-1600w.jpeg</image:loc>
+      <image:caption>ট্রাকে উঁচু করে সাজানো ভুট্টা সাইলেজের বস্তা, সামনে আমাদের টিমের দুজন</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/delivery-2026-08-cae1fe-1600w.jpeg</image:loc>
+      <image:caption>মহাসড়কের পাশে বস্তা বোঝাই পিকআপ, ডেলিভারির পথে</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/delivery-2026-07-0d39fe-1600w.jpeg</image:loc>
+      <image:caption>সাইলেজ ডেলিভারির হলুদ ট্রাকের সামনে আমাদের টিমের দুজন</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/delivery-2026-04-602f9b-1600w.jpeg</image:loc>
+      <image:caption>সাইলেজ ডেলিভারির দিনে গাড়িতে খামারভেস্ট টিমের দুজন</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/delivery-2026-08-93a165-1200w.jpeg</image:loc>
+      <image:caption>বস্তা বোঝাই ট্রাকের সামনে আমাদের টিমের দুজন, বুড়ো আঙুল তুলে</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://silage.khamarvest.com/img/gallery/delivery-team-silage-bags-55b84f-1200w.jpeg</image:loc>
+      <image:caption>ভুট্টা খেতের সামনে বস্তার পাশে খামারভেস্ট টিমের দুজন, হাতে কুচি করা সাইলেজ</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://silage.khamarvest.com/author/meer-estiyak</loc>
