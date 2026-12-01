@@ -1,6 +1,6 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { readMap as readLastmodMap } from './lastmod.mjs';
 import { product } from './product.mjs';
 import { wrapWithBase } from './basewrap.mjs';
 
@@ -100,21 +100,18 @@ const today = new Date().toISOString().slice(0, 10);
 // lastmod has to be truthful. A sitemap that stamps every URL with today's date
 // is a known quality signal against the site: crawlers learn the field is noise
 // and stop using it to prioritise recrawls. Articles carry their own
-// dateModified in JSON-LD; everything else uses the file's last commit date.
-function urlToFile(url) {
-  const base = url === '/' ? 'index' : url.replace(/^\//, '').replace(/\/$/, '/index');
-  return `src/pages/${base}.astro`;
-}
-function gitDate(file) {
-  try {
-    const out = execFileSync('git', ['log', '-1', '--format=%cs', '--', file], { encoding: 'utf8' }).trim();
-    return /^\d{4}-\d{2}-\d{2}$/.test(out) ? out : today;
-  } catch {
-    return today; // shallow clone, or the file is not committed yet
-  }
+// dateModified in JSON-LD; every other page uses the committed map
+// scripts/lastmod.json (NOT git history: Cloudflare clones shallowly and the
+// Astro migration moved every file). Refresh it with `npm run lastmod:update`.
+const lastmodMap = await readLastmodMap();
+function mapDate(url) {
+  const entry = lastmodMap[url];
+  if (entry?.date) return entry.date;
+  console.warn(`lastmod: ${url} is not in scripts/lastmod.json, using today. Run npm run lastmod:update.`);
+  return today;
 }
 const postModified = new Map(posts.map((post) => [post.url, post.modified]));
-const lastmodFor = (url) => postModified.get(url) || gitDate(urlToFile(url));
+const lastmodFor = (url) => postModified.get(url) || mapDate(url);
 
 const entries = [...sitemapUrls.map((url) => ({ url, priority: url === '/' ? '1.0' : '0.8', changefreq: url === '/' ? 'weekly' : 'monthly' })),
   { url: '/blog/', priority: '0.9', changefreq: 'weekly' }];

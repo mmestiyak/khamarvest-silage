@@ -237,8 +237,16 @@ for (const f of common) {
     if (diffs.length) failures.push(`${f}: ${diffs.length} difference(s)\n      ` + diffs.slice(0, 3).join('\n      '));
     else pass.push(f);
   } else {
-    const a = sha256(await readFile(join(baselineDir, f)));
-    const b = sha256(await readFile(join(newDir, f)));
+    // The ONE normalisation: sitemap.xml <lastmod> values. Non-article dates now
+    // come from scripts/lastmod.json (truthful, see AGENTS.md) instead of git
+    // history, so they legitimately differ from the baseline. URLs, priorities
+    // and everything else must still match byte for byte.
+    const read = async (dir) => {
+      const buf = await readFile(join(dir, f));
+      return f === 'sitemap.xml' ? Buffer.from(buf.toString('utf8').replace(/<lastmod>[^<]*<\/lastmod>/g, '<lastmod/>')) : buf;
+    };
+    const a = sha256(await read(baselineDir));
+    const b = sha256(await read(newDir));
     if (a !== b) failures.push(`${f}: bytes differ (sha256 ${a.slice(0, 12)} vs ${b.slice(0, 12)})`);
     else pass.push(f);
   }

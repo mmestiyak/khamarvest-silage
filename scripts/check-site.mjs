@@ -524,6 +524,17 @@ for (const file of articles) {
 {
   const stamps = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
   if (new Set(stamps).size < 2) errors.push('sitemap.xml: every lastmod is the same date, which crawlers treat as noise (see scripts/generate-blog-index.mjs)');
+  // No single date may cover more than a quarter of the URLs. A git-history
+  // lastmod collapsed to the tip commit date for 58 of 114 URLs after the Astro
+  // migration; this catches that class of regression.
+  // /area/ pages are excluded from the count: one generator edit legitimately
+  // re-dates all 41 at once (a third of the sitemap on its own).
+  const dated = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].filter((m) => !new URL(m[1]).pathname.startsWith('/area/')).map((m) => m[2]);
+  const byDate = new Map();
+  for (const stamp of dated) byDate.set(stamp, (byDate.get(stamp) || 0) + 1);
+  for (const [stamp, n] of byDate) {
+    if (n / dated.length > 0.25) errors.push(`sitemap.xml: ${n} of ${dated.length} non-area URLs share lastmod ${stamp} (over 25%), the date is not truthful. See scripts/lastmod.mjs`);
+  }
   // Bangladesh is UTC+6, so for six hours a day the owner's date is a day ahead
   // of UTC. Allow that one-day skew; anything beyond it is a real typo.
   const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
