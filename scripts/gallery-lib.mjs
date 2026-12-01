@@ -3,7 +3,7 @@
 // The single source of truth is src/data/gallery.json. Both pages, the sitemap
 // generator, the checker and scripts/photos-add.mjs read it through this file,
 // so there is exactly one place that knows where the image variants live.
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const SITE = 'https://silage.khamarvest.com';
@@ -34,8 +34,17 @@ export function loadManifest() {
   return JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
 }
 
+// Cached per directory mtime, not per process: `astro dev` is a long-running
+// process, and a once-only cache made pages crash after `npm run photos:add`
+// added files while the dev server was up (new entries found no variants).
 let dirCache;
-const dirFiles = () => (dirCache ||= (existsSync(GALLERY_DIR) ? readdirSync(GALLERY_DIR) : []));
+let dirStamp;
+const dirFiles = () => {
+  if (!existsSync(GALLERY_DIR)) return [];
+  const stamp = statSync(GALLERY_DIR).mtimeMs;
+  if (stamp !== dirStamp) { dirCache = readdirSync(GALLERY_DIR); dirStamp = stamp; }
+  return dirCache;
+};
 
 // Every file in public/img/gallery that belongs to a manifest entry.
 const VARIANT = /^(.+)-(\d+)w\.(jpeg|webp)$/;
