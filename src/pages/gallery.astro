@@ -53,10 +53,10 @@ const ld = {
 
 // The facts under each heading come from the homepage and /about; no new claims.
 const paragraphs = {
-  field: 'আস্ত ভুট্টা গাছ সঠিক বয়সে কেটে নেওয়া হয়। মূল উৎপাদন বগুড়া জেলায়।',
-  chopping: 'কাটা গাছ মেশিনে কুচি করা হয়। কোনো রাসায়নিক সংরক্ষক বা মোলাসেস মেশানো হয় না, বস্তায় থাকে শুধু কুচি করা ভুট্টা গাছ।',
+  field: 'খামারভেস্ট সাইলেজের জন্য আস্ত ভুট্টা গাছ সঠিক বয়সে কেটে নেওয়া হয়। মূল উৎপাদন বগুড়া জেলায়।',
+  chopping: 'কাটা গাছ মেশিনে চপ করে কুচি করা হয়। ভুট্টা সাইলেজে কোনো রাসায়নিক সংরক্ষক বা মোলাসেস মেশানো হয় না, বস্তায় থাকে শুধু কুচি করা ভুট্টা গাছ।',
   bagging: 'কুচি করা ভুট্টা সাথে সাথে চেপে এয়ারটাইট বস্তায় ভরা হয়, তারপর প্রাকৃতিক গাঁজনে সংরক্ষিত হয়।',
-  delivery: 'বস্তা গাড়িতে তুলে সারাদেশে পাঠানো হয়। পরিবহন খরচ ঠিকানা ও পরিমাণ ধরে আলাদা, কনফার্মেশন কলে জানানো হয়। টাকা দেবেন বস্তা হাতে পেয়ে।',
+  delivery: 'ভুট্টা সাইলেজের বস্তা ট্রাক বা পিকআপে তুলে সারাদেশে খামারির কাছে পাঠানো হয়। পরিবহন খরচ ঠিকানা ও পরিমাণ ধরে আলাদা, কনফার্মেশন কলে জানানো হয়। টাকা দেবেন বস্তা হাতে পেয়ে।',
 };
 
 // Column count follows the photo count so a stage with one or two photos is not a lonely half-width strip.
@@ -111,7 +111,7 @@ let n = 0;
         <p class="text-center text-[15px] font-bold tracking-wide text-[#147447] md:text-[17px]">ছবি</p>
         <h1 class="mx-auto mt-3 max-w-[900px] text-center font-semibold text-[rgb(14,124,75)] text-[32px] leading-[1.35] md:text-[50px] md:leading-[1.3]">{heading}</h1>
         <div class="mx-auto mt-7 w-[80%] max-w-[440px] border-t-2 border-[rgb(218,165,47)]"></div>
-        <p class="mx-auto mt-6 max-w-[760px] text-center text-[18px] leading-[34px] text-[#4b5a51] md:text-[20px] md:leading-[38px]">এই পাতার সব ছবি আমাদের নিজেদের মাঠ, মেশিন আর ডেলিভারির কাজের, কোনো স্টক ছবি নয়। ভুট্টা কাটা থেকে বস্তা গাড়িতে ওঠা পর্যন্ত ধাপগুলো ছবিতে দেখুন। ছবিতে ট্যাপ করলে বড় করে দেখা যায়।</p>
+        <p class="mx-auto mt-6 max-w-[760px] text-center text-[18px] leading-[34px] text-[#4b5a51] md:text-[20px] md:leading-[38px]">এই পাতার সব ছবি খামারভেস্ট সাইলেজের নিজেদের মাঠ, মেশিন আর ডেলিভারির কাজের, কোনো স্টক ছবি নয়। ভুট্টা কাটা থেকে বস্তা ট্রাকে ওঠা পর্যন্ত ভুট্টা সাইলেজ তৈরির ধাপগুলো ছবিতে দেখুন; ডেলিভারি হয় সারাদেশে। ছবিতে ট্যাপ করলে বড় করে দেখা যায়। আমরা কারা, তা <a href="/about" class={link}>আমাদের সম্পর্কে</a> পাতায় আছে, আর অর্ডারের নিয়ম <a href="/#order" class={link}>এখানে</a>।</p>
         <div class="mt-10 grid items-start gap-5 md:grid-cols-[2fr_1fr]">
           <button type="button" data-video-id="nMe4kThhAEg" data-video-title="খামারভেস্ট সাইলেজের ড্রোন ভিডিও" aria-label="ড্রোন ভিডিও চালু করুন" class="group relative block aspect-video w-full overflow-hidden rounded-[8px] border-[5px] border-[rgb(14,124,75)] bg-black">
             <img src="https://i.ytimg.com/vi/nMe4kThhAEg/maxresdefault.jpg" loading="lazy" decoding="async" width="1280" height="720" alt="ড্রোন থেকে তোলা খামারভেস্টের ভুট্টা খেত আর সাইলেজ তৈরির ভিডিও" class="h-full w-full object-cover transition group-hover:scale-105" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/nMe4kThhAEg/hqdefault.jpg'">
