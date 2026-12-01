@@ -135,7 +135,7 @@ for (const file of files) {
   // blank screen before any Bengali renders.
   if (/cdn\.tailwindcss\.com/.test(html)) err(file, 'loads Tailwind from the CDN, link /css/site.css instead (npm run build:css)');
   if (/fonts\.(googleapis|gstatic)\.com/.test(html)) err(file, 'loads Google Fonts remotely, fonts are self-hosted (see scripts/fetch-fonts.mjs)');
-  if (/<script>\s*tailwind\.config/.test(html)) err(file, 'inline tailwind.config, the config lives in tailwind.config.js');
+  if (/<script>\s*tailwind\.config/.test(html)) err(file, 'inline tailwind.config, the config lives in tailwind.config.cjs');
 
   // Devanagari letters look close enough to Bengali to survive proofreading:
   // "टाका" sat in a published article until a price codemod walked past it.

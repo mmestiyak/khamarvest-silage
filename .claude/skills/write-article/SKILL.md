@@ -21,7 +21,7 @@ Then look for gaps the site has created for itself: terms it keeps using but nev
 ```bash
 for t in দানাদার খৈল মিনারেল রুমেন মহিষ ম্যাস্টাইটিস TMR; do
   n=$(grep -rl "$t" --include="*.html" blog/ *.html 2>/dev/null | wc -l | tr -d ' ')
-  g=$(grep -l "<title>[^<]*$t" blog/*.html 2>/dev/null | wc -l | tr -d ' ')
+  g=$(grep -l "<title>[^<]*$t" src/pages/blog/*.astro 2>/dev/null | wc -l | tr -d ' ')
   printf "%-14s mentioned on %2s pages | dedicated guide: %s\n" "$t" "$n" "$g"
 done
 ```
@@ -59,7 +59,10 @@ plausible invented statistic.
 ## 3. Write it
 
 Copy the structure of the most recent guide, currently
-`blog/shite-gorur-thanda-jhuki-o-khaddo.html`, or use `blog/article-template.html`.
+`src/pages/blog/shite-gorur-thanda-jhuki-o-khaddo.astro`, or use the template
+`src/unpublished/blog/article-template.html` (plain HTML; convert it to
+`src/pages/blog/<slug>.astro`, add `is:inline` to its scripts and escape literal
+braces, or copy an existing `.astro` guide instead).
 
 Required, and mostly enforced by `npm run check`:
 
@@ -95,12 +98,13 @@ Missing any of these is the most common failure. The first two throw or fail the
 rest are silent.
 
 1. `scripts/related-guides.mjs` → add the slug to `TAGS` (the script throws without it)
-2. `llms.txt` → add **one line**, `- [short title](https://silage.khamarvest.com/blog/<slug>)`, no summary;
-   then `llms-full.txt` → add the detailed entry with the concrete figures and sources (the checker warns
+2. `public/llms.txt` → add **one line**, `- [short title](https://silage.khamarvest.com/blog/<slug>)`, no summary;
+   then `public/llms-full.txt` → add the detailed entry with the concrete figures and sources (the checker warns
    if either is missing, and fails if `llms.txt` grows past 16 KB, because assistants truncate it)
 3. `scripts/social-posts.json` → add a post so it reaches Facebook and Google Posts
 4. `scripts/season-calendar.mjs` → add to a season's `guides` if it is seasonal
-5. `npm run build` → regenerates blog index, sitemap, feed, related blocks, images, CSS
+5. `npm run build` → regenerates `src/pages/blog/index.astro`, `public/sitemap.xml`, `public/feed.xml`,
+   related blocks, images and CSS, then `astro build` writes `dist/`
 
 ## 5. Verify before committing
 

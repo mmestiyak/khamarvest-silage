@@ -47,7 +47,7 @@ jobs:
               '',
               '## Title rule',
               'A title may change at most once a month, and not within 21 days of its last change.',
-              '- [ ] List pages whose title changed in the last 21 days: `git log --since="21 days ago" -p -- "*.html" | grep "^[+-]<title>"`',
+              '- [ ] List pages whose title changed in the last 21 days: `git log --since="21 days ago" -p -- "src/pages/**/*.astro" | grep "^[+-]<title>"`',
               '',
               '## Guide refresh (at most one this month)',
               '- [ ] Add the "এক কথায় উত্তর" block to ONE older guide that `npm run check` warns about, and bump its `dateModified`.',

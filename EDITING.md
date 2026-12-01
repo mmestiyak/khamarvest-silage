@@ -25,7 +25,7 @@ is published until you push.
 | **"Price valid until" date** (Google shows the price until then) | `scripts/product.json` > `priceValidUntil` | `npm run verify` |
 | **A district** (add or remove) | `districts` list in `scripts/generate-area-pages.mjs` | `npm run verify` |
 | **An FAQ question or answer** | the visible FAQ on that page, between `<!-- faq:start -->` and `<!-- faq:end -->` | `npm run verify` (the Google schema copy is rewritten from it) |
-| **Where order-form leads are saved** (Google Sheet) | `LEADS_URL` in `js/leads.js`; setup steps at the top of `scripts/leads-apps-script.gs` | `npm run verify` |
+| **Where order-form leads are saved** (Google Sheet) | `LEADS_URL` in `public/js/leads.js`; setup steps at the top of `scripts/leads-apps-script.gs` | `npm run verify` |
 | **Truck sizes for shared delivery** (60/100/200/300 bags) | `TRUCKS` in `scripts/leads-apps-script.gs` only (the website names none); paste the script into Apps Script and redeploy a New version | none |
 | **Approved customer reviews** on /about | set অবস্থা to অনুমোদিত in the sheet's রিভিউ tab, export it as `scripts/reviews-export.csv` | `npm run reviews:sync`, then `npm run verify` (details in AGENTS.md, "Review collection") |
 | **A new guide** | ask Claude: `/write-article` | it follows `.claude/skills/write-article/SKILL.md` |
@@ -63,6 +63,8 @@ writes every other form itself (`wa.me/8801334211984`, `+880 1334-211984`,
 `npm run build` runs, in order: `build:facts` (site.json → every page) → `build:year` →
 `build:areas` (district pages) → `build:related` → `build:ration` → `build:calc`
 (formulas) → `build:faq` (visible FAQ → schema) → `build:blog` (index, sitemap, feed) →
-`build:images` → `build:favicon` → `build:orderbar` → `build:css`. Each step only
-rewrites the part of a page between its own markers, so running the build twice changes
-nothing. `npm run check` then verifies every rule in AGENTS.md.
+`build:trust` → `build:images` → `build:favicon` → `build:orderbar` → `build:credit` →
+`build:contact` → `build:css` → `node scripts/astroify.mjs` → `astro build` (writes `dist/`).
+Each step only rewrites the part of a page between its own markers, so running the build
+twice changes nothing. `npm run check` then verifies every rule in AGENTS.md against `dist/`,
+and `npm run compare` proves the output equals the frozen baseline.

@@ -58,21 +58,56 @@ deviation; there were none.
   checker regexes were relaxed to accept the empty-value form (same meaning);
   no rule was removed.
 
-## Not done yet (Phases 2 to 5)
+## Phase 4, deployment wiring (done)
 
-- **Phase 2:** a shared `src/layouts/Base.astro` and converting the 119 pages to
-  it in batches, then removing the favicon/order-bar/credit injection from
-  `build`. Purely structural; output must stay identical.
+- `wrangler.jsonc` `assets.directory` is now `./dist`. `html_handling` is still
+  not set and `not_found_handling` is still `"404-page"`, so routing is
+  unchanged.
+- `.assetsignore` is left in place but is now inert: only `dist/` is uploaded,
+  and `dist/` contains only pages plus `public/`. It still documents what used to
+  be withheld from the repo-root deploy. (`/wrangler.jsonc` is still served,
+  matching today, because a copy is in `public/`.)
+- GitHub workflows updated: `indexnow.yml` triggers on `src/pages/**` and
+  `public/**`; `new-year.yml` runs `npm ci`, `npm run build`, `npm run check`
+  before committing; `watchdog.yml` reads `public/js/leads.js`; Node set to 22;
+  the `review-reminder` title-check glob points at `src/pages`.
+- Smoke test with `npx wrangler@4 dev`, new (`dist/`) vs baseline, same URL list:
+  every status matched, including `/` `/blog/` `/tools/` `/area/` `/about`
+  `/form` `/review` `/courier` `/guide-book` `/vutta-silage-prothombar-...`
+  `/sitemap.xml` `/feed.xml` `/llms.txt` `/robots.txt` `/css/site.css`
+  `/<indexnow-key>.txt` `/wrangler.jsonc` -> **200**; `.html` form -> **307** to
+  the extensionless URL; `/this-does-not-exist` -> **404** (serving the 404 page,
+  with links back to `/`, `/blog/`, `/tools/`, `/area/`); `/AGENTS.md` and
+  `/scripts/check-site.mjs` -> **404**. `Cache-Control` on `/css/site.css`
+  (`max-age=3600`) and `Content-Type: text/plain; charset=utf-8` on `/llms.txt`
+  matched the baseline exactly (the `_headers` rules still apply from `dist/`).
+
+## Phase 5, docs (done)
+
+- `AGENTS.md`: the "What this is" and "Tech / workflow" sections describe the
+  Astro layout (`src/pages/**/*.astro`, `public/`, `dist/`), the build order
+  (ending in `astroify` + `astro build`), the compiled CSS at
+  `public/css/site.css`, the `.cjs` Tailwind config, the deploy config
+  (`./dist`), and the new local preview (`npm run dev`, or `node .claude/serve.cjs`
+  on `dist/`). Rule text is unchanged.
+- `EDITING.md`: build order and `dist/` mention; `LEADS_URL` now in
+  `public/js/leads.js`.
+- `.claude/skills/write-article/SKILL.md`: new-guide paths and the five places
+  now point at `src/pages`, `public/llms*.txt`, and the Astro build.
+- `.claude/serve.js` -> `.claude/serve.cjs` (the root `type: module` would break
+  its CommonJS) and it now serves `dist/`.
+
+## Not done yet (Phases 2 and 3, optional refactors)
+
+These are pure maintainability refactors. The site is correct and deployable
+without them; the output must stay identical if they are done.
+
+- **Phase 2:** a shared `src/layouts/Base.astro` instead of ~100 copies of the
+  head and shell, then remove the favicon/order-bar/credit injection from
+  `build`.
 - **Phase 3:** generated blocks (faq, related-guides, photo-strip, farmer
   profile, etc.) as `src/components/*.astro`, and the 42 district pages as a
-  `src/pages/area/[slug].astro` route. Structural.
-- **Phase 4:** deployment wiring. `wrangler.jsonc` `assets.directory` -> `dist`,
-  `.assetsignore` trimmed, `npx wrangler dev` smoke test vs the baseline, and the
-  GitHub workflows (`indexnow`, `watchdog`, `season`, `new-year`, `link-check`)
-  pointed at `src/` and `dist/`. **Prepare, do not deploy.**
-- **Phase 5:** update `AGENTS.md`, `EDITING.md`, the `write-article` skill and
-  the local-preview instructions to the new paths (`npm run dev` / `astro
-  preview` / `node .claude/serve.js`).
+  `src/pages/area/[slug].astro` route.
 
 ## Owner actions before this can go live
 
@@ -81,7 +116,7 @@ deviation; there were none.
    - Build command: `npm ci && npm run build`
    - Build output directory: `dist`
    - Node version: `22` or newer (Astro 7 requires Node >= 22.23.4).
-2. Do not delete `.assetsignore` until `wrangler.jsonc` points at `dist/`
-   (Phase 4). Until then it still protects the repo-root deploy.
-3. No Apps Script change is needed; the lead pipeline (`js/leads.js`) is
+2. `.assetsignore` can stay; it no longer affects the deploy now that
+   `assets.directory` is `dist`.
+3. No Apps Script change is needed; the lead pipeline (`public/js/leads.js`) is
    unchanged and copied to `dist/js/leads.js`.

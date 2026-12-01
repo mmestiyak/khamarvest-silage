@@ -1,9 +1,10 @@
-// Minimal static file server for local preview (no dependencies)
+// Minimal static file server for local preview of the BUILT site (no dependencies).
+// Run after `npm run build`. Prefer `npm run dev` (astro dev) while writing.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const root = path.join(__dirname, '..');
+const root = path.join(__dirname, '..', 'dist');
 const port = 8321;
 const mime = {
   '.html': 'text/html; charset=utf-8',

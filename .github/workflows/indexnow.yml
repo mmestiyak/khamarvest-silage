@@ -7,9 +7,10 @@ on:
   push:
     branches: [main]
     paths:
-      - '**.html'
-      - 'sitemap.xml'
-      - 'llms.txt'
+      - 'src/pages/**'
+      - 'public/**'
+      - 'public/sitemap.xml'
+      - 'public/llms.txt'
   workflow_dispatch:
 
 permissions:
@@ -25,7 +26,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       # Cloudflare deploys from the same push. Give it time so Bing's first
       # fetch of a brand-new URL does not see a 404.

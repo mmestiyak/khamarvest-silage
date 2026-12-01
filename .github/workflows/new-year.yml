@@ -23,20 +23,26 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+
+      - name: Install
+        run: npm ci
 
       - name: Roll year labels forward
         run: node scripts/year.mjs
 
-      - name: Check the site still passes
-        run: node scripts/check-site.mjs
+      - name: Rebuild and check the site still passes
+        run: |
+          npm run build
+          npm run check
 
       - name: Commit
         run: |
           if ! git diff --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git commit -am "Roll year labels forward to $(date -u +%Y)"
+            git add -A
+            git commit -m "Roll year labels forward to $(date -u +%Y)"
             git push
           fi
 
@@ -50,7 +56,7 @@ jobs:
             echo "The footers and price-box labels were rolled forward automatically."
             echo "These titles and sentences still mention $last. Some are history and correct as they are; update the ones that mean 'this year' (for example the English page title)."
             echo
-            grep -rn --include='*.html' -E "(<title>|<h1)[^<]*$last" . | cut -c1-200 || true
+            grep -rn --include='*.astro' -E "(<title>|<h1)[^<]*$last" src/pages | cut -c1-200 || true
             echo
             echo "Also check priceValidUntil in scripts/product.json and llms.txt."
           } > year.md
