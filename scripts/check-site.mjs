@@ -816,6 +816,23 @@ if (PRODUCT.previous && PRODUCT.previous.pricePerKg < PRODUCT.pricePerKg) {
   if (missing.length) errors.push(`${missing.length} trust block(s) missing, run npm run build:trust: ${missing.slice(0, 3).join(', ')}`);
 }
 
+// --- Photo proof blocks (src/components/ProofPhotos.astro) ---
+// The order section, every district page and every guide show real-work photos that
+// link to /gallery. Rendered from the gallery manifest, so a missing block means the
+// component or its injection (trust-blocks.mjs / related-guides.mjs) broke.
+{
+  const need = [['index.html', 'order_photos']];
+  for (const f of files.filter((f) => /^area\/silage-.+\.html$/.test(f))) need.push([f, 'area_photos']);
+  for (const f of articles) need.push([f, 'guide_photos']);
+  for (const [file, cta] of need) {
+    const html = await readFile(join(DIST, file), 'utf8');
+    const hasBlock = html.includes(`data-cta="${cta}"`);
+    const imgs = hasBlock ? (html.slice(html.indexOf(`data-cta="${cta}"`)).split('</section>')[0].match(/<img /g) || []).length : 0;
+    const links = hasBlock && new RegExp(`<a href="/gallery"[^>]*data-cta="${cta}"`).test(html);
+    if (!hasBlock || imgs < 3 || !links) err(file, `photo block "${cta}" missing, has fewer than 3 photos or no link to /gallery (npm run build:trust / build:related)`);
+  }
+}
+
 // --- District links from articles ---
 // District pages convert best (11.2% CTR) but 34 of 38 articles linked none.
 // The related-guides block carries a strip of every district page.

@@ -1,0 +1,94 @@
+---
+// Real-work photos placed where a farmer decides: the homepage order section, every
+// district page, every guide and /about. Everything comes from src/data/gallery.json
+// through scripts/gallery-lib.mjs (pickPhotos) and renders through GalleryPicture, so
+// there is one code path from the manifest to every page that shows a photo.
+//
+// variant:
+//   order    homepage order section: 3 small delivery photos above the WhatsApp button
+//   district district pages: 4 delivery photos (boat first, then pickups and trucks)
+//   guide    articles: one chopping/field, one bagging and one delivery photo
+//   about    /about: the work from field to bag, in manifest order
+//
+// Trust rules (AGENTS.md): captions are the manifest's own, which describe only what is
+// visible. Nothing here names a place or says where a photo was taken: the same delivery
+// photos appear on all 41 district pages.
+import GalleryPicture from './GalleryPicture.astro';
+import { loadManifest, pickPhotos, pickOnePerGroup } from '../../scripts/gallery-lib.mjs';
+
+const { variant } = Astro.props;
+const manifest = loadManifest();
+const link = 'font-semibold text-[#0b6a3e] underline underline-offset-4';
+
+const photos = {
+  // No boat here: the line under the row talks about loading our own vehicles.
+  order: () => pickPhotos(manifest, { stages: ['delivery'], landscape: true, exclude: /নৌকা/, n: 3 }),
+  district: () => pickPhotos(manifest, { stages: ['delivery'], landscape: true, n: 4 }),
+  guide: () => pickOnePerGroup(manifest, [['chopping', 'field'], ['bagging'], ['delivery']]),
+  about: () => pickPhotos(manifest, { stages: ['field', 'chopping', 'bagging'], n: 4 }),
+}[variant]();
+---
+{variant === 'order' && (
+  <div data-cta="order_photos" class="-mt-2 w-full max-w-[640px]">
+    <ul class="grid grid-cols-3 gap-2 md:gap-3">
+      {photos.map((p) => (
+        <li class="h-[96px] overflow-hidden rounded-[8px] bg-[#eaf5eb] md:h-[140px]">
+          <GalleryPicture photo={p} alt="" pictureClass="block h-full" sizes="(min-width: 768px) 210px, 31vw" class="h-full w-full object-cover" />
+        </li>
+      ))}
+    </ul>
+    <p class="mt-2 text-center font-hind text-[16px] leading-[24px] text-[#4b5a51] md:text-[17px]"><a href="/gallery" data-cta="order_photos" class={link}>নিজেদের গাড়িতে বস্তা বোঝাই করে পাঠাই, ছবি দেখুন</a></p>
+  </div>
+)}
+
+{variant === 'district' && (
+  <section data-cta="area_photos" class="mx-auto mt-9 w-full max-w-5xl">
+    <h2 class="text-2xl font-bold text-[#123b28]">বস্তা বোঝাই থেকে ডেলিভারি, আমাদের নিজেদের কাজ</h2>
+    <p class="mt-2 text-base leading-7 text-[#456451]">আমাদের ডেলিভারির কয়েকটি ছবি। <a href="/gallery" data-cta="area_photos" class={link}>সব ছবি দেখুন</a></p>
+    <ul class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+      {photos.map((p) => (
+        <li>
+          <figure>
+            <GalleryPicture photo={p} sizes="(min-width: 1024px) 240px, 46vw" class="aspect-[4/3] w-full rounded-xl object-cover shadow-sm" />
+            <figcaption class="mt-2 text-sm leading-6 text-[#33483a]">{p.short || p.caption}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+{variant === 'guide' && (
+  <section data-cta="guide_photos" class="mt-10 border-t border-[#184d32]/10 pt-7">
+    <h2 class="text-lg font-bold text-[#123b28]">আমাদের কাজের ছবি</h2>
+    <ul class="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
+      {photos.map((p) => (
+        <li>
+          <figure>
+            <GalleryPicture photo={p} sizes="(min-width: 640px) 200px, 31vw" class="aspect-[4/3] w-full rounded-lg object-cover" />
+            <figcaption class="mt-1.5 text-[13px] leading-5 text-[#33483a] sm:text-sm">{p.short || p.caption}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-3 text-base"><a href="/gallery" data-cta="guide_photos" class={link}>মাঠ থেকে ডেলিভারি পর্যন্ত সব ছবি</a></p>
+  </section>
+)}
+
+{variant === 'about' && (
+  <section data-cta="photo_strip" class="mx-auto mt-9 w-full max-w-5xl">
+    <h2 class="text-2xl font-bold text-[#123b28]">মাঠ থেকে বস্তা পর্যন্ত, আমাদের নিজেদের কাজ</h2>
+    <p class="mt-2 text-base leading-7 text-[#456451]">এগুলো আমাদের নিজেদের মাঠ আর কাজের ছবি, কোনো স্টক ছবি নয়।</p>
+    <ul class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+      {photos.map((p, i) => (
+        <li>
+          <figure>
+            <GalleryPicture photo={p} sizes="(min-width: 1024px) 240px, 46vw" class="aspect-[4/3] w-full rounded-xl object-cover shadow-sm" />
+            <figcaption class="mt-2 text-sm leading-6 text-[#33483a]">{['১', '২', '৩', '৪'][i]}. {p.short || p.caption}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-3 text-base text-[#456451]"><a href="/gallery" data-cta="about_photos" class={link}>সব ছবি দেখুন</a> · <a href="https://www.youtube.com/shorts/n8sSOV0KQ64" target="_blank" rel="noopener" class={link}>পুরো কাজ ভিডিওতে দেখুন</a></p>
+  </section>
+)}

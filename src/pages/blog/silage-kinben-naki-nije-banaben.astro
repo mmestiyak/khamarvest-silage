@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import ProofPhotos from '../../components/ProofPhotos.astro';
 import AdvanceBooking from '../../components/AdvanceBooking.astro';
 import MidGuide from '../../components/MidGuide.astro';
 ---
@@ -23,7 +24,7 @@ import MidGuide from '../../components/MidGuide.astro';
   <meta property="og:image:alt" content="মাঠে চপার মেশিনে ভুট্টা গাছ কেটে সাইলেজের বস্তা ভরার কাজ চলছে">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/fonts/noto-serif-bengali-400-700-bengali.woff2" as="font" type="font/woff2" crossorigin="">
-  <link rel="stylesheet" href="/css/site.css?v=47c3e228">
+  <link rel="stylesheet" href="/css/site.css?v=42d5f0d5">
   <script type="application/ld+json" is:inline>
 {
   "@context": "https://schema.org",
@@ -285,6 +286,7 @@ import MidGuide from '../../components/MidGuide.astro';
             </a>
           </section>
           <!-- related-guides:start -->
+          <ProofPhotos variant="guide" />
           <section data-cta="next_step" class="mt-10 rounded-2xl border border-[#0b5b38]/20 bg-white p-5 sm:p-6">
             <h2 class="text-lg font-bold text-[#123b28]">পরের ধাপ: সাইলেজ নিতে চাইলে</h2>
             <p class="mt-1 text-[#456451]">খামারভেস্ট সাইলেজ ৮.৫০ টাকা কেজি, ৫০ কেজি বস্তা ৪২৫ টাকা। আগে টাকা নয়, বস্তা হাতে পেয়ে টাকা; পরিবহন খরচ কনফার্মেশন কলে জানানো হয়।</p>

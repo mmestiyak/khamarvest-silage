@@ -172,6 +172,7 @@ for (const a of articles) {
 
   const block = `
           ${MARKER_OPEN}
+          <ProofPhotos variant="guide" />
           <section data-cta="next_step" class="mt-10 rounded-2xl border border-[#0b5b38]/20 bg-white p-5 sm:p-6">
             <h2 class="text-lg font-bold text-[#123b28]">পরের ধাপ: সাইলেজ নিতে চাইলে</h2>
             <p class="mt-1 text-[#456451]">খামারভেস্ট সাইলেজ ${product.perKgBn} টাকা কেজি, ৫০ কেজি বস্তা ${product.bagPriceBn} টাকা। আগে টাকা নয়, বস্তা হাতে পেয়ে টাকা; পরিবহন খরচ কনফার্মেশন কলে জানানো হয়।</p>
@@ -218,7 +219,15 @@ for (const a of articles) {
   // Insert just before the article body's closing wrapper.
   const close = '\n        </div>\n      </article>';
   if (!base.includes(close)) throw new Error(`${a.slug}: could not find the article body close to insert before`);
-  const out = base.replace(close, `${block}${close}`);
+  let out = base.replace(close, `${block}${close}`);
+  // "আমাদের কাজের ছবি" (src/components/ProofPhotos.astro, from the gallery manifest) sits in the
+  // block just before the order box, so every guide, new ones included, gets it from this script.
+  if (!out.includes('import ProofPhotos from')) {
+    const imp = a.file.startsWith('blog/') ? '../../components/ProofPhotos.astro' : '../components/ProofPhotos.astro';
+    const m = out.match(/^import Base from [^\n]*\n/m);
+    if (!m) throw new Error(`${a.slug}: no "import Base" line to add the ProofPhotos import after`);
+    out = out.slice(0, m.index + m[0].length) + `import ProofPhotos from '${imp}';\n` + out.slice(m.index + m[0].length);
+  }
   if (out !== a.html) {
     await writeFile(join(PAGES, a.file), out);
     updated += 1;
