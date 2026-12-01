@@ -1,9 +1,10 @@
 {
   "private": true,
+  "type": "module",
   "scripts": {
     "build:blog": "node scripts/generate-blog-index.mjs",
     "build:areas": "node scripts/generate-area-pages.mjs",
-    "build": "npm run build:facts && npm run build:year && npm run build:areas && npm run build:related && npm run build:ration && npm run build:calc && npm run build:faq && npm run build:blog && npm run build:trust && npm run build:images && npm run build:favicon && npm run build:orderbar && npm run build:credit && npm run build:contact && npm run build:css",
+    "build": "npm run build:facts && npm run build:year && npm run build:areas && npm run build:related && npm run build:ration && npm run build:calc && npm run build:faq && npm run build:blog && npm run build:trust && npm run build:images && npm run build:favicon && npm run build:orderbar && npm run build:credit && npm run build:contact && npm run build:css && node scripts/astroify.mjs && astro build",
     "build:facts": "node scripts/sync-facts.mjs",
     "build:year": "node scripts/year.mjs",
     "check": "node scripts/check-site.mjs",
@@ -11,8 +12,12 @@
     "build:ration": "node scripts/build-ration-tables.mjs",
     "build:calc": "node scripts/calc.mjs",
     "build:faq": "node scripts/faq.mjs",
-    "verify": "npm run build && npm run test:ration && npm run check",
-    "build:css": "tailwindcss -c tailwind.config.js -i css/src.css -o css/tailwind.css --minify && cat css/fonts.css css/tailwind.css > css/site.css && node scripts/css-version.mjs",
+    "verify": "npm run build && npm run test:ration && npm run check && npm run compare",
+    "build:css": "tailwindcss -c tailwind.config.cjs -i css/src.css -o css/tailwind.css --minify && cat css/fonts.css css/tailwind.css > public/css/site.css && node scripts/css-version.mjs",
+    "compare": "node scripts/compare-builds.mjs ../silage-baseline dist",
+    "astroify": "node scripts/astroify.mjs",
+    "dev": "astro dev",
+    "preview": "astro preview",
     "fonts": "node scripts/fetch-fonts.mjs",
     "check:links": "node scripts/check-external-links.mjs",
     "indexnow:dry": "INDEXNOW_DRY_RUN=1 node scripts/indexnow.mjs",
@@ -35,6 +40,7 @@
     "favicon": "node scripts/make-favicon.mjs"
   },
   "devDependencies": {
+    "astro": "7.4.13",
     "cheerio": "1.1.2",
     "sharp": "^0.35.4",
     "tailwindcss": "^3.4.19"

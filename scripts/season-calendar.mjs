@@ -52,7 +52,7 @@ const weeksUntil = (date) => Math.round((new Date(date) - today) / (7 * 86400000
 const root = process.cwd();
 async function modifiedOf(slug) {
   try {
-    const html = await readFile(join(root, `${slug}.html`), 'utf8');
+    const html = await readFile(join(root, 'src/pages', `${slug}.astro`), 'utf8');
     return html.match(/"dateModified":\s*"(\d{4}-\d{2}-\d{2})"/)?.[1]
       || html.match(/"datePublished":\s*"(\d{4}-\d{2}-\d{2})"/)?.[1] || 'unknown';
   } catch { return 'MISSING'; }

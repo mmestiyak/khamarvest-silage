@@ -25,6 +25,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const root = process.cwd();
+const PAGES = join(root, 'src/pages');
 const MIGRATE = process.argv.includes('--migrate');
 const OPEN = '<!-- faq:start -->';
 const CLOSE = '<!-- faq:end -->';
@@ -53,18 +54,18 @@ export function parse(blockHtml) {
 
 /** Every ld+json script with its parsed JSON. */
 function ldScripts(html) {
-  return [...html.matchAll(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g)]
+  return [...html.matchAll(/(<script type="application\/ld\+json"[^>]*>)([\s\S]*?)(<\/script>)/g)]
     .map((m) => ({ full: m[0], open: m[1], close: m[3], index: m.index, json: JSON.parse(m[2]) }));
 }
 const faqNode = (json) => (json['@graph'] || [json]).find((n) => n['@type'] === 'FAQPage');
 
 async function walk(dir) {
   const out = [];
-  for (const e of await readdir(join(root, dir || '.'), { withFileTypes: true })) {
-    if (['node_modules', '.git', '.wrangler', '.claude', 'img', 'js', 'css', 'fonts', 'scripts', 'area'].includes(e.name)) continue;
+  for (const e of await readdir(join(PAGES, dir || '.'), { withFileTypes: true })) {
+    if (['area'].includes(e.name)) continue;
     const rel = dir ? `${dir}/${e.name}` : e.name;
     if (e.isDirectory()) out.push(...await walk(rel));
-    else if (e.name.endsWith('.html')) out.push(rel);
+    else if (e.name.endsWith('.astro')) out.push(rel);
   }
   return out;
 }
@@ -90,7 +91,7 @@ const SKIP_MIGRATE = new Set(process.argv.filter((a) => a.startsWith('--skip='))
 if (import.meta.url === `file://${process.argv[1]}`) {
   let synced = 0; let migrated = 0;
   for (const file of await walk('')) {
-    let html = await readFile(join(root, file), 'utf8');
+    let html = await readFile(join(PAGES, file), 'utf8');
     const scripts = ldScripts(html);
     const holder = scripts.find((s) => faqNode(s.json));
     const hasBlock = html.includes(OPEN);
@@ -102,7 +103,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       html = `${html.slice(0, at)}${block(items)}\n\n          ${html.slice(at)}`;
       migrated += 1;
     }
-    if (!html.includes(OPEN)) { if (html !== await readFile(join(root, file), 'utf8')) await writeFile(join(root, file), html); continue; }
+    if (!html.includes(OPEN)) { if (html !== await readFile(join(PAGES, file), 'utf8')) await writeFile(join(PAGES, file), html); continue; }
 
     const inner = html.slice(html.indexOf(OPEN), html.indexOf(CLOSE));
     const items = parse(inner);
@@ -123,7 +124,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
     const rebuilt = `${target.open}\n${JSON.stringify(target.json, null, 2)}\n  ${target.close}`;
     const out = html.slice(0, target.index) + rebuilt + html.slice(target.index + target.full.length);
-    if (out !== await readFile(join(root, file), 'utf8')) { await writeFile(join(root, file), out); synced += 1; }
+    if (out !== await readFile(join(PAGES, file), 'utf8')) { await writeFile(join(PAGES, file), out); synced += 1; }
   }
   console.log(`FAQ: ${migrated ? `${migrated} visible block(s) created, ` : ''}schema rewritten from the visible FAQ in ${synced} page(s).`);
 }

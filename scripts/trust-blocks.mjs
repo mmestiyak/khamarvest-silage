@@ -36,6 +36,7 @@ import { product } from './product.mjs';
 import { CALL_TEL, WA_NUMBER } from './contact.mjs';
 
 const root = process.cwd();
+const PAGES = join(root, 'src/pages');
 const block = (name, body) => `<!-- ${name}:start -->\n${body}\n<!-- ${name}:end -->`;
 const strip = (html, name) => html.replace(new RegExp(`[ \\t]*<!-- ${name}:start -->[\\s\\S]*?<!-- ${name}:end -->\\n{0,2}`, 'g'), '');
 const link = 'font-semibold text-[#0b6a3e] underline underline-offset-4';
@@ -140,7 +141,7 @@ const homeTheme = (html) => {
   return html;
 };
 const advanceGuide = advanceCard().replace('<section id="advance-booking"', '<section id="advance-booking"').replace(/^/, '          ').replace('data-cta="advance_booking" class="', 'data-cta="advance_booking" class="mt-11 ');
-const ADVANCE_GUIDES = ['silage-er-jonno-vutta-chash', 'silage-kinben-naki-nije-banaben', 'shiter-jonno-silage-mojud', 'silage-ki-kivabe-toiri-upokarita'].map((s) => `blog/${s}.html`);
+const ADVANCE_GUIDES = ['silage-er-jonno-vutta-chash', 'silage-kinben-naki-nije-banaben', 'shiter-jonno-silage-mojud', 'silage-ki-kivabe-toiri-upokarita'].map((s) => `blog/${s}.astro`);
 
 // Shared delivery ("একসাথে ডেলিভারি"): farmers who want only a few bags leave their need,
 // the owner pools them per district and sends one truck. No dates, no amounts, no counter.
@@ -221,7 +222,7 @@ const districtNames = {};
 for (const m of (await readFile(join(root, 'scripts/generate-area-pages.mjs'), 'utf8')).matchAll(/\{ name: '([^']+)', loc: '[^']+', slug: '([^']+)'/g)) districtNames[m[2]] = m[1];
 
 async function update(file, fn) {
-  const path = join(root, file);
+  const path = join(PAGES, file);
   const before = await readFile(path, 'utf8');
   const after = fn(before);
   if (after !== before) await writeFile(path, after);
@@ -291,23 +292,23 @@ const homePhotoStrip = (() => {
   return html;
 })();
 
-changed += await update('index.html', (h) => {
+changed += await update('index.astro', (h) => {
   h = strip(strip(strip(strip(strip(h, 'photo-strip'), 'buy-steps'), 'advance-booking'), 'shared-delivery'), 'farmer-profile');
-  h = before(h, /[ \t]*<!-- ═+ SECTION 3 · /, block('buy-steps', buySteps) + '\n\n' + block('farmer-profile', profileHome), 'index.html');
-  h = before(h, /[ \t]*<!-- ═+ DELIVERY AREAS/, block('photo-strip', homePhotoStrip), 'index.html');
+  h = before(h, /[ \t]*<!-- ═+ SECTION 3 · /, block('buy-steps', buySteps) + '\n\n' + block('farmer-profile', profileHome), 'index.astro');
+  h = before(h, /[ \t]*<!-- ═+ DELIVERY AREAS/, block('photo-strip', homePhotoStrip), 'index.astro');
   return h;
 });
 
-changed += await update('about.html', (h) => {
-  h = before(strip(strip(h, 'photo-strip'), 'reviews'), /[ \t]*<h2 id="how"/, block('photo-strip', photoStrip), 'about.html');
-  return reviewsBlock ? before(h, /[ \t]*<h2 id="how"/, block('reviews', reviewsBlock), 'about.html') : h;
+changed += await update('about.astro', (h) => {
+  h = before(strip(strip(h, 'photo-strip'), 'reviews'), /[ \t]*<h2 id="how"/, block('photo-strip', photoStrip), 'about.astro');
+  return reviewsBlock ? before(h, /[ \t]*<h2 id="how"/, block('reviews', reviewsBlock), 'about.astro') : h;
 });
 
-for (const f of (await readdir(join(root, 'area'))).filter((f) => /^silage-.+\.html$/.test(f))) {
+for (const f of (await readdir(join(PAGES, 'area'))).filter((f) => /^silage-.+\.astro$/.test(f))) {
   const file = `area/${f}`;
   changed += await update(file, (h) => {
     h = before(strip(strip(strip(strip(h, 'photo-strip'), 'advance-booking'), 'shared-delivery'), 'farmer-profile'), /[ \t]*<h2[^>]*>[^<]*থেকে অর্ডারের নিয়ম/, block('photo-strip', photoStrip), file);
-    const dn = districtNames[f.replace(/^silage-|\.html$/g, '')];
+    const dn = districtNames[f.replace(/^silage-|\.astro$/g, '')];
     if (!dn) throw new Error(`${file}: district name not found in generator`);
     // The profile card sits where the callback box used to (before the bags table).
     return before(h, /[ \t]*<h2 class="mt-9 text-2xl font-bold text-\[#123b28\]">কত বস্তা লাগবে\?<\/h2>/, block('farmer-profile', '      ' + profileCard(dn).replace('data-cta="farmer_profile" class="', 'data-cta="farmer_profile" class="mt-6 ')), file);
@@ -317,8 +318,8 @@ for (const f of (await readdir(join(root, 'area'))).filter((f) => /^silage-.+\.h
 // Guides about silage itself: the slug says so. Placed before the article's
 // third numbered section, which on a phone is roughly a third of the way down.
 const guides = [
-  ...(await readdir(join(root, 'blog'))).filter((f) => f.endsWith('.html') && f.includes('silage') && f !== 'index.html').map((f) => `blog/${f}`),
-  'vutta-silage-prothombar-khawano-rules.html',
+  ...(await readdir(join(PAGES, 'blog'))).filter((f) => f.endsWith('.astro') && f.includes('silage') && f !== 'index.astro').map((f) => `blog/${f}`),
+  'vutta-silage-prothombar-khawano-rules.astro',
 ];
 for (const file of guides) {
   changed += await update(file, (h) => {
@@ -336,6 +337,6 @@ for (const file of ADVANCE_GUIDES) {
   changed += await update(file, (h) => before(strip(h, 'advance-booking'), /[ \t]*<!-- faq:start -->/, block('advance-booking', advanceGuide), file));
 }
 
-changed += await update('blog/vutta-silage-dam-koto-kothay-kinben.html', (h) => before(strip(h, 'shared-delivery'), /[ \t]*<!-- faq:start -->/, block('shared-delivery', sharedGuide), 'blog/vutta-silage-dam-koto-kothay-kinben.html'));
+changed += await update('blog/vutta-silage-dam-koto-kothay-kinben.astro', (h) => before(strip(h, 'shared-delivery'), /[ \t]*<!-- faq:start -->/, block('shared-delivery', sharedGuide), 'blog/vutta-silage-dam-koto-kothay-kinben.astro'));
 
 console.log(`Trust blocks written into ${changed} page(s) (${guides.length} silage guides checked, ${REVIEWS.length} approved review(s)).`);

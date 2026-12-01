@@ -28,6 +28,7 @@ import { join } from 'node:path';
 import { product, money, moneyEn } from './product.mjs';
 
 const root = process.cwd();
+const PAGES = join(root, 'src/pages');
 const VARS = { price: product.pricePerKg, bag: product.bagPrice, bagKg: product.bagKg, courierPrice: product.courier.perKg, courierBag: product.courier.bag, courierFee: product.courier.perBagFee, courierMax: product.courier.maxBags, courierMaxTon: product.courier.maxBags * product.bagKg / 1000, prev: product.previous ? product.previous.pricePerKg : product.pricePerKg };
 export const MARKER = /<!--=([^>]*?)-->([\s\S]*?)<!--\/=-->/g;
 
@@ -46,11 +47,10 @@ export function evaluate(expr, where = '') {
 
 async function walk(dir) {
   const out = [];
-  for (const e of await readdir(join(root, dir || '.'), { withFileTypes: true })) {
-    if (['node_modules', '.git', '.wrangler', '.claude', 'img', 'js', 'css', 'fonts', 'scripts'].includes(e.name)) continue;
+  for (const e of await readdir(join(PAGES, dir || '.'), { withFileTypes: true })) {
     const rel = dir ? `${dir}/${e.name}` : e.name;
     if (e.isDirectory()) out.push(...await walk(rel));
-    else if (e.name.endsWith('.html')) out.push(rel);
+    else if (e.name.endsWith('.astro')) out.push(rel);
   }
   return out;
 }
@@ -58,9 +58,9 @@ async function walk(dir) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   let files = 0; let figures = 0;
   for (const file of await walk('')) {
-    const before = await readFile(join(root, file), 'utf8');
+    const before = await readFile(join(PAGES, file), 'utf8');
     const after = before.replace(MARKER, (_, expr) => { figures += 1; return `<!--=${expr}-->${evaluate(expr, file)}<!--/=-->`; });
-    if (after !== before) { await writeFile(join(root, file), after); files += 1; }
+    if (after !== before) { await writeFile(join(PAGES, file), after); files += 1; }
   }
   console.log(`Calc: ${figures} figure(s) checked, ${files} file(s) updated.`);
 }

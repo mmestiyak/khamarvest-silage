@@ -2,19 +2,21 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { product } from './product.mjs';
+import { toAstro } from './astroify.mjs';
 
 const root = process.cwd();
+const PAGES = join(root, 'src/pages');
 const siteUrl = 'https://silage.khamarvest.com';
-const blogDir = join(root, 'blog');
-const rootPost = 'vutta-silage-prothombar-khawano-rules.html';
+const blogDir = join(PAGES, 'blog');
+const rootPost = 'vutta-silage-prothombar-khawano-rules.astro';
 
 function text(match) { return match?.[1]?.replace(/\s+/g, ' ').trim() || ''; }
 function esc(value) { return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
-const files = [rootPost, ...(await readdir(blogDir)).filter((file) => file.endsWith('.html') && file !== 'index.html' && file !== 'article-template.html').map((file) => `blog/${file}`)];
+const files = [rootPost, ...(await readdir(blogDir)).filter((file) => file.endsWith('.astro') && file !== 'index.astro').map((file) => `blog/${file}`)];
 const posts = [];
 for (const file of files) {
-  const html = await readFile(join(root, file), 'utf8');
+  const html = await readFile(join(PAGES, file), 'utf8');
   if (/<meta name="robots" content="noindex/i.test(html)) continue;
   const title = text(html.match(/<title>([\s\S]*?)<\/title>/i)).replace(/\s*\|[^|]*$/u, '');
   const description = text(html.match(/<meta name="description" content="([\s\S]*?)"/i));
@@ -23,7 +25,7 @@ for (const file of files) {
   if (!title || !description || !date) throw new Error(`${file} needs a title, description and datePublished structured data.`);
   // Cloudflare serves .html files at extensionless URLs (and 307-redirects the .html
   // form), so all published links must be extensionless.
-  posts.push({ file, url: `/${file.replace(/\.html$/, '')}`, title, description, date, modified });
+  posts.push({ file, url: `/${file.replace(/\.astro$/, '')}`, title, description, date, modified });
 }
 posts.sort((a, b) => b.date.localeCompare(a.date));
 
@@ -76,22 +78,22 @@ const index = `<!DOCTYPE html>
 <link rel="stylesheet" href="/css/site.css"><link rel="alternate" type="application/rss+xml" title="খামারভেস্ট সাইলেজ গাইড" href="/feed.xml"><script type="application/ld+json">${blogSchema}</script></head>
 <body class="bg-stone-50 font-noto text-stone-800"><header class="border-b border-green-900/10 bg-white"><nav class="mx-auto flex max-w-4xl items-center justify-between px-5 py-4"><a href="/" class="text-xl font-bold text-green-800">খামারভেস্ট সাইলেজ</a><div class="flex gap-4 items-center"><a href="/" class="text-sm font-medium text-green-800 underline">সাইলেজ দেখুন</a><a href="/about" class="text-sm font-medium text-green-800 underline">আমাদের সম্পর্কে</a><a href="/corn-silage-bangladesh" lang="en" class="text-sm font-medium text-green-800 underline">English</a><a href="https://www.facebook.com/khamarvestSilage/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full bg-[#0b5fcc]/10 px-3 py-1 text-sm font-semibold text-[#0b5fcc] transition hover:bg-[#0b5fcc] hover:text-white"><svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg><span>Facebook</span></a></div></nav></header><main class="mx-auto max-w-4xl px-5 py-12 md:py-16"><p class="font-medium text-green-700">খামারি গাইড</p><h1 class="mt-2 text-4xl font-bold text-green-900 md:text-5xl">সাইলেজ ও গরুর খাদ্য গাইড</h1><p class="mt-4 max-w-2xl text-lg leading-8 text-stone-600">খামারের দৈনন্দিন সিদ্ধান্তে কাজে লাগে এমন সহজ, বাস্তবভিত্তিক বাংলা তথ্য।</p><section class="mt-8 rounded-xl border border-green-900/10 bg-white p-5"><p class="text-sm font-bold text-green-700">ফ্রি টুলস (কোনো শর্ত নেই)</p><div class="mt-2 flex flex-wrap gap-x-5 gap-y-1.5"><a href="/tools/ration-generator" class="font-semibold text-green-800 underline">রেশন জেনারেটর</a><a href="/tools/silage-calculator" class="font-semibold text-green-800 underline">সাইলেজ ক্যালকুলেটর</a><a href="/tools/dudher-labh-calculator" class="font-semibold text-green-800 underline">দুধের লাভ-লস ক্যালকুলেটর</a><a href="/tools/motatajakoron-khoroch-calculator" class="font-semibold text-green-800 underline">মোটাতাজাকরণ খরচ</a><a href="/tools/khaddo-talika-chart" class="font-semibold text-green-800 underline">খাদ্য তালিকা চার্ট</a><a href="/tools/tika-krimi-calendar" class="font-semibold text-green-800 underline">টিকার রেকর্ড</a><a href="/tools/hishab-khata" class="font-semibold text-green-800 underline">হিসাব খাতা</a><a href="/tools/delivery-challan" class="font-semibold text-green-800 underline">ডেলিভারি চালান</a><a href="/tools/gorur-ojon-mapar-chart" class="font-semibold text-green-800 underline">গরুর ওজন চার্ট</a><a href="/tools/" class="font-semibold text-green-800 underline">সব টুল →</a></div></section><section class="mt-6 grid gap-5 md:grid-cols-2">${cards}</section><section data-cta="blog_index" class="mt-10 rounded-2xl bg-green-900 px-6 py-7 text-white"><p class="text-sm font-semibold text-green-200">খামারভেস্ট সাইলেজ (Khamarvest Silage)</p><h2 class="mt-1 text-2xl font-bold">ভুট্টা সাইলেজ ${product.perKgBn} টাকা কেজি, ${product.bagKgBn} কেজি বস্তা ${product.bagPriceBn} টাকা</h2><p class="mt-2 text-green-100">পণ্য হাতে পেয়ে টাকা। পরিবহন খরচ ঠিকানা ও পরিমাণভেদে, কনফার্মেশন কলে আগেই জানানো হয়।</p><div class="mt-4 flex flex-wrap gap-3"><a href="https://wa.me/8801334211984" target="_blank" rel="noopener" class="inline-flex rounded-xl bg-white px-5 py-3 font-bold text-green-900 hover:bg-green-50">WhatsApp-এ অর্ডার করুন</a><a href="/area/" class="inline-flex rounded-xl border border-white/40 px-5 py-3 font-bold text-white hover:bg-white/10">আপনার জেলায় ডেলিভারি দেখুন</a></div></section></main><script src="/js/ga.js" defer></script></body></html>`;
 // Normalise so the generated page does not mix Bengali forms (see AGENTS.md).
-await writeFile(join(blogDir, 'index.html'), index.normalize('NFC'));
+await writeFile(join(blogDir, 'index.astro'), toAstro(index.normalize('NFC')));
 
 // Static tool pages (tools/*.html) — keep in sync when adding a tool.
 const toolPages = ['/tools/', '/tools/ration-generator', '/tools/silage-calculator', '/tools/dudher-labh-calculator', '/tools/motatajakoron-khoroch-calculator', '/tools/khamar-shastho-checklist', '/tools/delivery-challan', '/tools/gorur-ojon-mapar-chart', '/tools/khaddo-talika-chart', '/tools/tika-krimi-calendar', '/tools/hishab-khata'];
 // Standalone root pages that are not Bangla blog posts (kept out of the /blog/
 // index). Discovered rather than listed, so a new root page cannot silently miss
 // the sitemap. `excluded` are internal or non-indexable pages.
-const excluded = new Set(['index.html', rootPost, 'gmb-cover-photo.html', 'guide-book.html', '404.html', 'form.html', 'courier.html', 'review.html']);
-const staticPages = (await readdir(root, { withFileTypes: true }))
-  .filter((e) => e.isFile() && e.name.endsWith('.html') && !excluded.has(e.name))
-  .map((e) => `/${e.name.replace(/\.html$/, '')}`)
+const excluded = new Set(['index.astro', rootPost, 'guide-book.astro', '404.astro', 'form.astro', 'courier.astro', 'review.astro']);
+const staticPages = (await readdir(PAGES, { withFileTypes: true }))
+  .filter((e) => e.isFile() && e.name.endsWith('.astro') && !excluded.has(e.name))
+  .map((e) => `/${e.name.replace(/\.astro$/, '')}`)
   .sort();
 // District pages are scanned from area/ (generated by scripts/generate-area-pages.mjs).
-const areaPages = (await readdir(join(root, 'area')))
-  .filter((file) => file.endsWith('.html'))
-  .map((file) => (file === 'index.html' ? '/area/' : `/area/${file.replace(/\.html$/, '')}`));
+const areaPages = (await readdir(join(PAGES, 'area')))
+  .filter((file) => file.endsWith('.astro'))
+  .map((file) => (file === 'index.astro' ? '/area/' : `/area/${file.replace(/\.astro$/, '')}`));
 const sitemapUrls = ['/', ...posts.map((post) => post.url), ...toolPages, ...staticPages, '/author/meer-estiyak', ...areaPages];
 const today = new Date().toISOString().slice(0, 10);
 
@@ -100,9 +102,8 @@ const today = new Date().toISOString().slice(0, 10);
 // and stop using it to prioritise recrawls. Articles carry their own
 // dateModified in JSON-LD; everything else uses the file's last commit date.
 function urlToFile(url) {
-  if (url === '/') return 'index.html';
-  const base = url.replace(/^\//, '');
-  return base.endsWith('/') ? `${base}index.html` : `${base}.html`;
+  const base = url === '/' ? 'index' : url.replace(/^\//, '').replace(/\/$/, '/index');
+  return `src/pages/${base}.astro`;
 }
 function gitDate(file) {
   try {
@@ -118,7 +119,7 @@ const lastmodFor = (url) => postModified.get(url) || gitDate(urlToFile(url));
 const entries = [...sitemapUrls.map((url) => ({ url, priority: url === '/' ? '1.0' : '0.8', changefreq: url === '/' ? 'weekly' : 'monthly' })),
   { url: '/blog/', priority: '0.9', changefreq: 'weekly' }];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.map(({ url, priority, changefreq }) => `  <url>\n    <loc>${siteUrl}${url}</loc>\n    <lastmod>${lastmodFor(url)}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`).join('\n')}\n</urlset>\n`;
-await writeFile(join(root, 'sitemap.xml'), sitemap);
+await writeFile(join(root, 'public/sitemap.xml'), sitemap);
 
 // RSS feed. Feed readers are a small audience here, but an always-current feed
 // is a cheap, machine-readable "what changed" endpoint: Bing/IndexNow, AI
@@ -145,6 +146,6 @@ ${feedItems}
   </channel>
 </rss>
 `;
-await writeFile(join(root, 'feed.xml'), feed.normalize('NFC'));
+await writeFile(join(root, 'public/feed.xml'), feed.normalize('NFC'));
 
 console.log(`Published index for ${posts.length} article(s) and refreshed sitemap.xml + feed.xml.`);

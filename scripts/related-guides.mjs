@@ -28,6 +28,7 @@ const BUY_ROW = [
 
 const FB_GROUP = 'https://www.facebook.com/groups/3200411093487700';
 const root = process.cwd();
+const PAGES = join(root, 'src/pages');
 const MARKER_OPEN = '<!-- related-guides:start -->';
 const MARKER_CLOSE = '<!-- related-guides:end -->';
 
@@ -92,22 +93,22 @@ const TAGS = {
 };
 
 function slugOf(file) {
-  return file.replace(/^blog\//, '').replace(/\.html$/, '');
+  return file.replace(/^blog\//, '').replace(/\.astro$/, '');
 }
 function urlOf(file) {
-  return `/${file.replace(/\.html$/, '')}`;
+  return `/${file.replace(/\.astro$/, '')}`;
 }
 
 const files = [
-  'vutta-silage-prothombar-khawano-rules.html',
-  ...(await readdir(join(root, 'blog')))
-    .filter((f) => f.endsWith('.html') && f !== 'index.html' && f !== 'article-template.html')
+  'vutta-silage-prothombar-khawano-rules.astro',
+  ...(await readdir(join(PAGES, 'blog')))
+    .filter((f) => f.endsWith('.astro') && f !== 'index.astro')
     .map((f) => `blog/${f}`),
 ];
 
 const articles = [];
 for (const file of files) {
-  const html = await readFile(join(root, file), 'utf8');
+  const html = await readFile(join(PAGES, file), 'utf8');
   const slug = slugOf(file);
   const tags = TAGS[slug];
   if (!tags) throw new Error(`scripts/related-guides.mjs: no tags for ${slug}. Add it to TAGS.`);
@@ -121,11 +122,11 @@ for (const file of files) {
 // path to the page that answers "does it reach my district, and for how much".
 // Read from the generated pages so a new district appears here automatically.
 const districts = [];
-for (const f of (await readdir(join(root, 'area'))).filter((f) => /^silage-.+\.html$/.test(f)).sort()) {
-  const html = await readFile(join(root, 'area', f), 'utf8');
+for (const f of (await readdir(join(PAGES, 'area'))).filter((f) => /^silage-.+\.astro$/.test(f)).sort()) {
+  const html = await readFile(join(PAGES, 'area', f), 'utf8');
   const name = html.match(/"position":3,"name":"([^"]+)"/)?.[1];
   if (!name) throw new Error(`area/${f}: no district name in its BreadcrumbList`);
-  districts.push({ name, url: `/area/${f.replace(/\.html$/, '')}` });
+  districts.push({ name, url: `/area/${f.replace(/\.astro$/, '')}` });
 }
 districts.sort((x, y) => x.name.localeCompare(y.name, 'bn'));
 const districtLinks = districts.map((d) => `<a href="${d.url}" class="inline-flex min-h-11 items-center rounded-full border border-[#184d32]/25 bg-white px-3.5 text-sm font-medium text-[#0b6a3e] hover:border-[#0e7c4b]">${d.name}</a>`).join('\n              ');
@@ -219,7 +220,7 @@ for (const a of articles) {
   if (!base.includes(close)) throw new Error(`${a.slug}: could not find the article body close to insert before`);
   const out = base.replace(close, `${block}${close}`);
   if (out !== a.html) {
-    await writeFile(join(root, a.file), out);
+    await writeFile(join(PAGES, a.file), out);
     updated += 1;
   }
 }

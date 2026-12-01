@@ -91,8 +91,8 @@ if (home.status !== 200) {
 try {
   const { readdir } = await import('node:fs/promises');
   const { join } = await import('node:path');
-  const dir = join(process.cwd(), 'blog');
-  const files = (await readdir(dir)).filter((f) => f.endsWith('.html') && !['index.html', 'article-template.html'].includes(f));
+  const dir = join(process.cwd(), 'src/pages/blog');
+  const files = (await readdir(dir)).filter((f) => f.endsWith('.astro') && !['index.astro'].includes(f));
   const stale = [];
   for (const f of files) {
     const html = await readFile(join(dir, f), 'utf8');

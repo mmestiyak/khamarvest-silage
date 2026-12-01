@@ -15,6 +15,9 @@ import { bareNumbers } from './link-contact.mjs';
 const CSS_V = await cssHash();
 
 const root = process.cwd();
+// Published files live in dist/ (the built site). Repo tooling (scripts/*.json,
+// wrangler.jsonc, the owner docs) stays at the repo root and is read from there.
+const DIST = join(root, 'dist');
 const site = 'https://silage.khamarvest.com';
 
 // Trust rules from AGENTS.md. They apply to every word we publish, including
@@ -80,8 +83,8 @@ const GENERATED = new Set(['blog/index.html']);
 
 async function walk(dir) {
   const out = [];
-  for (const entry of await readdir(join(root, dir || '.'), { withFileTypes: true })) {
-    if (['node_modules', '.git', '.wrangler', '.claude', 'img', 'js', 'scripts'].includes(entry.name)) continue;
+  for (const entry of await readdir(join(DIST, dir || '.'), { withFileTypes: true })) {
+    if (['node_modules', '.git', '.wrangler', '.claude', 'img', 'js', 'scripts', 'css', 'fonts'].includes(entry.name)) continue;
     const rel = dir ? `${dir}/${entry.name}` : entry.name;
     if (entry.isDirectory()) out.push(...await walk(rel));
     else if (entry.name.endsWith('.html')) out.push(rel);
@@ -92,14 +95,14 @@ async function walk(dir) {
 const exists = async (p) => { try { await stat(p); return true; } catch { return false; } };
 
 // Does an extensionless site path resolve to a real file? Mirrors how
-// Cloudflare Workers Assets serves this repo.
+// Cloudflare Workers Assets serves the built site in dist/.
 async function resolves(urlPath) {
   const clean = urlPath.split(/[?#]/)[0].replace(/\/$/, '') || '/';
-  if (clean === '/') return exists(join(root, 'index.html'));
+  if (clean === '/') return exists(join(DIST, 'index.html'));
   const base = clean.replace(/^\//, '');
-  return (await exists(join(root, `${base}.html`)))
-    || (await exists(join(root, base, 'index.html')))
-    || (await exists(join(root, base)));
+  return (await exists(join(DIST, `${base}.html`)))
+    || (await exists(join(DIST, base, 'index.html')))
+    || (await exists(join(DIST, base)));
 }
 
 const files = (await walk('')).filter((f) => !NOT_PUBLIC.has(f)).sort();
@@ -109,7 +112,7 @@ const titles = new Map();
 const descriptions = new Map();
 
 for (const file of files) {
-  const html = await readFile(join(root, file), 'utf8');
+  const html = await readFile(join(DIST, file), 'utf8');
   const pick = (re) => html.match(re)?.[1]?.trim();
   const isArticle = articles.includes(file);
   const isUtility = UTILITY.has(file);
@@ -156,7 +159,7 @@ for (const file of files) {
       target = `/${relative(root, resolve(root, dir, target)).replace(/\\/g, '/')}`;
     }
     if (/^\/(img|js|css|fonts)\//.test(target)) {
-      if (!await exists(join(root, target.slice(1)))) err(file, `missing asset ${target}`);
+      if (!await exists(join(DIST, target.slice(1)))) err(file, `missing asset ${target}`);
       continue;
     }
     if (target.endsWith('.html')) err(file, `internal link uses .html: ${target}`);
@@ -170,14 +173,14 @@ for (const file of files) {
     for (const candidate of m[1].split(',')) {
       const url = candidate.trim().split(/\s+/)[0];
       if (!url || url.startsWith('http') || url.startsWith('data:')) continue;
-      const abs = url.startsWith('/') ? join(root, url.slice(1)) : resolve(root, dirname(file), url);
+      const abs = url.startsWith('/') ? join(DIST, url.slice(1)) : resolve(DIST, dirname(file), url);
       if (!await exists(abs)) err(file, `srcset references a missing file: ${url}`);
     }
   }
   // Same for CSS image-set()/url() backgrounds pointing into img/.
   for (const m of html.matchAll(/url\((["']?)((?:\.\.\/)*img\/[^"')]+)\1\)/g)) {
     const url = m[2];
-    const abs = url.startsWith('/') ? join(root, url.slice(1)) : resolve(root, dirname(file), url);
+    const abs = url.startsWith('/') ? join(DIST, url.slice(1)) : resolve(DIST, dirname(file), url);
     if (!await exists(abs)) err(file, `CSS background references a missing image: ${url}`);
   }
 
@@ -188,7 +191,7 @@ for (const file of files) {
     if (!src) { err(file, 'img tag without src'); continue; }
     if (/IMG_\d+\.JPG\.jpeg/i.test(src)) err(file, `uses a raw multi-MB image: ${src}`);
     if (src.startsWith('http')) continue;
-    const abs = src.startsWith('/') ? join(root, src.slice(1)) : resolve(root, dirname(file), src);
+    const abs = src.startsWith('/') ? join(DIST, src.slice(1)) : resolve(DIST, dirname(file), src);
     if (!await exists(abs)) err(file, `image not found: ${src}`);
     if (!/width=/.test(tag) || !/height=/.test(tag)) warn(file, `img without width/height (layout shift): ${src}`);
   }
@@ -197,7 +200,7 @@ for (const file of files) {
 
   if (!/<link rel="stylesheet" href="\/css\/site\.css\?v=[0-9a-f]{8}">/.test(html)) err(file, 'missing /css/site.css?v=<hash> stylesheet (npm run build:css)');
   else if (!html.includes(`/css/site.css?v=${CSS_V}"`)) err(file, `stylesheet version is stale, css/site.css is now ?v=${CSS_V} (npm run build:css)`);
-  if (!/<link rel="preload" href="\/fonts\/[^"]+\.woff2" as="font" type="font\/woff2" crossorigin>/.test(html)) warn(file, 'no font preload, first Bengali paint will be late');
+  if (!/<link rel="preload" href="\/fonts\/[^"]+\.woff2" as="font" type="font\/woff2" crossorigin(?:="")?>/.test(html)) warn(file, 'no font preload, first Bengali paint will be late');
 
   // --- SEO rules for real pages ---
 
@@ -250,7 +253,7 @@ for (const file of files) {
   const ogImg = pick(/property="og:image" content="([^"]*)"/);
   if (ogImg) {
     if (!ogImg.startsWith('http')) err(file, 'og:image must be an absolute URL');
-    else if (!await exists(join(root, new URL(ogImg).pathname.slice(1)))) err(file, `og:image file missing: ${ogImg}`);
+    else if (!await exists(join(DIST, new URL(ogImg).pathname.slice(1)))) err(file, `og:image file missing: ${ogImg}`);
   }
 
   // Structured data must parse, or Google silently drops the rich result.
@@ -341,7 +344,7 @@ for (const file of files) {
 }
 
 // --- Sitemap and llms.txt coverage ---
-const sitemap = await readFile(join(root, 'sitemap.xml'), 'utf8');
+const sitemap = await readFile(join(DIST, 'sitemap.xml'), 'utf8');
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 for (const url of sitemapUrls) {
   if (!await resolves(new URL(url).pathname)) errors.push(`sitemap.xml: lists a URL that does not resolve: ${url}`);
@@ -366,8 +369,8 @@ for (const name of COPY_DOCS) {
 }
 const llmsText = {};
 for (const name of LLMS_FILES) {
-  if (!await exists(join(root, name))) { errors.push(`${name}: missing`); llmsText[name] = ''; continue; }
-  llmsText[name] = await readFile(join(root, name), 'utf8');
+  if (!await exists(join(DIST, name))) { errors.push(`${name}: missing`); llmsText[name] = ''; continue; }
+  llmsText[name] = await readFile(join(DIST, name), 'utf8');
 }
 const llms = llmsText['llms.txt'];
 const llmsFull = llmsText['llms-full.txt'];
@@ -404,7 +407,7 @@ for (const file of articles) {
 // assets.not_found_handling). A 404 that dead-ends loses the visitor and wastes
 // the crawl, so it must stay noindex, styled, and full of ways back in.
 {
-  const html = await readFile(join(root, '404.html'), 'utf8');
+  const html = await readFile(join(DIST, '404.html'), 'utf8');
   if (!/<meta name="robots" content="noindex/i.test(html)) errors.push('404.html: must be noindex, it is not a real page');
   if (!/<link rel="stylesheet" href="\/css\/site\.css\?v=[0-9a-f]{8}">/.test(html)) errors.push('404.html: missing /css/site.css');
   const links = new Set([...html.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]));
@@ -417,7 +420,7 @@ for (const file of articles) {
 
 // --- /courier: orders must reach the lead pipeline ---
 {
-  const cf = await readFile(join(root, 'js/courier-form.js'), 'utf8');
+  const cf = await readFile(join(DIST, 'js/courier-form.js'), 'utf8');
   if (!/saveLead\(/.test(cf) || !cf.includes("'courier_order'")) errors.push("js/courier-form.js: must call saveLead with form_type 'courier_order'");
   if (!cf.includes('courier_whatsapp')) errors.push('js/courier-form.js: missing the WhatsApp fallback (courier_whatsapp)');
 }
@@ -425,32 +428,32 @@ for (const file of articles) {
 // --- /form (WhatsApp auto-reply landing page) ---
 // Noindex utility page, never in sitemap/feed/llms. Phone is the one required field.
 {
-  const html = await readFile(join(root, 'form.html'), 'utf8');
+  const html = await readFile(join(DIST, 'form.html'), 'utf8');
   if (!/<meta name="robots" content="noindex/i.test(html)) errors.push('form.html: must be noindex, it is a WhatsApp landing page');
   if (/rel="canonical"/.test(html)) errors.push('form.html: must not carry a canonical');
   const form = html.match(/<form[^>]*data-call-form[^>]*>[\s\S]*?<\/form>/)?.[0] || '';
   if (!form) errors.push('form.html: missing form[data-call-form]');
   else if (!/<input[^>]*name="phone"[^>]*required|<input[^>]*required[^>]*name="phone"/.test(form)) errors.push('form.html: phone field must be required');
-  const leads = await readFile(join(root, 'js/leads.js'), 'utf8');
+  const leads = await readFile(join(DIST, 'js/leads.js'), 'utf8');
   if (!leads.includes('data-call-form')) errors.push('js/leads.js: no handler for form[data-call-form]');
   for (const f of ['sitemap.xml', 'feed.xml', 'llms.txt', 'llms-full.txt']) {
-    if (/khamarvest\.com\/form(?![\w-])/.test(await readFile(join(root, f), 'utf8'))) errors.push(`${f}: /form must stay out of it (noindex utility page)`);
+    if (/khamarvest\.com\/form(?![\w-])/.test(await readFile(join(DIST, f), 'utf8'))) errors.push(`${f}: /form must stay out of it (noindex utility page)`);
   }
 }
 
 // --- /courier (Sundarban Courier order form, design-first) ---
 // Same status as /form: noindex utility page, never in sitemap/feed/llms.
 {
-  const html = await readFile(join(root, 'courier.html'), 'utf8');
+  const html = await readFile(join(DIST, 'courier.html'), 'utf8');
   if (!/<meta name="robots" content="noindex/i.test(html)) errors.push('courier.html: must be noindex');
   if (/rel="canonical"/.test(html)) errors.push('courier.html: must not carry a canonical');
   const form = html.match(/<form[^>]*data-courier-form[^>]*>[\s\S]*?<\/form>/)?.[0] || '';
   if (!form) errors.push('courier.html: missing form[data-courier-form]');
   else if (!/<input[^>]*name="phone"[^>]*required/.test(form) || !/<input[^>]*name="office"[^>]*required/.test(form)) errors.push('courier.html: phone and office fields must be required');
   { const mp = JSON.parse(await readFile(join(root, 'scripts/site.json'), 'utf8')).mobilePayment; if (!mp || !html.includes(mp)) errors.push('courier.html: must show site.json > mobilePayment'); }
-  if (!/<span data-bag-price><!--=courierBag-->/.test(html)) errors.push('courier.html: bag price must come from span[data-bag-price] with the <!--=courierBag--> marker');
+  if (!/<span data-bag-price(?:="")?><!--=courierBag-->/.test(html)) errors.push('courier.html: bag price must come from span[data-bag-price] with the <!--=courierBag--> marker');
   for (const f of ['sitemap.xml', 'feed.xml', 'llms.txt', 'llms-full.txt']) {
-    if (/khamarvest\.com\/courier(?![\w-])/.test(await readFile(join(root, f), 'utf8'))) errors.push(`${f}: /courier must stay out of it (noindex utility page)`);
+    if (/khamarvest\.com\/courier(?![\w-])/.test(await readFile(join(DIST, f), 'utf8'))) errors.push(`${f}: /courier must stay out of it (noindex utility page)`);
   }
 }
 
@@ -458,7 +461,7 @@ for (const file of articles) {
 // Noindex utility page, never in sitemap/feed/llms. Consent is required, there is no rating-based
 // gating of the Google link, and the public data file may not carry phone numbers.
 {
-  const html = await readFile(join(root, 'review.html'), 'utf8');
+  const html = await readFile(join(DIST, 'review.html'), 'utf8');
   if (!/<meta name="robots" content="noindex/i.test(html)) errors.push('review.html: must be noindex, it is a private page sent by link');
   if (/rel="canonical"/.test(html)) errors.push('review.html: must not carry a canonical');
   const form = html.match(/<form[^>]*data-review-form[^>]*>[\s\S]*?<\/form>/)?.[0] || '';
@@ -469,11 +472,11 @@ for (const file of articles) {
     if (!/<input[^>]*name="stars"/.test(form)) errors.push('review.html: missing the star rating');
   }
   if (!/<a[^>]*data-google[^>]*href="https:\/\/g\.page\/r\/CTcyrzI134fVEAI\/review"/.test(html) && !/<a[^>]*href="https:\/\/g\.page\/r\/CTcyrzI134fVEAI\/review"[^>]*data-google/.test(html)) errors.push('review.html: missing the Google review link');
-  const rf = await readFile(join(root, 'js/review-form.js'), 'utf8');
+  const rf = await readFile(join(DIST, 'js/review-form.js'), 'utf8');
   if (!/saveLead\(/.test(rf) || !rf.includes("'review'")) errors.push("js/review-form.js: must call saveLead with form_type 'review'");
   if (/stars\(\)\s*[<>]=?\s*[0-9]|google/i.test(rf.replace(/\/\/.*$/gm, ''))) errors.push('js/review-form.js: the Google review link must not depend on the rating (Google forbids review gating)');
   for (const f of ['sitemap.xml', 'feed.xml', 'llms.txt', 'llms-full.txt']) {
-    if (/khamarvest\.com\/review(?![\w-])/.test(await readFile(join(root, f), 'utf8'))) errors.push(`${f}: /review must stay out of it (noindex utility page)`);
+    if (/khamarvest\.com\/review(?![\w-])/.test(await readFile(join(DIST, f), 'utf8'))) errors.push(`${f}: /review must stay out of it (noindex utility page)`);
   }
   let rv = null;
   try { rv = JSON.parse(await readFile(join(root, 'scripts/reviews.json'), 'utf8')); } catch (e) { errors.push('scripts/reviews.json: missing or invalid JSON (use [] when there are no approved reviews)'); }
@@ -486,7 +489,7 @@ for (const file of articles) {
         if (!Number.isInteger(r.stars) || r.stars < 1 || r.stars > 5) errors.push(`scripts/reviews.json: bad stars for "${r.name}"`);
         if (/(?<!\d)(?:\+?88)?01[3-9][\d\s-]{8,10}(?!\d)/.test(JSON.stringify(r))) errors.push(`scripts/reviews.json: a phone number is inside the review by "${r.name}"`);
       }
-      const about = await readFile(join(root, 'about.html'), 'utf8');
+      const about = await readFile(join(DIST, 'about.html'), 'utf8');
       const has = about.includes('<!-- reviews:start -->');
       if (rv.length && !has) errors.push('about.html: approved reviews exist but the reviews block is missing. Run npm run build:trust');
       if (!rv.length && has) errors.push('about.html: reviews block present although scripts/reviews.json is empty. Run npm run build:trust');
@@ -501,7 +504,7 @@ for (const file of articles) {
 // Google. It is generated by npm run build:blog, so a stale feed means the
 // build was skipped.
 {
-  const feed = await readFile(join(root, 'feed.xml'), 'utf8');
+  const feed = await readFile(join(DIST, 'feed.xml'), 'utf8');
   if (/[—–]/.test(feed)) errors.push('feed.xml: contains an em or en dash');
   const items = [...feed.matchAll(/<link>([^<]+)<\/link>/g)].map((m) => m[1]).filter((u) => u !== `${site}/blog/`);
   if (items.length < 10) errors.push(`feed.xml: only ${items.length} items, run npm run build:blog`);
@@ -510,7 +513,7 @@ for (const file of articles) {
     if (!sitemapUrls.includes(url)) errors.push(`feed.xml: ${url} is not in sitemap.xml, run npm run build:blog`);
   }
   for (const f of ['index.html', 'blog/index.html']) {
-    if (!/rel="alternate" type="application\/rss\+xml"/.test(await readFile(join(root, f), 'utf8'))) errors.push(`${f}: no <link rel="alternate"> to /feed.xml, nothing can discover the feed`);
+    if (!/rel="alternate" type="application\/rss\+xml"/.test(await readFile(join(DIST, f), 'utf8'))) errors.push(`${f}: no <link rel="alternate"> to /feed.xml, nothing can discover the feed`);
   }
 }
 
@@ -540,10 +543,10 @@ for (const file of articles) {
   const bn = (n) => Number(n).toLocaleString('en-US').replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]);
 
   // 1. The offers Google reads must match the source of truth.
-  const home = await readFile(join(root, 'index.html'), 'utf8');
+  const home = await readFile(join(DIST, 'index.html'), 'utf8');
   // The homepage is the strongest page; every district page must be one click
   // from it. The chips are written by build:areas, so a miss means a stale build.
-  for (const f of await readdir(join(root, 'area'))) {
+  for (const f of await readdir(join(DIST, 'area'))) {
     const m = f.match(/^(silage-[a-z]+)\.html$/);
     if (m && !home.includes(`href="/area/${m[1]}"`)) errors.push(`index.html: no link to /area/${m[1]} (run npm run build:areas)`);
   }
@@ -565,7 +568,7 @@ for (const file of articles) {
     errors.push(`index.html: offers have no validFrom of ${priceFrom} (the latest date in scripts/product.json > history)`);
   }
   for (const file of files) {
-    const html = await readFile(join(root, file), 'utf8');
+    const html = await readFile(join(DIST, file), 'utf8');
     for (const m of html.matchAll(/"validFrom":\s*"([^"]*)"/g)) {
       if (m[1] !== priceFrom) errors.push(`${file}: validFrom ${m[1]} does not match the current price's start date ${priceFrom}`);
     }
@@ -579,7 +582,7 @@ for (const file of articles) {
 
   // 2. Calculators must charge what the pages advertise.
   for (const file of files.filter((f) => f.startsWith('tools/'))) {
-    const html = await readFile(join(root, file), 'utf8');
+    const html = await readFile(join(DIST, file), 'utf8');
     for (const m of html.matchAll(/(?:SILAGE_PRICE|PRICE)\s*=\s*(\d+(?:\.\d+)?)/g)) {
       if (Number(m[1]) !== product.pricePerKg) {
         errors.push(`${file}: calculator uses ${m[1]} tk/kg but the price is ${product.pricePerKg}`);
@@ -596,7 +599,7 @@ for (const file of articles) {
 
   // 3b. The homepage LocalBusiness priceRange follows the price too.
   {
-    const range = (await readFile(join(root, 'index.html'), 'utf8')).match(/"priceRange":\s*"([^"]*)"/)?.[1];
+    const range = (await readFile(join(DIST, 'index.html'), 'utf8')).match(/"priceRange":\s*"([^"]*)"/)?.[1];
     const want = `৳${product.pricePerKg.toFixed(product.pricePerKg % 1 ? 2 : 0)}-${product.bagPrice}`;
     if (range !== want) errors.push(`index.html: LocalBusiness priceRange is "${range}", expected "${want}". npm run set-price rewrites it`);
   }
@@ -621,7 +624,9 @@ for (const file of articles) {
     for (const file of [...files, ...LLMS_FILES, ...COPY_DOCS]) {
       // A page may state the old price as history ("আগে ১২ টাকা ছিল, এখন ১০"),
       // wrapped in <!-- price-history:start --> / <!-- price-history:end -->.
-      const html = (await readFile(join(root, file), 'utf8')).replace(/<!-- price-history:start -->[\s\S]*?<!-- price-history:end -->/g, '');
+      // Published files (pages, llms) are in dist; the paste-in docs are repo files.
+      const src = COPY_DOCS.includes(file) ? join(root, file) : join(DIST, file);
+      const html = (await readFile(src, 'utf8')).replace(/<!-- price-history:start -->[\s\S]*?<!-- price-history:end -->/g, '');
       if (patterns.some((re) => re.test(html))) {
         err(file, `still shows the superseded price (${old.pricePerKg}/kg, ${old.bagPrice}/bag). Run npm run set-price, then fix whatever it reports as needing a human`);
       }
@@ -651,11 +656,11 @@ for (const file of articles) {
 // mobile search.
 {
   for (const f of ['favicon.ico', 'favicon.svg', 'favicon-48.png', 'favicon-180.png', 'favicon-192.png']) {
-    if (!await exists(join(root, f))) errors.push(`missing ${f}, run npm run favicon`);
+    if (!await exists(join(DIST, f))) errors.push(`missing ${f}, run npm run favicon`);
   }
   const missing = [];
   for (const file of files) {
-    const html = await readFile(join(root, file), 'utf8');
+    const html = await readFile(join(DIST, file), 'utf8');
     if (!html.includes('<!-- favicon:start -->')) missing.push(file);
     if (/<link rel="icon" href="data:/.test(html)) err(file, 'declares a data: URI favicon, which Google cannot fetch. Use /favicon.ico');
   }
@@ -667,7 +672,7 @@ for (const file of articles) {
 // FAQPage schema must be exactly the visible FAQ. Either failing means a hand
 // edit went around the build; `npm run build` repairs both.
 for (const file of files) {
-  const html = await readFile(join(root, file), 'utf8');
+  const html = await readFile(join(DIST, file), 'utf8');
   for (const s of html.matchAll(/<script[\s\S]*?<\/script>/g)) {
     if (s[0].includes('<!--=')) err(file, 'a calc marker sits inside a <script>; markers belong in visible text only');
   }
@@ -693,7 +698,7 @@ for (const file of files) {
 // "দাম কমেছে" is only true after a price cut. After an increase the homepage
 // price block (struck-through old price, "টাকা কম" badge) must be rewritten.
 if (PRODUCT.previous && PRODUCT.previous.pricePerKg < PRODUCT.pricePerKg) {
-  const home = await readFile(join(root, 'index.html'), 'utf8');
+  const home = await readFile(join(DIST, 'index.html'), 'utf8');
   if (/দাম কমেছে|টাকা কম/.test(home)) errors.push(`index.html: the price went up (${PRODUCT.previous.pricePerKg} -> ${PRODUCT.pricePerKg}) but the page still says the price came down. Rewrite the price block`);
 }
 
@@ -709,7 +714,7 @@ if (PRODUCT.previous && PRODUCT.previous.pricePerKg < PRODUCT.pricePerKg) {
   const ours = new Set([site.whatsapp, site.call, ...site.callExtra].map((n) => n.replace(/\D/g, '').slice(1)));
   for (const file of [...files, ...LLMS_FILES]) {
     // An input's placeholder is an example ("যেমন: 01712-345678" on /form), never a contact number.
-    const text = (await readFile(join(root, file), 'utf8')).replace(/placeholder="[^"]*"/g, '');
+    const text = (await readFile(join(DIST, file), 'utf8')).replace(/placeholder="[^"]*"/g, '');
     for (const m of text.matchAll(/(?:\+?880[ -]?|(?<![0-9])0)(1[3-9]\d{2})-?(\d{6})(?![0-9])/g)) {
       // site.mobilePayment (bKash/Nagad/Rocket send-money number) is allowed on /courier only.
       if (file === 'courier.html' && site.mobilePayment && (m[1] + m[2]) === site.mobilePayment.replace(/\D/g, '').slice(1)) continue;
@@ -727,7 +732,7 @@ if (PRODUCT.previous && PRODUCT.previous.pricePerKg < PRODUCT.pricePerKg) {
   const missing = [];
   for (const file of files) {
     if (OWN_BAR.has(file)) continue;
-    const html = await readFile(join(root, file), 'utf8');
+    const html = await readFile(join(DIST, file), 'utf8');
     if (!html.includes('<!-- order-bar:start -->')) missing.push(file);
   }
   if (missing.length) errors.push(`${missing.length} page(s) have no mobile order bar, run npm run build:orderbar: ${missing.slice(0, 3).join(', ')}`);
@@ -736,7 +741,7 @@ if (PRODUCT.previous && PRODUCT.previous.pricePerKg < PRODUCT.pricePerKg) {
 // --- Tap-to-open phone numbers (scripts/link-contact.mjs) ---
 {
   const bare = [];
-  for (const file of files) if (bareNumbers(await readFile(join(root, file), 'utf8')).length) bare.push(file);
+  for (const file of files) if (bareNumbers(await readFile(join(DIST, file), 'utf8')).length) bare.push(file);
   if (bare.length) errors.push(`${bare.length} page(s) show a phone number as plain text, run npm run build:contact: ${bare.slice(0, 3).join(', ')}`);
 }
 
@@ -745,7 +750,7 @@ if (PRODUCT.previous && PRODUCT.previous.pricePerKg < PRODUCT.pricePerKg) {
   const re = /<a href="https:\/\/www\.facebook\.com\/groups\/3200411093487700"[^>]*data-cta="fb_group"/;
   const need = files.filter((f) => f === 'about.html' || f === '404.html' || f.startsWith('tools/') || /^area\/silage-.+\.html$/.test(f));
   const bad = [];
-  for (const f of need) if (!re.test(await readFile(join(root, f), 'utf8'))) bad.push(f);
+  for (const f of need) if (!re.test(await readFile(join(DIST, f), 'utf8'))) bad.push(f);
   if (bad.length) errors.push(`${bad.length} page(s) lack the Silage BD Facebook group line (data-cta="fb_group"), run npm run build or edit by hand: ${bad.slice(0, 3).join(', ')}`);
 }
 
@@ -753,7 +758,7 @@ if (PRODUCT.previous && PRODUCT.previous.pricePerKg < PRODUCT.pricePerKg) {
 {
   const missing = [];
   for (const file of files) {
-    const html = await readFile(join(root, file), 'utf8');
+    const html = await readFile(join(DIST, file), 'utf8');
     if (html.includes('</footer>') && !html.includes('<!-- credit:start -->')) missing.push(file);
     else if (html.includes('<!-- credit:start -->') && !/<!-- credit:start -->[\s\S]*href="https:\/\/compost\.khamarvest\.com\/"[\s\S]*<!-- credit:end -->/.test(html)) errors.push(`${file}: footer lacks the compost.khamarvest.com cross-link, run npm run build:credit`);
     else if (html.includes('<!-- credit:start -->') && !/<!-- credit:start -->[\s\S]*href="https:\/\/silagebd\.com\/"[\s\S]*<!-- credit:end -->/.test(html)) errors.push(`${file}: footer lacks the silagebd.com cross-link, run npm run build:credit`);
@@ -761,7 +766,7 @@ if (PRODUCT.previous && PRODUCT.previous.pricePerKg < PRODUCT.pricePerKg) {
   }
   if (missing.length) errors.push(`${missing.length} page(s) have a footer without the credit line, run npm run build:credit: ${missing.slice(0, 3).join(', ')}`);
   for (const f of ['index.html', 'about.html']) {
-    if (!(await readFile(join(root, f), 'utf8')).includes('"founder"')) errors.push(`${f}: LocalBusiness has no founder, run npm run build:credit`);
+    if (!(await readFile(join(DIST, f), 'utf8')).includes('"founder"')) errors.push(`${f}: LocalBusiness has no founder, run npm run build:credit`);
   }
 }
 
@@ -774,7 +779,7 @@ if (PRODUCT.previous && PRODUCT.previous.pricePerKg < PRODUCT.pricePerKg) {
   for (const file of files.filter((f) => /^area\/silage-.+\.html$/.test(f))) need.push([file, 'photo-strip']);
   const missing = [];
   for (const [file, name] of need) {
-    const html = await readFile(join(root, file), 'utf8');
+    const html = await readFile(join(DIST, file), 'utf8');
     if (!html.includes(`<!-- ${name}:start -->`)) missing.push(`${file} (${name})`);
   }
   if (missing.length) errors.push(`${missing.length} trust block(s) missing, run npm run build:trust: ${missing.slice(0, 3).join(', ')}`);
@@ -784,7 +789,7 @@ if (PRODUCT.previous && PRODUCT.previous.pricePerKg < PRODUCT.pricePerKg) {
 // District pages convert best (11.2% CTR) but 34 of 38 articles linked none.
 // The related-guides block carries a strip of every district page.
 for (const file of articles) {
-  const html = await readFile(join(root, file), 'utf8');
+  const html = await readFile(join(DIST, file), 'utf8');
   const block = html.split('<!-- related-guides:start -->')[1]?.split('<!-- related-guides:end -->')[0] || '';
   if (!/href="\/area\/silage-/.test(block)) err(file, 'related-guides block has no district links, run npm run build:related');
 }
@@ -797,7 +802,7 @@ for (const file of articles) {
   const key = src.match(/INDEXNOW_KEY = '([a-f0-9]{32})'/)?.[1];
   if (!key) errors.push('scripts/indexnow.mjs: no 32-hex INDEXNOW_KEY');
   else {
-    const keyFile = join(root, `${key}.txt`);
+    const keyFile = join(DIST, `${key}.txt`);
     if (!await exists(keyFile)) errors.push(`missing IndexNow key file ${key}.txt at the repo root`);
     else if ((await readFile(keyFile, 'utf8')).trim() !== key) errors.push(`${key}.txt does not contain the key`);
   }
@@ -806,7 +811,7 @@ for (const file of articles) {
 // --- Analytics ---
 // AI-assistant referrals are the main lead source; both GA bootstraps must tag them.
 for (const f of ['js/ga.js', 'index.html']) {
-  const src = await readFile(join(root, f), 'utf8');
+  const src = await readFile(join(DIST, f), 'utf8');
   if (!src.includes('ai_referral')) errors.push(`${f}: does not fire the ai_referral event (see AGENTS.md > Analytics)`);
   // Farmers who call instead of typing are leads too; every tel: link is tracked.
   if (!src.includes('phone_click')) errors.push(`${f}: does not fire phone_click for tel: links (see AGENTS.md > Analytics)`);
@@ -817,10 +822,10 @@ for (const f of ['js/ga.js', 'index.html']) {
 // ("এলাকা: ", "বস্তা: ") reaches the owner as an incomplete message.
 {
   const BLANK = /(?:^|\n|[।.?!] )[^\n:]{1,40}:[ \t]*(?:\n|$)/;
-  const jsFiles = (await readdir(join(root, 'js'))).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`);
+  const jsFiles = (await readdir(join(DIST, 'js'))).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`);
   const walkHtml = async (dir) => {
     const out = [];
-    for (const e of await readdir(join(root, dir), { withFileTypes: true })) {
+    for (const e of await readdir(join(DIST, dir), { withFileTypes: true })) {
       if (['node_modules', '.git', '.wrangler', '.claude', 'img', 'js', 'css', 'fonts', 'scripts'].includes(e.name)) continue;
       const rel = dir ? `${dir}/${e.name}` : e.name;
       if (e.isDirectory()) out.push(...await walkHtml(rel));
@@ -829,7 +834,7 @@ for (const f of ['js/ga.js', 'index.html']) {
     return out;
   };
   for (const f of [...await walkHtml(''), ...jsFiles]) {
-    const src = await readFile(join(root, f), 'utf8');
+    const src = await readFile(join(DIST, f), 'utf8');
     for (const m of src.matchAll(/wa\.me\/\d*\?text=([^"'<>\s]+)/g)) {
       let text; try { text = decodeURIComponent(m[1]); } catch { continue; }
       if (/:\s*$/.test(text) || BLANK.test(text)) errors.push(`${f}: WhatsApp prefill ends in a blank field, so it is incomplete when sent: ${JSON.stringify(text.slice(-40))}`);
@@ -851,15 +856,15 @@ for (const f of ['js/ga.js', 'index.html']) {
 // Leads go to the owner's Google Sheet; a page that stops loading js/leads.js
 // loses them without any visible sign.
 {
-  const leads = await readFile(join(root, 'js/leads.js'), 'utf8');
+  const leads = await readFile(join(DIST, 'js/leads.js'), 'utf8');
   if (!/LEADS_URL = 'https:\/\/script\.google\.com\/macros\/s\/[^']+\/exec'/.test(leads)) errors.push('js/leads.js: LEADS_URL is not a Google Apps Script /exec URL, so no lead is saved');
-  if (!(await readFile(join(root, 'js/ga.js'), 'utf8')).includes("'/js/leads.js'")) errors.push('js/ga.js: no longer loads /js/leads.js, so WhatsApp and call taps are not logged');
-  if (!(await readFile(join(root, 'index.html'), 'utf8')).includes('src="/js/leads.js"')) errors.push('index.html: does not load /js/leads.js, so the order form saves nothing');
+  if (!(await readFile(join(DIST, 'js/ga.js'), 'utf8')).includes("'/js/leads.js'")) errors.push('js/ga.js: no longer loads /js/leads.js, so WhatsApp and call taps are not logged');
+  if (!(await readFile(join(DIST, 'index.html'), 'utf8')).includes('src="/js/leads.js"')) errors.push('index.html: does not load /js/leads.js, so the order form saves nothing');
   // Farmer profile (খামারি প্রোফাইল, phase 1): homepage and every district page carry the merged
   // two-step form and no longer carry the callback, advance-booking or shared-delivery boxes.
-  const districtPages = (await readdir(join(root, 'area'))).filter((f) => f.startsWith('silage-') && f.endsWith('.html')).map((f) => `area/${f}`);
+  const districtPages = (await readdir(join(DIST, 'area'))).filter((f) => f.startsWith('silage-') && f.endsWith('.html')).map((f) => `area/${f}`);
   for (const f of ['index.html', ...districtPages]) {
-    const h = await readFile(join(root, f), 'utf8');
+    const h = await readFile(join(DIST, f), 'utf8');
     const fm = h.match(/<form data-farmer-profile[\s\S]*?<\/form>/);
     if (!fm || !h.includes('<!-- farmer-profile:start -->')) { errors.push(`${f}: has no farmer profile form (data-farmer-profile). Run npm run build:trust`); continue; }
     const sel = fm[0].match(/<select id="fp-district" name="district"[\s\S]*?<\/select>/); const n = sel ? (sel[0].match(/<option value="[^"]+"/g) || []).length - 1 : 0;
@@ -876,7 +881,7 @@ for (const f of ['js/ga.js', 'index.html']) {
   const bookingPages = [
     ...['silage-er-jonno-vutta-chash', 'silage-kinben-naki-nije-banaben', 'shiter-jonno-silage-mojud', 'silage-ki-kivabe-toiri-upokarita'].map((g) => `blog/${g}.html`)];
   for (const f of bookingPages) {
-    const h = await readFile(join(root, f), 'utf8');
+    const h = await readFile(join(DIST, f), 'utf8');
     if (!h.includes('data-booking-form') || !h.includes('<!-- advance-booking:start -->')) errors.push(`${f}: has no advance-booking form (data-booking-form). Run npm run build:trust`);
     { const bm = h.match(/<form data-booking-form[\s\S]*?<\/form>/); if (bm) {
       const sel = bm[0].match(/<select id="ab-district" name="district"[\s\S]*?<\/select>/); const n = sel ? (sel[0].match(/<option value="[^"]+"/g) || []).length - 1 : 0;
@@ -889,7 +894,7 @@ for (const f of ['js/ga.js', 'index.html']) {
   if (!leads.includes("form_type: 'advance_booking'") || !leads.includes("'advance_booking'")) errors.push('js/leads.js: advance-booking form no longer tags leads form_type advance_booking');
   // Shared delivery (একসাথে ডেলিভারি): the price guide only (homepage and district pages use the farmer profile).
   for (const f of ['blog/vutta-silage-dam-koto-kothay-kinben.html']) {
-    const h = await readFile(join(root, f), 'utf8');
+    const h = await readFile(join(DIST, f), 'utf8');
     { const sm = h.match(/<form data-shared-delivery-form[\s\S]*?<\/form>/); const sel = sm && sm[0].match(/<select id="sd-district" name="district"[\s\S]*?<\/select>/); const n = sel ? (sel[0].match(/<option value="[^"]+"/g) || []).length - 1 : 0; if (sm && (!sel || n !== 64)) errors.push(`${f}: shared-delivery form needs select[name=district] with 64 districts plus "অন্য জেলা" (found ${n}). Run npm run build:trust`); if (sm && !/name="address"/.test(sm[0])) errors.push(`${f}: shared-delivery form lacks the address (ঠিকানা) field`); if (sm && !h.includes('/js/district-picker.js')) errors.push(`${f}: shared-delivery form page does not load /js/district-picker.js`); }
     if (!h.includes('data-shared-delivery-form') || !h.includes('<!-- shared-delivery:start -->')) errors.push(`${f}: has no shared-delivery form (data-shared-delivery-form). Run npm run build:trust`);
   }

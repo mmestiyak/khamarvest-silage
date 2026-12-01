@@ -10,6 +10,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const root = process.cwd();
+const PAGES = join(root, 'src/pages');
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 
 // Not sources: our own social/contact links, analytics, our own domain.
@@ -17,11 +18,10 @@ const SKIP_HOSTS = /(^|\.)(facebook\.com|wa\.me|youtube\.com|googletagmanager\.c
 
 async function walk(dir) {
   const out = [];
-  for (const entry of await readdir(join(root, dir || '.'), { withFileTypes: true })) {
-    if (['node_modules', '.git', '.wrangler', '.claude', '.github', 'img', 'js', 'css', 'fonts', 'scripts'].includes(entry.name)) continue;
+  for (const entry of await readdir(join(PAGES, dir || '.'), { withFileTypes: true })) {
     const rel = dir ? `${dir}/${entry.name}` : entry.name;
     if (entry.isDirectory()) out.push(...await walk(rel));
-    else if (entry.name.endsWith('.html')) out.push(rel);
+    else if (entry.name.endsWith('.astro')) out.push(rel);
   }
   return out;
 }
@@ -29,7 +29,7 @@ async function walk(dir) {
 // url -> Set of files that link it
 const links = new Map();
 for (const file of await walk('')) {
-  const html = await readFile(join(root, file), 'utf8');
+  const html = await readFile(join(PAGES, file), 'utf8');
   for (const m of html.matchAll(/href="(https?:\/\/[^"#]+)/g)) {
     let host;
     try { host = new URL(m[1]).hostname; } catch { continue; }

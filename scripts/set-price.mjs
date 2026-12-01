@@ -83,7 +83,7 @@ const COPY_DOCS = ['BUSINESS_DESCRIPTIONS.md', 'DISTRIBUTION.md', 'GMB_SETUP.md'
 async function walk(dir) {
   const out = [];
   for (const e of await readdir(join(root, dir || '.'), { withFileTypes: true })) {
-    if (['node_modules', '.git', '.wrangler', '.claude', 'img', 'fonts', 'css'].includes(e.name)) continue;
+    if (['node_modules', '.git', '.wrangler', '.claude', '.commandcode', 'dist', 'img', 'fonts', 'css'].includes(e.name)) continue;
     const rel = dir ? `${dir}/${e.name}` : e.name;
     if (e.isDirectory()) out.push(...await walk(rel));
     // .txt covers llms.txt and llms-full.txt, which assistants quote verbatim.
@@ -91,7 +91,7 @@ async function walk(dir) {
     // The owner's paste-in copy (GBP, Facebook, directories). Not served, but it
     // is what AI assistants end up quoting once it is pasted onto those sites.
     else if (COPY_DOCS.includes(rel)) out.push(rel);
-    else if (/\.(html|mjs|txt|js|json)$/.test(e.name) && e.name !== 'product.json' && e.name !== 'package.json' && e.name !== 'package-lock.json' && e.name !== 'competitor-snapshot.json') out.push(rel);
+    else if (/\.(astro|html|mjs|txt|js|json)$/.test(e.name) && e.name !== 'product.json' && e.name !== 'package.json' && e.name !== 'package-lock.json' && e.name !== 'competitor-snapshot.json') out.push(rel);
   }
   return out;
 }

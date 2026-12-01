@@ -43,7 +43,7 @@ for (const cssUrl of CSS_URLS) {
   }
 }
 
-await mkdir(join(root, 'fonts'), { recursive: true });
+await mkdir(join(root, 'public/fonts'), { recursive: true });
 const rules = [];
 for (const [url, face] of faces) {
   const weights = [...face.weights].sort((a, b) => a - b);
@@ -52,7 +52,7 @@ for (const [url, face] of faces) {
   const file = `${slug(face.family)}-${weightLabel}-${face.subset}.woff2`;
   const res = await fetch(url, { headers: { 'User-Agent': UA } });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-  await writeFile(join(root, 'fonts', file), Buffer.from(await res.arrayBuffer()));
+  await writeFile(join(root, 'public/fonts', file), Buffer.from(await res.arrayBuffer()));
   rules.push(`@font-face{font-family:'${face.family}';font-style:normal;font-weight:${weightLabel.replace('-', ' ')};font-display:swap;src:url(/fonts/${file}) format('woff2');unicode-range:${face.range}}`);
   console.log(`fonts/${file}`);
 }

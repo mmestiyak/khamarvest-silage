@@ -2,8 +2,8 @@
 // Exits non-zero on any failure so `npm run verify` catches a broken solver or
 // a feed value that pushes a standard ration outside published ranges.
 
-import { solveLP } from '../js/ration/lp.js';
-import { formulate, defaultSelection, requirements, FEEDS, P_CEILING_PCT } from '../js/ration/engine.js';
+import { solveLP } from '../public/js/ration/lp.js';
+import { formulate, defaultSelection, requirements, FEEDS, P_CEILING_PCT } from '../public/js/ration/engine.js';
 
 let failures = 0;
 const check = (cond, msg) => { if (!cond) { failures++; console.error('  FAIL', msg); } };

@@ -11,12 +11,12 @@
 // Idempotent: replaces its own previous output. Run: npm run build:ration.
 
 import { readFile, writeFile } from 'node:fs/promises';
-import { FEEDS, ADDITIVES, SOURCES, ANIMALS, requirements, formulate, defaultSelection } from '../js/ration/engine.js';
+import { FEEDS, ADDITIVES, SOURCES, ANIMALS, requirements, formulate, defaultSelection } from '../public/js/ration/engine.js';
 import { bn } from './product.mjs';
 
 const product = JSON.parse(await readFile(new URL('./product.json', import.meta.url), 'utf8'));
 const SILAGE = product.pricePerKg;
-const file = new URL('../tools/ration-generator.html', import.meta.url);
+const file = new URL('../src/pages/tools/ration-generator.astro', import.meta.url);
 
 const dec = (n, d = 1) => bn(Number(n).toFixed(d)).replace(/\.০+$/, '');
 const num = (n, d = 0) => bn(Number(n).toFixed(d));

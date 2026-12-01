@@ -44,13 +44,16 @@ function pairs(key, oldV, newV) {
   return [[oldV, newV]];
 }
 
+const SKIP_DIRS = new Set(['node_modules', '.git', '.wrangler', '.claude', 'dist', '.commandcode', 'img', 'fonts', 'css']);
 async function walk(dir) {
   const out = [];
   for (const e of await readdir(join(root, dir || '.'), { withFileTypes: true })) {
-    if (['node_modules', '.git', '.wrangler', 'img', 'fonts', 'css'].includes(e.name)) continue;
+    if (SKIP_DIRS.has(e.name)) continue;
+    // public/ holds published assets; only its text and script files can carry a number.
+    if (dir === 'public' && ['css', 'fonts', 'img'].includes(e.name)) continue;
     const rel = dir ? `${dir}/${e.name}` : e.name;
     if (e.isDirectory()) out.push(...await walk(rel));
-    else if (/\.(html|mjs|js|txt|json|md)$/.test(e.name)
+    else if (/\.(astro|mjs|js|txt|json|md)$/.test(e.name)
       && !['scripts/site.json', 'scripts/site.applied.json', 'package.json', 'package-lock.json', 'scripts/competitor-snapshot.json'].includes(rel)) out.push(rel);
   }
   return out;

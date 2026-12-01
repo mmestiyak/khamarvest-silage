@@ -15,6 +15,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const root = process.cwd();
+const PAGES = join(root, 'src/pages');
 const OPEN = '<!-- credit:start -->';
 const CLOSE = '<!-- credit:end -->';
 const SITE = 'https://mmestiyak.com';
@@ -58,22 +59,21 @@ const line = (dark, en) => `${OPEN}
       : 'ওয়েবসাইট তৈরি ও দেখাশোনা:'} <a href="${SITE}" rel="author" class="underline underline-offset-2${dark ? ' text-[#d7e6dc] hover:text-white' : ''}">${en ? 'Meer Estiyak' : 'মীর ইশতিয়াক (Meer Estiyak)'}</a>, ${en ? 'co-founder, Khamarvest' : 'সহপ্রতিষ্ঠাতা, খামারভেস্ট'}</p>
     ${CLOSE}`;
 
-const SKIP = new Set(['gmb-cover-photo.html', 'guide-book.html']);
+const SKIP = new Set(['guide-book.astro']);
 
 async function walk(dir) {
   const out = [];
-  for (const e of await readdir(join(root, dir || '.'), { withFileTypes: true })) {
-    if (['node_modules', '.git', '.wrangler', '.claude', 'img', 'js', 'css', 'fonts', 'scripts'].includes(e.name)) continue;
+  for (const e of await readdir(join(PAGES, dir || '.'), { withFileTypes: true })) {
     const rel = dir ? `${dir}/${e.name}` : e.name;
     if (e.isDirectory()) out.push(...await walk(rel));
-    else if (e.name.endsWith('.html')) out.push(rel);
+    else if (e.name.endsWith('.astro')) out.push(rel);
   }
   return out;
 }
 
 // Adds founder to the first schema node of the given type, keeping formatting.
 function addFounder(html, type) {
-  return html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (all, open, body, close) => {
+  return html.replace(/(<script type="application\/ld\+json"[^>]*>)([\s\S]*?)(<\/script>)/, (all, open, body, close) => {
     const json = JSON.parse(body);
     const nodes = json['@graph'] || [json];
     const node = nodes.find((n) => [].concat(n['@type']).includes(type));
@@ -85,7 +85,7 @@ function addFounder(html, type) {
 
 let changed = 0;
 for (const file of await walk('')) {
-  const before = await readFile(join(root, file), 'utf8');
+  const before = await readFile(join(PAGES, file), 'utf8');
   let html = before.replace(new RegExp(`\\s*${OPEN}[\\s\\S]*?${CLOSE}\\s*(?=</footer>)`, 'g'), '');
   if (!SKIP.has(file) && html.includes('</footer>')) {
     const footer = html.slice(html.lastIndexOf('<footer'), html.lastIndexOf('</footer>'));
@@ -93,8 +93,8 @@ for (const file of await walk('')) {
     // Footers that are one inline <footer>…text…</footer> line need the credit on its own line.
     html = html.replace(/<\/footer>(?![\s\S]*<\/footer>)/, `\n    ${line(dark, /<html lang="en"/.test(html))}\n  </footer>`);
   }
-  if (file === 'index.html') html = addFounder(html, 'LocalBusiness');
-  if (file === 'about.html') html = addFounder(html, 'LocalBusiness');
-  if (html !== before) { await writeFile(join(root, file), html); changed += 1; }
+  if (file === 'index.astro') html = addFounder(html, 'LocalBusiness');
+  if (file === 'about.astro') html = addFounder(html, 'LocalBusiness');
+  if (html !== before) { await writeFile(join(PAGES, file), html); changed += 1; }
 }
 console.log(`Credit: wrote footer credit / founder schema in ${changed} page(s).`);

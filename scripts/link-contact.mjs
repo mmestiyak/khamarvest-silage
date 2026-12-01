@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = process.cwd();
+const PAGES = join(root, 'src/pages');
 const site = JSON.parse(await readFile(join(root, 'scripts/site.json'), 'utf8'));
 
 const digits = (n) => n.replace(/\D/g, '');
@@ -41,14 +42,14 @@ export function bareNumbers(html) {
   return html.split(PROTECTED).filter((_, i) => i % 2 === 0).flatMap((p) => p.match(NUMBER) || []);
 }
 
-const SKIP = new Set(['node_modules', '.git', 'scripts', 'css', 'js', 'fonts', 'img', '.claude', '.github']);
+const SKIP = new Set(['node_modules', '.git', 'css', 'fonts', 'img']);
 async function walk(dir) {
   const out = [];
-  for (const e of await readdir(join(root, dir), { withFileTypes: true })) {
+  for (const e of await readdir(join(PAGES, dir || '.'), { withFileTypes: true })) {
     if (SKIP.has(e.name)) continue;
-    const p = join(dir, e.name);
+    const p = dir ? `${dir}/${e.name}` : e.name;
     if (e.isDirectory()) out.push(...await walk(p));
-    else if (p.endsWith('.html')) out.push(p);
+    else if (p.endsWith('.astro')) out.push(p);
   }
   return out;
 }
@@ -56,9 +57,9 @@ async function walk(dir) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let changed = 0, links = 0;
   for (const file of await walk('')) {
-    const html = await readFile(join(root, file), 'utf8');
+    const html = await readFile(join(PAGES, file), 'utf8');
     const next = linkify(html);
-    if (next !== html) { await writeFile(join(root, file), next); changed++; links += bareNumbers(html).length; }
+    if (next !== html) { await writeFile(join(PAGES, file), next); changed++; links += bareNumbers(html).length; }
   }
   console.log(`build:contact: linked ${links} number(s) in ${changed} file(s)`);
 }

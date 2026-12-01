@@ -19,7 +19,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 
 const root = process.cwd();
-const imgDir = join(root, 'img');
+const imgDir = join(root, 'public/img');
 export const WIDTHS = [480, 800, 1200];
 const WEBP_QUALITY = 62;
 const JPEG_QUALITY = 72;

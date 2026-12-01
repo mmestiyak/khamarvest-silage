@@ -16,6 +16,8 @@ import { readdir, readFile, writeFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const root = process.cwd();
+const PAGES = join(root, 'src/pages');
+const IMG = join(root, 'public/img');
 const WIDTHS = [480, 800, 1200];
 // The hero sits in the article column: roughly 800 px on a desktop, full
 // viewport on a phone. Getting this wrong only costs one size bucket.
@@ -26,11 +28,10 @@ const exists = async (p) => { try { await stat(p); return true; } catch { return
 
 async function walk(dir) {
   const out = [];
-  for (const entry of await readdir(join(root, dir || '.'), { withFileTypes: true })) {
-    if (['node_modules', '.git', '.wrangler', '.claude', 'img', 'js', 'css', 'fonts', 'scripts'].includes(entry.name)) continue;
+  for (const entry of await readdir(join(PAGES, dir || '.'), { withFileTypes: true })) {
     const rel = dir ? `${dir}/${entry.name}` : entry.name;
     if (entry.isDirectory()) out.push(...await walk(rel));
-    else if (entry.name.endsWith('.html')) out.push(rel);
+    else if (entry.name.endsWith('.astro')) out.push(rel);
   }
   return out;
 }
@@ -38,7 +39,7 @@ async function walk(dir) {
 async function srcset(base, ext) {
   const parts = [];
   for (const w of WIDTHS) {
-    if (await exists(join(root, 'img', `${base}-${w}w.${ext}`))) parts.push(`/img/${base}-${w}w.${ext} ${w}w`);
+    if (await exists(join(IMG, `${base}-${w}w.${ext}`))) parts.push(`/img/${base}-${w}w.${ext} ${w}w`);
   }
   return parts.join(', ');
 }
@@ -47,7 +48,7 @@ let changed = 0;
 let wrapped = 0;
 let repaired = 0;
 for (const file of await walk('')) {
-  const original = await readFile(join(root, file), 'utf8');
+  const original = await readFile(join(PAGES, file), 'utf8');
 
   // 1. Unwrap, repeatedly, so any nesting from an earlier run collapses.
   let html = original;
@@ -77,7 +78,7 @@ for (const file of await walk('')) {
   }
 
   if (html !== original) {
-    await writeFile(join(root, file), html);
+    await writeFile(join(PAGES, file), html);
     changed += 1;
   }
 }

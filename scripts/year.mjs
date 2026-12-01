@@ -16,22 +16,26 @@ import { join } from 'node:path';
 import { bn } from './product.mjs';
 
 const root = process.cwd();
+const PAGES = join(root, 'src/pages');
+const SCRIPTS = join(root, 'scripts');
 // Bengali digits without the thousands comma a plain bn() would add
 const year = bn(new Date().getFullYear()).replace(/,/g, '');
 
-async function walk(dir) {
+async function walkPages(dir) {
   const out = [];
-  for (const e of await readdir(join(root, dir || '.'), { withFileTypes: true })) {
-    if (['node_modules', '.git', '.wrangler', '.claude', 'img', 'js', 'css', 'fonts'].includes(e.name)) continue;
+  for (const e of await readdir(join(PAGES, dir || '.'), { withFileTypes: true })) {
     const rel = dir ? `${dir}/${e.name}` : e.name;
-    if (e.isDirectory()) out.push(...await walk(rel));
-    else if (e.name.endsWith('.html') || (dir === 'scripts' && e.name.endsWith('.mjs') && e.name !== 'year.mjs')) out.push(rel);
+    if (e.isDirectory()) out.push(...await walkPages(rel));
+    else if (e.name.endsWith('.astro')) out.push(`src/pages/${rel}`);
   }
   return out;
 }
+async function walkScripts() {
+  return (await readdir(SCRIPTS)).filter((f) => f.endsWith('.mjs') && f !== 'year.mjs').map((f) => `scripts/${f}`);
+}
 
 let changed = 0;
-for (const file of await walk('')) {
+for (const file of [...await walkPages(''), ...await walkScripts()]) {
   const before = await readFile(join(root, file), 'utf8');
   const after = before
     .replace(/©(\s*)[০-৯]{4}/g, `©$1${year}`)

@@ -13,6 +13,7 @@ import { product } from './product.mjs';
 import { CALL_TEL, WA_NUMBER } from './contact.mjs';
 
 const root = process.cwd();
+const PAGES = join(root, 'src/pages');
 const OPEN = '<!-- order-bar:start -->';
 const CLOSE = '<!-- order-bar:end -->';
 
@@ -22,12 +23,11 @@ const CLOSE = '<!-- order-bar:end -->';
 // covered the hero on a 360px phone; it is now desktop-only and the homepage
 // gets this bar like every other page.
 const SKIP = new Set([
-  'tools/ration-generator.html', // mobile result bar sits in the same spot
-  'gmb-cover-photo.html',
-  'guide-book.html',
-  'review.html', // private review page for farmers who already bought
-  'courier.html', // same as form.html: the page is itself an order action
-  'form.html', // the page is itself the order action (WhatsApp auto-reply landing)
+  'tools/ration-generator.astro', // mobile result bar sits in the same spot
+  'guide-book.astro',
+  'review.astro', // private review page for farmers who already bought
+  'courier.astro', // same as form: the page is itself an order action
+  'form.astro', // the page is itself the order action (WhatsApp auto-reply landing)
 ]);
 
 const bar = (t) => `${OPEN}
@@ -46,20 +46,19 @@ const EN = bar({ price: `BDT ${product.perKgEn}/kg`, pay: 'Pay on delivery', cal
 
 async function walk(dir) {
   const out = [];
-  for (const e of await readdir(join(root, dir || '.'), { withFileTypes: true })) {
-    if (['node_modules', '.git', '.wrangler', '.claude', 'img', 'js', 'css', 'fonts', 'scripts'].includes(e.name)) continue;
+  for (const e of await readdir(join(PAGES, dir || '.'), { withFileTypes: true })) {
     const rel = dir ? `${dir}/${e.name}` : e.name;
     if (e.isDirectory()) out.push(...await walk(rel));
-    else if (e.name.endsWith('.html')) out.push(rel);
+    else if (e.name.endsWith('.astro')) out.push(rel);
   }
   return out;
 }
 
 let changed = 0;
 for (const file of await walk('')) {
-  const before = await readFile(join(root, file), 'utf8');
+  const before = await readFile(join(PAGES, file), 'utf8');
   let html = before.replace(new RegExp(`\\s*${OPEN}[\\s\\S]*?${CLOSE}`, 'g'), '');
   if (!SKIP.has(file) && html.includes('</body>')) html = html.replace(/\s*<\/body>/, `\n  ${/<html lang="en"/.test(html) ? EN : BN}\n</body>`);
-  if (html !== before) { await writeFile(join(root, file), html); changed += 1; }
+  if (html !== before) { await writeFile(join(PAGES, file), html); changed += 1; }
 }
 console.log(`Order bar written into ${changed} page(s).`);

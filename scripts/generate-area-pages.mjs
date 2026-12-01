@@ -8,6 +8,7 @@ import { join } from 'node:path';
 // from it. Change it with `npm run set-price`, never by hand.
 import { CALL_TEL } from './contact.mjs';
 import { product } from './product.mjs';
+import { toAstro } from './astroify.mjs';
 import { readFileSync } from 'node:fs';
 // Official per-district figures (BBS), copied from the SilageBD table. Edit scripts/district-stats.json, never the HTML.
 const stats = JSON.parse(readFileSync(new URL('./district-stats.json', import.meta.url), 'utf8')).districts;
@@ -15,7 +16,7 @@ const stats = JSON.parse(readFileSync(new URL('./district-stats.json', import.me
 const FBG = 'https://www.facebook.com/groups/3200411093487700';
 const root = process.cwd();
 const siteUrl = 'https://silage.khamarvest.com';
-const areaDir = join(root, 'area');
+const areaDir = join(root, 'src/pages/area');
 await mkdir(areaDir, { recursive: true });
 
 // context keys: dairy (পাবনা-সিরাজগঞ্জ belt), north (কৃষিপ্রধান উত্তর),
@@ -293,7 +294,7 @@ ${d.upazilas ? `      <h2 id="upazila" class="mt-9 text-2xl font-bold text-[#123
 }
 
 for (const d of districts) {
-  await writeFile(join(areaDir, `silage-${d.slug}.html`), page(d));
+  await writeFile(join(areaDir, `silage-${d.slug}.astro`), toAstro(page(d)));
 }
 
 // area index
@@ -347,13 +348,13 @@ const indexHtml = `<!DOCTYPE html>
 <script src="/js/ga.js" defer></script></body>
 </html>
 `;
-await writeFile(join(areaDir, 'index.html'), indexHtml);
-console.log(`Generated ${districts.length} district pages + area/index.html`);
+await writeFile(join(areaDir, 'index.astro'), toAstro(indexHtml));
+console.log(`Generated ${districts.length} district pages + area/index.astro`);
 
 // Homepage: the district chips and every "৪১ জেলা" count are written from
 // this list. Until 2026-10-20 the chips were hand-kept and lagged 8 pages.
 {
-  const homePath = join(root, 'index.html');
+  const homePath = join(root, 'src/pages/index.astro');
   const bn = (n) => String(n).replace(/[0-9]/g, (c) => '০১২৩৪৫৬৭৮৯'[c]);
   const chipCls = 'inline-flex min-h-11 items-center font-hind text-[15px] md:text-[17px] bg-white border border-[rgb(14,124,75)] text-[rgb(0,105,68)] rounded-full px-4 hover:bg-[rgb(14,124,75)] hover:text-white';
   const chips = [...districts].sort((a, b) => a.name.localeCompare(b.name, 'bn'))

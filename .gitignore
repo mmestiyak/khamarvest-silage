@@ -9,6 +9,7 @@
 # Dependencies and build intermediates
 node_modules
 css/tailwind.css
+dist/
 
 # Review exports contain phone numbers: never commit
 scripts/reviews-export*.csv
