@@ -3,6 +3,9 @@ import Base from '../../layouts/Base.astro';
 import ProofPhotos from '../../components/ProofPhotos.astro';
 import AdvanceBooking from '../../components/AdvanceBooking.astro';
 import MidGuide from '../../components/MidGuide.astro';
+import GalleryPicture from '../../components/GalleryPicture.astro';
+import { loadManifest, view } from '../../../scripts/gallery-lib.mjs';
+const chopBag = view(loadManifest().find((e) => e.file === 'bagging-at-machine-9ca2cb'));
 ---
 <Base lang="bn" bodyClass="bg-[#f7f8f4] font-noto text-[#233126] antialiased" orderBar={true}>
 <Fragment slot="head">
@@ -23,7 +26,7 @@ import MidGuide from '../../components/MidGuide.astro';
   <meta property="og:image" content="https://silage.khamarvest.com/img/silage-closeup-1200.jpeg">
   <meta property="og:image:alt" content="দানাসহ কুচি করা খাঁটি ভুট্টা সাইলেজ">
   <link rel="preload" href="/fonts/noto-serif-bengali-400-700-bengali.woff2" as="font" type="font/woff2" crossorigin="">
-  <link rel="stylesheet" href="/css/site.css?v=71ea4c53">
+  <link rel="stylesheet" href="/css/site.css?v=8c47aecd">
   <script type="application/ld+json" is:inline>
 {
   "@context": "https://schema.org",
@@ -34,7 +37,7 @@ import MidGuide from '../../components/MidGuide.astro';
       "description": "সাইলেজের সংজ্ঞা, তৈরির পদ্ধতি, উপকারিতা-অসুবিধা এবং পশু অনুযায়ী দৈনিক পরিমাণের সহজ বাংলা গাইড।",
       "inLanguage": "bn-BD",
       "datePublished": "2026-08-18",
-      "dateModified": "2026-11-07",
+      "dateModified": "2026-12-01",
       "author": {
         "@type": "Person",
         "name": "Meer Estiyak",
@@ -166,7 +169,7 @@ import MidGuide from '../../components/MidGuide.astro';
           "name": "সাইলেজের দাম কত?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "খামারভেস্ট সাইলেজের দাম প্রতি কেজি ৮.৫০ টাকা, ৫০ কেজি এয়ারটাইট বস্তা ৪২৫ টাকা, সারাদেশে ডেলিভারি। অর্ডার: WhatsApp +880 1334-211984।"
+            "text": "খামারভেস্ট সাইলেজের দাম প্রতি কেজি ৮.৫০ টাকা, ৫০ কেজি এয়ারটাইট বস্তা ৪২৫ টাকা, লোড পয়েন্টে; পরিবহন প্রতি অর্ডারে আলাদা, সারাদেশে ডেলিভারি। অর্ডার: WhatsApp +880 1334-211984।"
           }
         },
         {
@@ -199,6 +202,22 @@ import MidGuide from '../../components/MidGuide.astro';
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "২-৩ দিনের মধ্যে। বস্তা খুললেই বাতাস ঢোকে, ইস্ট তখন সংরক্ষণকারী এসিড খেতে শুরু করে, ফলে pH বাড়ে, সাইলেজ গরম হয় এবং ছত্রাক ধরে। তাই খোলা বস্তা ফেলে রাখা যাবে না।"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "বাংলাদেশে ভুট্টা সাইলেজ কোন মাসে বানানো হয়?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "কৃষি তথ্য সার্ভিস অনুযায়ী রবি মৌসুমে ভুট্টা বপনের উপযুক্ত সময় মধ্য আশ্বিন থেকে মধ্য অগ্রহায়ণ, অর্থাৎ অক্টোবর-নভেম্বর। সাইলেজের ভুট্টা ফুল আসার (বপনের ৮০-১০০ দিন) আরও কয়েক সপ্তাহ পরে কাটা হয়, তাই সে হিসাবে কাটা ও সাইলেজ বানানোর কাজ পড়ে ফাল্গুন-চৈত্রে। তারিখ নয়, দানার দুধরেখা দেখে কাটার দিন ঠিক হয়। হিসাবের ধাপ আছে ভুট্টা চাষ ও কাটার গাইডে।"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "সাইলেজ নিজে বানানো ভালো, না কিনে নেওয়া?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "পরিমাণের ওপর নির্ভর করে। মেশিন ভাড়া ও শ্রমিকের মতো খরচ কম পরিমাণ বানালেও প্রায় একই থাকে, তাই অল্প পশুর জন্য বানালে প্রতি কেজির খরচ বেশি পড়তে পারে, আর প্রথমবার ব্যাচ নষ্ট হওয়ার ঝুঁকিও থাকে। খরচের সাতটি ঘর আর কখন কোনটা মানায় তা আছে কিনবেন নাকি নিজে বানাবেন গাইডে; কত বস্তা লাগবে তা সাইলেজ ক্যালকুলেটর বলে দেবে।"
           }
         },
         {
@@ -298,7 +317,7 @@ import MidGuide from '../../components/MidGuide.astro';
           <ol class="mt-5 space-y-4">
             <li class="rounded-xl border border-[#184d32]/10 bg-white p-5">
               <strong class="text-[#0b6a3e] text-lg block mb-1">১. সঠিক বয়সে ফসল কাটা:</strong>
-              ভুট্টা গাছ কাটা হয় দানা দুধ থেকে খামির (milk থেকে dough) অবস্থায় থাকতে থাকতে, যখন গাছে অন্তত ৩০% শুষ্ক পদার্থ (DM) জমেছে। FAO-র সাইলেজ নির্দেশনা বলছে ৩০% এর কম শুষ্ক পদার্থে ভরলে গাঁজন বিপথে যায়, বস্তা থেকে রস গড়িয়ে পড়ে এবং পুষ্টি সেই রসের সাথেই বেরিয়ে যায়। খুব আগে কাটলে পানি বেশি, খুব দেরিতে কাটলে গাছ কাঠ হয়ে যায় আর হজম কমে।
+              ভুট্টা গাছ কাটা হয় দানা দুধ থেকে খামির (milk থেকে dough) অবস্থায় থাকতে থাকতে, যখন গাছে অন্তত ৩০% শুষ্ক পদার্থ (DM) জমেছে। FAO-র সাইলেজ নির্দেশনা বলছে ৩০% এর কম শুষ্ক পদার্থে ভরলে গাঁজন বিপথে যায়, বস্তা থেকে রস গড়িয়ে পড়ে এবং পুষ্টি সেই রসের সাথেই বেরিয়ে যায়। খুব আগে কাটলে পানি বেশি, খুব দেরিতে কাটলে গাছ কাঠ হয়ে যায় আর হজম কমে। কোন মাসে বুনলে কখন কাটার সময় আসে, তা আছে <a href="/blog/silage-er-jonno-vutta-chash" class="font-semibold text-[#0b6a3e] underline underline-offset-4">ভুট্টা চাষ ও কাটার গাইডে</a>।
             </li>
             <li class="rounded-xl border border-[#184d32]/10 bg-white p-5">
               <strong class="text-[#0b6a3e] text-lg block mb-1">২. কেটেই দ্রুত প্রক্রিয়ায় নেওয়া:</strong>
@@ -321,6 +340,11 @@ import MidGuide from '../../components/MidGuide.astro';
               বন্ধ অবস্থায় গাঁজন সম্পূর্ণ হতে কয়েক দিন থেকে কয়েক সপ্তাহ লাগে, তাই সাধারণত অন্তত ৩ সপ্তাহ না খুলে রাখা হয়। এরপর খাদ্য স্থিতিশীল, এবং বস্তা বন্ধ থাকলে মাসের পর মাস একই রকম থাকে।
             </li>
           </ol>
+          <figure class="mx-auto mt-6 max-w-sm rounded-xl border border-[#184d32]/10 bg-white p-3">
+            <GalleryPicture photo={chopBag} sizes="(min-width: 1024px) 384px, 90vw" class="w-full rounded-lg object-cover" />
+            <figcaption class="mt-2 text-sm leading-6 text-[#33483a]">চপ মেশিনের মুখ থেকে কুচি ভুট্টা সরাসরি সাইলেজের বস্তায় পড়ছে। <a href="/gallery" class="font-semibold text-[#0b6a3e] underline underline-offset-4">আরও ছবি দেখুন</a></figcaption>
+          </figure>
+
           <p class="mt-4">এই ছয়টা ধাপের কোনো একটায় গড়বড় হলে বস্তা খোলার দিন সেটা ধরা পড়ে, তার আগে নয়। খামারভেস্ট সাইলেজ পুরো প্রক্রিয়াটা নিজস্ব তত্ত্বাবধানে করে ৫০ কেজি এয়ারটাইট বস্তায় ভরে সারাদেশে পৌঁছে দেয়, তাই খামারির কাজ শুধু বস্তা খুলে খাওয়ানো।</p>
 
           <h2 id="fermentation" class="mt-11 font-['Noto_Serif_Bengali'] text-2xl font-bold leading-snug text-[#123b28] sm:text-3xl">৪. বন্ধ বস্তার ভেতরে আসলে কী ঘটে?</h2>
@@ -352,7 +376,7 @@ import MidGuide from '../../components/MidGuide.astro';
             <li class="flex gap-3"><span class="font-bold text-[#0b6a3e]">✓</span><span><strong>আঁশ ও শক্তি একসাথে:</strong> দানাসহ সংরক্ষণ হয় বলে শুধু ঘাস বা খড়ের চেয়ে বেশি হজমযোগ্য পুষ্টি মেলে।</span></li>
             <li class="flex gap-3"><span class="font-bold text-[#0b6a3e]">✓</span><span><strong>স্বাদে খায় বেশি:</strong> টক-মিষ্টি গন্ধের কারণে পশু আগ্রহ নিয়ে খায়, খাদ্য নষ্ট কম হয়।</span></li>
             <li class="flex gap-3"><span class="font-bold text-[#0b6a3e]">✓</span><span><strong>জমি-শ্রম লাগে না:</strong> প্রতিদিন ঘাস কাটা, বওয়া বা জমি চাষের ঝামেলা ছাড়াই সবুজ খাদ্যের জোগান।</span></li>
-            <li class="flex gap-3"><span class="font-bold text-[#0b6a3e]">✓</span><span><strong>রেশনের সবচেয়ে কাজের অংশ:</strong> দাম ৮.৫০ টাকা কেজি, যেখানে খড় ১৫-২০ আর দানাদার ৪০-৫৫ টাকা। তবে খড়ের সাথে কেজিতে কেজিতে মেলানো ঠিক নয়, কারণ সাইলেজের দুই-তৃতীয়াংশ পানি; সৎ হিসাবটা দেখুন <a href="/blog/silage-vs-kacha-ghas-vs-khor#dry-matter" class="font-semibold text-[#0b6a3e] underline underline-offset-4">শুকনা পদার্থের তুলনায়</a>, আর দামের বিস্তারিত <a href="/blog/vutta-silage-dam-koto-kothay-kinben" class="font-semibold text-[#0b6a3e] underline underline-offset-4">দামের গাইডে</a>।</span></li>
+            <li class="flex gap-3"><span class="font-bold text-[#0b6a3e]">✓</span><span><strong>রেশনের সবচেয়ে কাজের অংশ:</strong> দাম ৮.৫০ টাকা কেজি, যেখানে দানাদার ৪০-৫৫ টাকা (খড়ের দাম এলাকা ও মৌসুমভেদে অনেক বদলায়)। তবে খড়ের সাথে কেজিতে কেজিতে মেলানো ঠিক নয়, কারণ সাইলেজের দুই-তৃতীয়াংশ পানি; সৎ হিসাবটা দেখুন <a href="/blog/silage-vs-kacha-ghas-vs-khor#dry-matter" class="font-semibold text-[#0b6a3e] underline underline-offset-4">শুকনা পদার্থের তুলনায়</a>, আর দামের বিস্তারিত <a href="/blog/vutta-silage-dam-koto-kothay-kinben" class="font-semibold text-[#0b6a3e] underline underline-offset-4">দামের গাইডে</a>।</span></li>
           </ul>
 
           <h2 id="drawbacks" class="mt-11 font-['Noto_Serif_Bengali'] text-2xl font-bold leading-snug text-[#123b28] sm:text-3xl">৬. সাইলেজের অপকারিতা ও সতর্কতা (সৎ কথা)</h2>
@@ -411,11 +435,13 @@ import MidGuide from '../../components/MidGuide.astro';
           <div class="mt-4 space-y-3">
       <details class="rounded-xl border border-[#184d32]/10 bg-white p-5"><summary class="block cursor-pointer py-2 font-bold text-[#0b6a3e]">সাইলেজ কী বা সাইলেজ কাকে বলে?</summary><p class="mt-2 text-[#33483a]">সাইলেজ হলো সবুজ খাদ্য, যেমন আস্ত ভুট্টা গাছ, কুচি করে বাতাসহীন অবস্থায় গাঁজন (ফার্মেন্টেশন) করে সংরক্ষিত গো-খাদ্য। আচারের মতো প্রাকৃতিক এসিডে সংরক্ষিত থাকে বলে মাসের পর মাস ভালো থাকে এবং হালকা টক-মিষ্টি গন্ধ হয়।</p></details>
       <details class="rounded-xl border border-[#184d32]/10 bg-white p-5"><summary class="block cursor-pointer py-2 font-bold text-[#0b6a3e]">সাইলেজ ও শুকনা খড়ের পার্থক্য কী?</summary><p class="mt-2 text-[#33483a]">খড় হলো শুকানো ফসলের অবশিষ্টাংশ, এতে মূলত শুকনা আঁশ থাকে, পুষ্টি সামান্য। সাইলেজ কাঁচা অবস্থায় দানাসহ সংরক্ষণ করা হয় বলে এতে আঁশের সাথে শক্তি ও হজমযোগ্য পুষ্টি থাকে, আর পশু স্বাদে খায়ও বেশি।</p></details>
-      <details class="rounded-xl border border-[#184d32]/10 bg-white p-5"><summary class="block cursor-pointer py-2 font-bold text-[#0b6a3e]">সাইলেজের দাম কত?</summary><p class="mt-2 text-[#33483a]">খামারভেস্ট সাইলেজের দাম প্রতি কেজি ৮.৫০ টাকা, ৫০ কেজি এয়ারটাইট বস্তা ৪২৫ টাকা, সারাদেশে ডেলিভারি। অর্ডার: WhatsApp <a href="https://wa.me/8801334211984" class="font-medium underline">+880 1334-211984</a>।</p></details>
+      <details class="rounded-xl border border-[#184d32]/10 bg-white p-5"><summary class="block cursor-pointer py-2 font-bold text-[#0b6a3e]">সাইলেজের দাম কত?</summary><p class="mt-2 text-[#33483a]">খামারভেস্ট সাইলেজের দাম প্রতি কেজি ৮.৫০ টাকা, ৫০ কেজি এয়ারটাইট বস্তা ৪২৫ টাকা, লোড পয়েন্টে; পরিবহন প্রতি অর্ডারে আলাদা, সারাদেশে ডেলিভারি। অর্ডার: WhatsApp <a href="https://wa.me/8801334211984" class="font-medium underline">+880 1334-211984</a>।</p></details>
       <details class="rounded-xl border border-[#184d32]/10 bg-white p-5"><summary class="block cursor-pointer py-2 font-bold text-[#0b6a3e]">সাইলেজ কি সব পশুকে খাওয়ানো যায়?</summary><p class="mt-2 text-[#33483a]">দুধের গাভী (দৈনিক ১৫-২৫ কেজি), মোটাতাজাকরণের গরু (১০-২০ কেজি), ৬ মাসের বেশি বয়সী বাছুর (অল্প করে) এবং ছাগল-ভেড়াকে (১-২ কেজি) সাইলেজ খাওয়ানো যায়। প্রথম ৭ দিন অল্প অল্প করে অভ্যাস করাতে হয়।</p></details>
       <details class="rounded-xl border border-[#184d32]/10 bg-white p-5"><summary class="block cursor-pointer py-2 font-bold text-[#0b6a3e]">সাইলেজ তৈরি করতে কতদিন লাগে?</summary><p class="mt-2 text-[#33483a]">বস্তা বা সাইলো বাতাসবন্ধ করার পর গাঁজন সম্পূর্ণ হতে কয়েক দিন থেকে কয়েক সপ্তাহ লাগে, তাই সাধারণত অন্তত ৩ সপ্তাহ না খুলে রাখা হয়। এরপর বস্তা বন্ধ থাকলে ৬-১২ মাস পর্যন্ত সাইলেজ একই রকম থাকে।</p></details>
       <details class="rounded-xl border border-[#184d32]/10 bg-white p-5"><summary class="block cursor-pointer py-2 font-bold text-[#0b6a3e]">নেপিয়ার ঘাস দিয়ে কি সাইলেজ হয়?</summary><p class="mt-2 text-[#33483a]">হয়, তবে নেপিয়ার ঘাসে আঁশ বেশি ও চিনি কম, তাই একা গাঁজন দুর্বল হয় এবং সাধারণত চিটাগুড় বা দানাদার মিশিয়ে দিতে হয়। ভুট্টা গাছে দানার স্টার্চ ও প্রাকৃতিক চিনি দুটোই থাকে বলে ভুট্টা সাইলেজ বেশি নির্ভরযোগ্য।</p></details>
       <details class="rounded-xl border border-[#184d32]/10 bg-white p-5"><summary class="block cursor-pointer py-2 font-bold text-[#0b6a3e]">বস্তা খোলার পর সাইলেজ কতদিনে শেষ করতে হয়?</summary><p class="mt-2 text-[#33483a]">২-৩ দিনের মধ্যে। বস্তা খুললেই বাতাস ঢোকে, ইস্ট তখন সংরক্ষণকারী এসিড খেতে শুরু করে, ফলে pH বাড়ে, সাইলেজ গরম হয় এবং ছত্রাক ধরে। তাই খোলা বস্তা ফেলে রাখা যাবে না।</p></details>
+      <details class="rounded-xl border border-[#184d32]/10 bg-white p-5"><summary class="block cursor-pointer py-2 font-bold text-[#0b6a3e]">বাংলাদেশে ভুট্টা সাইলেজ কোন মাসে বানানো হয়?</summary><p class="mt-2 text-[#33483a]">কৃষি তথ্য সার্ভিস অনুযায়ী রবি মৌসুমে ভুট্টা বপনের উপযুক্ত সময় মধ্য আশ্বিন থেকে মধ্য অগ্রহায়ণ, অর্থাৎ অক্টোবর-নভেম্বর। সাইলেজের ভুট্টা ফুল আসার (বপনের ৮০-১০০ দিন) আরও কয়েক সপ্তাহ পরে কাটা হয়, তাই সে হিসাবে কাটা ও সাইলেজ বানানোর কাজ পড়ে ফাল্গুন-চৈত্রে। তারিখ নয়, দানার দুধরেখা দেখে কাটার দিন ঠিক হয়। হিসাবের ধাপ আছে <a href="/blog/silage-er-jonno-vutta-chash">ভুট্টা চাষ ও কাটার গাইডে</a>।</p></details>
+      <details class="rounded-xl border border-[#184d32]/10 bg-white p-5"><summary class="block cursor-pointer py-2 font-bold text-[#0b6a3e]">সাইলেজ নিজে বানানো ভালো, না কিনে নেওয়া?</summary><p class="mt-2 text-[#33483a]">পরিমাণের ওপর নির্ভর করে। মেশিন ভাড়া ও শ্রমিকের মতো খরচ কম পরিমাণ বানালেও প্রায় একই থাকে, তাই অল্প পশুর জন্য বানালে প্রতি কেজির খরচ বেশি পড়তে পারে, আর প্রথমবার ব্যাচ নষ্ট হওয়ার ঝুঁকিও থাকে। খরচের সাতটি ঘর আর কখন কোনটা মানায় তা আছে <a href="/blog/silage-kinben-naki-nije-banaben">কিনবেন নাকি নিজে বানাবেন গাইডে</a>; কত বস্তা লাগবে তা <a href="/tools/silage-calculator">সাইলেজ ক্যালকুলেটর</a> বলে দেবে।</p></details>
       <details class="rounded-xl border border-[#184d32]/10 bg-white p-5"><summary class="block cursor-pointer py-2 font-bold text-[#0b6a3e]">সাইলেজ কি ধানের খড় দিয়ে বানানো যায়?</summary><p class="mt-2 text-[#33483a]">না। খড় ইতিমধ্যেই শুকনা, এতে গাঁজনের জন্য দরকারি রস ও চিনি নেই। খড় আলাদা খাদ্য, সাইলেজের সাথে দৈনিক ১-২ কেজি আঁশ হিসেবে দেওয়া হয়।</p></details>
           </div>
           <!-- faq:end -->
@@ -441,6 +467,7 @@ import MidGuide from '../../components/MidGuide.astro';
               <li><a class="inline-flex items-center gap-2 font-medium text-[#0b6a3e] underline underline-offset-4" href="https://www.daera-ni.gov.uk/news/minimise-contamination-when-harvesting-silage-season" target="_blank" rel="noopener noreferrer">DAERA: সাইলেজ তৈরিতে দূষণ এড়ানো <span aria-hidden="true">↗</span></a></li>
               <li><a class="inline-flex items-center gap-2 font-medium text-[#0b6a3e] underline underline-offset-4" href="https://www.fao.org/4/x8486e/x8486e09.htm" target="_blank" rel="noopener noreferrer">FAO: গাঁজনের চারটি ধাপ ও pH পরিবর্তন <span aria-hidden="true">↗</span></a></li>
               <li><a class="inline-flex items-center gap-2 font-medium text-[#0b6a3e] underline underline-offset-4" href="https://www.fao.org/4/x8486e/x8486e0q.htm" target="_blank" rel="noopener noreferrer">FAO: গ্রীষ্মপ্রধান দেশে ভুট্টা ও জোয়ারের সাইলেজ, শুষ্ক পদার্থের মাত্রা <span aria-hidden="true">↗</span></a></li>
+              <li><a class="inline-flex items-center gap-2 font-medium text-[#0b6a3e] underline underline-offset-4" href="https://ais.gov.bd/pages/ekrishi/%E0%A6%AD%E0%A7%81%E0%A6%9F%E0%A7%8D%E0%A6%9F%E0%A6%BE-xq5d9r-6975d4840243b752c3c31b3b" target="_blank" rel="noopener noreferrer">কৃষি তথ্য সার্ভিস (AIS), কৃষি মন্ত্রণালয়: ভুট্টার বপনের সময় ও ফুল আসার দিন <span aria-hidden="true">↗</span></a></li>
             </ul>
           </section>
           <!-- related-guides:start -->
