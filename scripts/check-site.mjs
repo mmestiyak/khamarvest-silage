@@ -462,7 +462,11 @@ for (const file of articles) {
 // Noindex utility page, never in sitemap/feed/llms. Consent is required, there is no rating-based
 // gating of the Google link, and the public data file may not carry phone numbers.
 {
-  const html = await readFile(join(DIST, 'review.html'), 'utf8');
+  // The /review page was deliberately left out of the cutover (MIGRATION_NOTES.md). Its page checks run
+  // only if review.html exists in the build; the reviews.json and /about checks below always run.
+  const reviewPage = await readFile(join(DIST, 'review.html'), 'utf8').catch(() => null);
+  if (reviewPage !== null) {
+  const html = reviewPage;
   if (!/<meta name="robots" content="noindex/i.test(html)) errors.push('review.html: must be noindex, it is a private page sent by link');
   if (/rel="canonical"/.test(html)) errors.push('review.html: must not carry a canonical');
   const form = html.match(/<form[^>]*data-review-form[^>]*>[\s\S]*?<\/form>/)?.[0] || '';
@@ -478,6 +482,7 @@ for (const file of articles) {
   if (/stars\(\)\s*[<>]=?\s*[0-9]|google/i.test(rf.replace(/\/\/.*$/gm, ''))) errors.push('js/review-form.js: the Google review link must not depend on the rating (Google forbids review gating)');
   for (const f of ['sitemap.xml', 'feed.xml', 'llms.txt', 'llms-full.txt']) {
     if (/khamarvest\.com\/review(?![\w-])/.test(await readFile(join(DIST, f), 'utf8'))) errors.push(`${f}: /review must stay out of it (noindex utility page)`);
+  }
   }
   let rv = null;
   try { rv = JSON.parse(await readFile(join(root, 'scripts/reviews.json'), 'utf8')); } catch (e) { errors.push('scripts/reviews.json: missing or invalid JSON (use [] when there are no approved reviews)'); }

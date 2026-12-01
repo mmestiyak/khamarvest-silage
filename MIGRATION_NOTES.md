@@ -147,6 +147,24 @@ the served HTML):
 These are optional internal organisation; the site is correct and deployable as
 it stands (`compare` PASS 202/202).
 
+## Deliberately left out of the cutover (owner, 2026-12-01: "not for now")
+
+The review collection page (`/review`) and the gallery are NOT part of this
+branch. Removed from `astro-cutover`: `src/pages/review.astro`,
+`public/js/review-form.js`, `public/js/gallery.js`, the four
+`public/img/gallery-*-1200.jpeg`, and the `reviews:sync` npm script. They exist
+in commit `20e5390` on local `main` (unpushed) and in branch `astro-fixes`;
+restore them from there when the owner says go. Left in place, inert while the
+page is absent: `scripts/reviews.json` (`[]`), `scripts/reviews-sync.mjs`,
+the reviews block code in `scripts/trust-blocks.mjs` (renders nothing while the
+file is empty, `/about` output unchanged), the `review` skip entries in
+`check-site.mjs` UTILITY, `order-bar.mjs`, `indexnow.mjs`,
+`generate-blog-index.mjs`, `.github/workflows/review-reminder.yml`, the review
+section of `scripts/leads-apps-script.gs`, and `.assetsignore`. In
+`check-site.mjs` the `/review` page checks (noindex, form, consent, js, Google
+link, sitemap exclusion) run only when `dist/review.html` exists; the
+`reviews.json` validation and the `/about` reviews-block check always run.
+
 ## Owner actions before this can go live
 
 1. **Cloudflare build settings (required, or the live site breaks on merge).**

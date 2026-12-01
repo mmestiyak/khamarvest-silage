@@ -38,7 +38,6 @@
     "build:contact": "node scripts/link-contact.mjs",
     "build:cssver": "node scripts/css-version.mjs",
     "build:trust": "node scripts/trust-blocks.mjs",
-    "reviews:sync": "node scripts/reviews-sync.mjs",
     "favicon": "node scripts/make-favicon.mjs"
   },
   "devDependencies": {
