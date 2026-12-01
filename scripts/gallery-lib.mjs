@@ -115,6 +115,17 @@ export function pickPhotos(manifest, { stages, landscape = false, exclude, n = 4
     .slice(0, n);
 }
 
+// Homepage order-section row: the entries the owner picked with "orderRow" (1, 2, 3...),
+// in that order. Hand-picked, not automatic, so a new import can never push an
+// unsuitable photo (a child in frame, a selfie with no load) next to the WhatsApp button.
+export function pickOrderRow(manifest) {
+  return manifest
+    .filter((e) => Number.isInteger(e.orderRow))
+    .sort((a, b) => a.orderRow - b.orderRow)
+    .map(view)
+    .filter((p) => p.jpeg.length > 0);
+}
+
 // One photo per group, each group a list of stages: the first landscape photo of the
 // group in manifest order (any orientation if the group has no landscape one).
 export function pickOnePerGroup(manifest, groups) {
@@ -144,6 +155,8 @@ export function manifestProblems(manifest = loadManifest()) {
     if (!(e.w > 0 && e.h > 0)) out.push(`${id}: w and h must be the real pixel size`);
     if (e.date && !/^\d{4}-\d{2}$/.test(e.date)) out.push(`${id}: date must be YYYY-MM`);
     if (e.homeOrder !== undefined && !(Number.isInteger(e.homeOrder) && e.homeOrder > 0)) out.push(`${id}: homeOrder must be a positive integer`);
+    if (e.orderRow !== undefined && !(Number.isInteger(e.orderRow) && e.orderRow > 0)) out.push(`${id}: orderRow must be a positive integer`);
+    if (e.focusY !== undefined && !(Number.isFinite(e.focusY) && e.focusY >= 0 && e.focusY <= 100)) out.push(`${id}: focusY must be 0-100 (percent from the top)`);
     if (typeof e.home !== 'boolean') out.push(`${id}: home must be true or false`);
     const mine = files.filter((f) => VARIANT.exec(f)?.[1] === e.file);
     if (!mine.some((f) => f.endsWith('.jpeg'))) out.push(`${id}: no .jpeg variant in public/img/gallery (file missing)`);

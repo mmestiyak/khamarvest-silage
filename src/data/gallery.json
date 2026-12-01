@@ -122,7 +122,8 @@
     "date": "2026-12",
     "home": true,
     "homeOrder": 2,
-    "src_sha1": "9249bd8eafd831a885ee036a293d28aecfd91727"
+    "src_sha1": "9249bd8eafd831a885ee036a293d28aecfd91727",
+    "orderRow": 2
   },
   {
     "file": "delivery-2026-06-595a49",
@@ -160,7 +161,9 @@
     "date": "2026-08",
     "home": true,
     "homeOrder": 5,
-    "src_sha1": "5984f07c5e9421c06b597b797c8b0ec80dcf07fe"
+    "src_sha1": "5984f07c5e9421c06b597b797c8b0ec80dcf07fe",
+    "orderRow": 1,
+    "focusY": 35
   },
   {
     "file": "delivery-2026-08-94b4c0",
@@ -186,7 +189,8 @@
     "date": "2026-11",
     "home": true,
     "homeOrder": 11,
-    "src_sha1": "188f7cbd9321349b556f6de36a2e31db02d94939"
+    "src_sha1": "188f7cbd9321349b556f6de36a2e31db02d94939",
+    "orderRow": 3
   },
   {
     "file": "delivery-2026-11-7e590e",
