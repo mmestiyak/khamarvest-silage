@@ -12,6 +12,22 @@
 //   5. Paste that URL into LEADS_URL in js/leads.js, then `npm run verify` and push.
 //
 //
+// REDEPLOY NEEDED for the /review page ("রিভিউ", reviews from farmers who already bought):
+//   1. Paste this whole file over the old one, Save.
+//   2. Optional Script property TG_TOPIC_REVIEW = thread id of a topic for new-review alerts
+//      (else they go to the TG_TOPIC_OTHER topic, else the group's General topic).
+//   3. Run setup() once from the editor. It creates the "রিভিউ" tab (columns: তারিখ, নাম, জেলা,
+//      উপজেলা, তারা, মন্তব্য, মোবাইল, দেখানোর অনুমতি, অবস্থা) with the অবস্থা dropdown
+//      অপেক্ষায় (default) / অনুমোদিত / বাদ.
+//   4. Deploy > Manage deployments > Edit (pencil) > Version: New version > Deploy.
+// How it works: /review posts form_type 'review'. It is handled FIRST and ends there: the row goes
+// to the "রিভিউ" tab only, never to Leads, never into the 8am digest, the weekly summary or the
+// "ফোন করা হয়নি" stale alert, and there is no auto-reply. The owner gets an email and a Telegram
+// alert with a "📊 শিট" button. A review is only accepted with the consent box ticked and 1-5
+// stars. Nothing is public: set অবস্থা to "অনুমোদিত" on the rows you want on the site, then
+// `npm run reviews:sync` in the site repo (see scripts/reviews-sync.mjs). The sheet itself is never
+// published and this script has no doGet that reads it: doGet only answers "inbox is live".
+//
 // REDEPLOY NEEDED for the /courier page ("কুরিয়ার অর্ডার", Sundarban Courier orders):
 //   1. Paste this whole file over the old one, Save.
 //   2. Project Settings (gear) > Script properties > Add (names exact, values are secrets,
@@ -24,6 +40,7 @@
 //        TG_TOPIC_COURIER  thread id of the courier-orders topic (optional)
 //        TG_TOPIC_CALL     thread id of the /form "silage hishab" topic (optional)
 //        TG_TOPIC_OTHER    thread id for callback, advance booking, shared delivery, homepage orders (optional)
+//        TG_TOPIC_REVIEW   thread id for new /review alerts (optional, see the /review section above)
 //      A missing TG_TOKEN or TG_CHAT_ID silently turns Telegram off; a missing topic id posts
 //      to the group's General topic. This script only SENDS messages (sendMessage only,
 //      URL buttons only). It never calls getUpdates, setWebhook or deleteWebhook, so the
@@ -132,6 +149,11 @@ var TRUCKS = [
   { bags: 200, label: '১০ টনের গাড়ি' },
   { bags: 300, label: '১৫ টনের গাড়ি' }
 ];
+var REVIEW_NAME = 'রিভিউ';
+var REVIEW_HEADERS = ['তারিখ', 'নাম', 'জেলা', 'উপজেলা', 'তারা', 'মন্তব্য', 'মোবাইল', 'দেখানোর অনুমতি', 'অবস্থা'];
+var REVIEW_STATUSES = ['অপেক্ষায়', 'অনুমোদিত', 'বাদ'];
+var REVIEW_PENDING = 'অপেক্ষায়';
+var REVIEW_STATUS_COL = 9; // I
 var COURIER_NAME = 'কুরিয়ার';
 var COURIER_HEADERS = ['অর্ডার নম্বর', 'তারিখ', 'নাম', 'মোবাইল', 'বিকল্প নম্বর', 'জেলা', 'উপজেলা', 'সুন্দরবন শাখা',
   'বস্তা', 'সাইলেজ (টাকা)', 'কুরিয়ার (টাকা)', 'মোট', 'ট্রাক দরকার', 'মাধ্যম', 'কিসের টাকা', 'TrxID', 'পাঠানো টাকা',
@@ -151,6 +173,7 @@ function doPost(e) {
     if (d.website) return ok(); // honeypot: real farmers never see this field
     if (d.type === 'click') return logClick(d);
     if (d.form_type === 'silagebd_question') return logQuestion(d);
+    if (d.form_type === 'review') return logReview(d); // own tab only: never Leads, digest or stale alerts
 
     var phone = toAsciiDigits(clip(d.phone, 30)).replace(/[^\d+]/g, '');
     var name = clip(d.name, 80);
@@ -431,6 +454,7 @@ function setup() {
   ensureProfileColumns(getSheet());
   sharedSheet();
   courierSheet();
+  reviewSheet();
   dailyDigest(true);
 }
 
@@ -581,6 +605,63 @@ function updateProfile(d, name, phone) {
   return true;
 }
 
+
+// ---- Reviews (/review) ----
+// Own tab, own alert. Deliberately outside the Leads tab and every lead counter: a review is not
+// someone waiting for a call, so it must not appear in the digest, the stale alert or the weekly total.
+
+function reviewSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(REVIEW_NAME) || ss.insertSheet(REVIEW_NAME);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(REVIEW_HEADERS);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, REVIEW_HEADERS.length).setFontWeight('bold');
+    sheet.getRange('A:A').setNumberFormat('dd/MM/yyyy HH:mm');
+  }
+  sheet.getRange(2, REVIEW_STATUS_COL, Math.max(sheet.getMaxRows() - 1, 1), 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(REVIEW_STATUSES, true).build());
+  return sheet;
+}
+
+// Text typed by a visitor goes into a cell: a leading = + - @ would run as a formula.
+function cellText(v) {
+  var t = String(v == null ? '' : v);
+  return /^[=+\-@]/.test(t) ? "'" + t : t;
+}
+
+function logReview(d) {
+  var stars = parseInt(toAsciiDigits(String(d.stars == null ? '' : d.stars)), 10);
+  var name = clip(d.name, 60);
+  if (!name || !(stars >= 1 && stars <= 5) || d.consent !== true) return ok();
+  var district = clip(d.district, 60), upazila = clip(d.upazila, 60), comment = clip(d.comment, 400);
+  var phone = toAsciiDigits(clip(d.phone, 30)).replace(/[^\d+]/g, '');
+  reviewSheet().appendRow([new Date(), cellText(name), cellText(district), cellText(upazila), stars, cellText(comment),
+    phone ? "'" + phone : '', 'হ্যাঁ', REVIEW_PENDING]);
+  var to = ownerEmail();
+  if (to) {
+    try {
+      MailApp.sendEmail(to, 'নতুন রিভিউ: ' + name + ' (' + bn(stars) + ' তারা)',
+        'তারা: ' + bn(stars) + '\nনাম: ' + name + '\nজেলা: ' + [district, upazila].filter(Boolean).join(', ') +
+        '\nমন্তব্য: ' + (comment || '(দেননি)') + '\n\nসাইটে দেখাতে শিটে অবস্থা "অনুমোদিত" করুন।\nশিট: ' + sheetUrl());
+    } catch (err) { console.error('review mail: ' + err); }
+  }
+  telegramReview(name, district, upazila, stars, comment);
+  return ok();
+}
+
+function telegramReview(name, district, upazila, stars, comment) {
+  try {
+    if (!tgConfig()) return;
+    var cfg = tgConfig();
+    var key = tgTopic(cfg, 'REVIEW') ? 'REVIEW' : 'OTHER';
+    var bar = new Array(stars + 1).join('★') + new Array(6 - stars).join('☆');
+    var blocks = [['⭐ <b>নতুন রিভিউ</b> (অনুমোদনের অপেক্ষায়)'], [bar + '  ' + bn(stars) + '/৫'],
+      ['<b>' + esc(name) + '</b>', esc([district, upazila].filter(Boolean).join(', '))],
+      [comment ? esc(comment) : '<i>মন্তব্য দেননি</i>'], [bnWhen(new Date())]];
+    tgSend(tgJoin(blocks), key, [[{ text: '📊 শিট', url: sheetUrl() }]]);
+  } catch (err) { console.error('telegramReview: ' + err); }
+}
 
 // ---- Courier orders (/courier) ----
 

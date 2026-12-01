@@ -74,7 +74,7 @@ const NOT_PUBLIC = new Set(['blog/article-template.html', 'gmb-cover-photo.html'
 // 404.html is served by Cloudflare for unknown paths: intentionally noindex,
 // no canonical and absent from the sitemap, so it skips the SEO page rules and
 // gets its own assertions at the bottom of this file instead.
-const UTILITY = new Set(['guide-book.html', '404.html', 'form.html', 'courier.html']);
+const UTILITY = new Set(['guide-book.html', '404.html', 'form.html', 'courier.html', 'review.html']);
 // Generated, checked as a page but not as an article.
 const GENERATED = new Set(['blog/index.html']);
 
@@ -454,6 +454,47 @@ for (const file of articles) {
   }
 }
 
+// --- /review (private review collection page) + approved reviews on /about ---
+// Noindex utility page, never in sitemap/feed/llms. Consent is required, there is no rating-based
+// gating of the Google link, and the public data file may not carry phone numbers.
+{
+  const html = await readFile(join(root, 'review.html'), 'utf8');
+  if (!/<meta name="robots" content="noindex/i.test(html)) errors.push('review.html: must be noindex, it is a private page sent by link');
+  if (/rel="canonical"/.test(html)) errors.push('review.html: must not carry a canonical');
+  const form = html.match(/<form[^>]*data-review-form[^>]*>[\s\S]*?<\/form>/)?.[0] || '';
+  if (!form) errors.push('review.html: missing form[data-review-form]');
+  else {
+    if (!/<input[^>]*name="consent"[^>]*required/.test(form) || !/name="consent"[\s\S]{0,400}অনুমতি/.test(form)) errors.push('review.html: the consent checkbox must exist and be required');
+    if (!/<input[^>]*name="name"[^>]*required/.test(form)) errors.push('review.html: name must be required');
+    if (!/<input[^>]*name="stars"/.test(form)) errors.push('review.html: missing the star rating');
+  }
+  if (!/<a[^>]*data-google[^>]*href="https:\/\/g\.page\/r\/CTcyrzI134fVEAI\/review"/.test(html) && !/<a[^>]*href="https:\/\/g\.page\/r\/CTcyrzI134fVEAI\/review"[^>]*data-google/.test(html)) errors.push('review.html: missing the Google review link');
+  const rf = await readFile(join(root, 'js/review-form.js'), 'utf8');
+  if (!/saveLead\(/.test(rf) || !rf.includes("'review'")) errors.push("js/review-form.js: must call saveLead with form_type 'review'");
+  if (/stars\(\)\s*[<>]=?\s*[0-9]|google/i.test(rf.replace(/\/\/.*$/gm, ''))) errors.push('js/review-form.js: the Google review link must not depend on the rating (Google forbids review gating)');
+  for (const f of ['sitemap.xml', 'feed.xml', 'llms.txt', 'llms-full.txt']) {
+    if (/khamarvest\.com\/review(?![\w-])/.test(await readFile(join(root, f), 'utf8'))) errors.push(`${f}: /review must stay out of it (noindex utility page)`);
+  }
+  let rv = null;
+  try { rv = JSON.parse(await readFile(join(root, 'scripts/reviews.json'), 'utf8')); } catch (e) { errors.push('scripts/reviews.json: missing or invalid JSON (use [] when there are no approved reviews)'); }
+  if (rv) {
+    if (!Array.isArray(rv)) errors.push('scripts/reviews.json: must be an array');
+    else {
+      const allowed = new Set(['name', 'district', 'upazila', 'stars', 'comment', 'date']);
+      for (const r of rv) {
+        for (const k of Object.keys(r)) if (!allowed.has(k)) errors.push(`scripts/reviews.json: field "${k}" is not allowed (phone numbers and other private fields must never be stored here)`);
+        if (!Number.isInteger(r.stars) || r.stars < 1 || r.stars > 5) errors.push(`scripts/reviews.json: bad stars for "${r.name}"`);
+        if (/(?<!\d)(?:\+?88)?01[3-9][\d\s-]{8,10}(?!\d)/.test(JSON.stringify(r))) errors.push(`scripts/reviews.json: a phone number is inside the review by "${r.name}"`);
+      }
+      const about = await readFile(join(root, 'about.html'), 'utf8');
+      const has = about.includes('<!-- reviews:start -->');
+      if (rv.length && !has) errors.push('about.html: approved reviews exist but the reviews block is missing. Run npm run build:trust');
+      if (!rv.length && has) errors.push('about.html: reviews block present although scripts/reviews.json is empty. Run npm run build:trust');
+      if (/"(aggregateRating|Review)"|\bAggregateRating\b/.test(about) && !rv.length) errors.push('about.html: review structured data with no approved reviews');
+    }
+  }
+}
+
 // --- RSS feed ---
 // An always-current feed is a machine-readable "what changed" endpoint for
 // aggregators and AI crawlers, and one discovery path that does not wait on
@@ -682,7 +723,7 @@ if (PRODUCT.previous && PRODUCT.previous.pricePerKg < PRODUCT.pricePerKg) {
 // scrolled 11-13 screens to the first WhatsApp link. scripts/order-bar.mjs
 // writes the bar into every page except the two with a bottom bar of their own.
 {
-  const OWN_BAR = new Set(['tools/ration-generator.html', 'guide-book.html', 'form.html', 'courier.html']);
+  const OWN_BAR = new Set(['tools/ration-generator.html', 'guide-book.html', 'form.html', 'courier.html', 'review.html']);
   const missing = [];
   for (const file of files) {
     if (OWN_BAR.has(file)) continue;

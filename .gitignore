@@ -9,3 +9,9 @@
 # Dependencies and build intermediates
 node_modules
 css/tailwind.css
+
+# Review exports contain phone numbers: never commit
+scripts/reviews-export*.csv
+
+# Command Code tooling state (taste, local settings)
+.commandcode/

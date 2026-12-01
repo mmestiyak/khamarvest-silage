@@ -24,6 +24,11 @@
 //    guides before the FAQ. It never touches the callback form: on district
 //    pages the FAQ sits between them, in guides the references do.
 //
+// 6. reviews (/review feature): approved farmer reviews on /about, from scripts/reviews.json (written by
+//    npm run reviews:sync from the owner's private sheet). Renders NOTHING while the file has no
+//    approved review, so the page never shows an empty or invented block. All visitor text is
+//    HTML-escaped. No review JSON-LD on purpose (see AGENTS.md).
+//
 // Idempotent: each block is stripped and rewritten on every run.
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -233,6 +238,37 @@ function before(html, anchor, text, file) {
 
 let changed = 0;
 
+// ---- reviews (approved, from scripts/reviews.json; empty file = no block) ----
+const BNUM = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
+const BN_MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+const escHtml = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+let REVIEWS = [];
+try { REVIEWS = JSON.parse(await readFile(join(root, 'scripts/reviews.json'), 'utf8')); } catch { REVIEWS = []; }
+if (!Array.isArray(REVIEWS)) throw new Error('scripts/reviews.json must be an array');
+REVIEWS = REVIEWS.filter((r) => r && r.name && Number.isInteger(r.stars) && r.stars >= 1 && r.stars <= 5);
+const starRow = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+const reviewsBlock = REVIEWS.length ? (() => {
+  const avg = REVIEWS.reduce((a, r) => a + r.stars, 0) / REVIEWS.length;
+  const avgTxt = BNUM(avg.toFixed(1));
+  const cards = REVIEWS.map((r) => {
+    const m = /^(\d{4})-(\d{2})/.exec(r.date || '');
+    const when = m ? `${BN_MONTHS[Number(m[2]) - 1]} ${BNUM(m[1])}` : '';
+    const where = [r.upazila, r.district].filter(Boolean).join(', ');
+    return `          <li class="rounded-xl border border-[#0b5b38]/10 bg-white p-4">
+            <p class="text-xl leading-none text-[#d68a00]" role="img" aria-label="${BNUM(r.stars)} তারা, ৫ এর মধ্যে">${starRow(r.stars)}</p>${r.comment ? `
+            <p class="mt-2 whitespace-pre-line text-base leading-7 text-[#33483a]">${escHtml(r.comment)}</p>` : ''}
+            <p class="mt-2 text-sm text-[#456451]"><strong>${escHtml(r.name)}</strong>${where ? ', ' + escHtml(where) : ''}${when ? ' · ' + when : ''}</p>
+          </li>`;
+  }).join('\n');
+  return `      <section data-cta="reviews" class="mx-auto mt-9 w-full max-w-5xl">
+        <h2 class="text-2xl font-bold text-[#123b28]">খামারিদের মতামত</h2>
+        <p class="mt-2 text-base leading-7 text-[#456451]">যাঁরা খামারভেস্টের সাইলেজ কিনেছেন, তাঁদের নিজের লেখা। শুধু নাম, জেলা আর মন্তব্য দেখানো হয়, মোবাইল নম্বর নয়। গড় ${avgTxt} তারা (${BNUM(REVIEWS.length)}টি মতামত)।</p>
+        <ul class="mt-4 grid list-none gap-3 p-0 md:grid-cols-2">
+${cards}
+        </ul>
+      </section>`;
+})() : '';
+
 // Homepage only: the photo strip styled like the restyled homepage sections (owner, 2026-11-21).
 // /about and the district pages keep the original strip.
 const homePhotoStrip = (() => {
@@ -262,7 +298,10 @@ changed += await update('index.html', (h) => {
   return h;
 });
 
-changed += await update('about.html', (h) => before(strip(h, 'photo-strip'), /[ \t]*<h2 id="how"/, block('photo-strip', photoStrip), 'about.html'));
+changed += await update('about.html', (h) => {
+  h = before(strip(strip(h, 'photo-strip'), 'reviews'), /[ \t]*<h2 id="how"/, block('photo-strip', photoStrip), 'about.html');
+  return reviewsBlock ? before(h, /[ \t]*<h2 id="how"/, block('reviews', reviewsBlock), 'about.html') : h;
+});
 
 for (const f of (await readdir(join(root, 'area'))).filter((f) => /^silage-.+\.html$/.test(f))) {
   const file = `area/${f}`;
@@ -299,4 +338,4 @@ for (const file of ADVANCE_GUIDES) {
 
 changed += await update('blog/vutta-silage-dam-koto-kothay-kinben.html', (h) => before(strip(h, 'shared-delivery'), /[ \t]*<!-- faq:start -->/, block('shared-delivery', sharedGuide), 'blog/vutta-silage-dam-koto-kothay-kinben.html'));
 
-console.log(`Trust blocks written into ${changed} page(s) (${guides.length} silage guides checked).`);
+console.log(`Trust blocks written into ${changed} page(s) (${guides.length} silage guides checked, ${REVIEWS.length} approved review(s)).`);

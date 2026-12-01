@@ -27,6 +27,7 @@ is published until you push.
 | **An FAQ question or answer** | the visible FAQ on that page, between `<!-- faq:start -->` and `<!-- faq:end -->` | `npm run verify` (the Google schema copy is rewritten from it) |
 | **Where order-form leads are saved** (Google Sheet) | `LEADS_URL` in `js/leads.js`; setup steps at the top of `scripts/leads-apps-script.gs` | `npm run verify` |
 | **Truck sizes for shared delivery** (60/100/200/300 bags) | `TRUCKS` in `scripts/leads-apps-script.gs` only (the website names none); paste the script into Apps Script and redeploy a New version | none |
+| **Approved customer reviews** on /about | set অবস্থা to অনুমোদিত in the sheet's রিভিউ tab, export it as `scripts/reviews-export.csv` | `npm run reviews:sync`, then `npm run verify` (details in AGENTS.md, "Review collection") |
 | **A new guide** | ask Claude: `/write-article` | it follows `.claude/skills/write-article/SKILL.md` |
 
 Write phone numbers in `site.json` the local way, `01334-211984`. The build
