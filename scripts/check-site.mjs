@@ -139,6 +139,16 @@ for (const file of files) {
   if (/fonts\.(googleapis|gstatic)\.com/.test(html)) err(file, 'loads Google Fonts remotely, fonts are self-hosted (see scripts/fetch-fonts.mjs)');
   if (/<script>\s*tailwind\.config/.test(html)) err(file, 'inline tailwind.config, the config lives in tailwind.config.cjs');
 
+  // Every indexable page links to /gallery from its site header (the real-work
+  // photos, and the only way /gallery gets internal links). The gallery itself
+  // and the utility pages (404, form, courier, guide-book, review) are exempt.
+  // The homepage has a top <nav> instead of a <header>.
+  if (!isUtility && file !== 'gallery.html') {
+    const bar = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? html.match(/<nav\b[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const n = (bar.match(/<a\s[^>]*href="\/gallery"/g) || []).length;
+    if (n !== 1) err(file, `site header must link to /gallery exactly once (found ${n})`);
+  }
+
   // Devanagari letters look close enough to Bengali to survive proofreading:
   // "टाका" sat in a published article until a price codemod walked past it.
   // U+0964 danda is shared punctuation and legitimately used everywhere.

@@ -754,7 +754,7 @@ import PhotoMarquee from '../components/PhotoMarquee.astro';
   </script>
   <link rel="preload" href="/fonts/noto-serif-bengali-400-700-bengali.woff2" as="font" type="font/woff2" crossorigin="">
   <!-- JPEG, not WebP: on this photo mozjpeg is the smaller file at every width (see scripts/optimize-images.mjs). -->
-  <link rel="stylesheet" href="/css/site.css?v=cc6ffee8">
+  <link rel="stylesheet" href="/css/site.css?v=47c3e228">
   <style is:inline>
     /* Range sliders: a 10px track with a ~16px thumb is too small a target for a farmer's thumb */
     input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 9999px; background: rgb(14,124,75); border: 3px solid #fff; box-shadow: 0 0 0 1px rgb(14,124,75); cursor: pointer; }
@@ -802,12 +802,13 @@ import PhotoMarquee from '../components/PhotoMarquee.astro';
 
   <nav class="bg-white border-b border-[rgb(14,124,75)]/15 px-[10px]" aria-label="প্রধান নেভিগেশন">
     <div class="max-w-[1140px] mx-auto flex items-center justify-between gap-4 py-3.5 md:py-4">
-      <a href="/" class="font-hind font-semibold text-[18px] text-[rgb(0,105,68)]">খামারভেস্ট সাইলেজ</a>
+      <a href="/" class="whitespace-nowrap font-hind font-semibold text-[18px] text-[rgb(0,105,68)]">খামারভেস্ট সাইলেজ</a>
       <div class="flex items-center gap-3 md:gap-5">
-        <a href="blog/" class="font-hind font-medium text-[15px] md:text-[17px] text-[rgb(0,105,68)] underline underline-offset-4">সাইলেজ গাইড</a>
-        <a href="https://www.facebook.com/khamarvestSilage/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full bg-[#0b5fcc]/10 px-3 py-1 font-hind font-semibold text-[14px] md:text-[16px] text-[#0b5fcc] transition hover:bg-[#0b5fcc] hover:text-white">
+        <a href="blog/" class="whitespace-nowrap font-hind font-medium text-[15px] md:text-[17px] text-[rgb(0,105,68)] underline underline-offset-4">সাইলেজ গাইড</a>
+        <a href="/gallery" class="whitespace-nowrap font-hind font-medium text-[15px] md:text-[17px] text-[rgb(0,105,68)] underline underline-offset-4">ছবি</a>
+        <a aria-label="Facebook" href="https://www.facebook.com/khamarvestSilage/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full bg-[#0b5fcc]/10 px-3 py-1 font-hind font-semibold text-[14px] md:text-[16px] text-[#0b5fcc] transition hover:bg-[#0b5fcc] hover:text-white">
           <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"></path></svg>
-          <span>Facebook</span>
+          <span class="hidden sm:inline">Facebook</span>
         </a>
       </div>
     </div>
