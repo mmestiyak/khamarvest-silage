@@ -22,7 +22,7 @@
 //   { "IMG_0055.JPG": { "name": "delivery-pickup-team", "stage": "delivery",
 //                        "caption": "...", "alt": "...", "home": true } }
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
@@ -42,6 +42,12 @@ const WEBP_Q = 70;
 
 const manifest = loadManifest();
 const known = new Set(manifest.map((e) => e.src_sha1).filter(Boolean));
+// Photos the owner removed from the gallery stay in the source folder; their
+// sha1 is listed in src/data/gallery-rejected.json so they are never re-imported.
+const rejectedPath = new URL('../src/data/gallery-rejected.json', import.meta.url);
+if (existsSync(rejectedPath)) {
+  for (const r of JSON.parse(readFileSync(rejectedPath, 'utf8'))) if (r.src_sha1) known.add(r.src_sha1);
+}
 const taken = new Set(manifest.map((e) => e.file));
 const images = readdirSync(folder).filter((f) => !f.startsWith('.') && /\.(jpe?g|png|webp)$/i.test(f)).sort();
 
