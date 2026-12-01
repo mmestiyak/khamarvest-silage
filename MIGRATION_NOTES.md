@@ -116,15 +116,34 @@ deviation; there were none.
   now asserts the actual favicon `<link>`s (the thing Google fetches) instead of
   the `<!-- favicon:start -->` comment. No rule was weakened.
 
-## Not done yet (Phase 3, optional refactor)
+## Phase 3, components (partly done)
 
-Pure maintainability refactor; the site is correct and deployable without it, and
-the output must stay identical if done.
+Done, each gated and committed:
+- `src/layouts/Base.astro` (shell) + the mobile order bar (`scripts/order-bar.mjs`
+  now exports `orderBarBlock()`; `build:orderbar` removed from the build).
+- `src/components/BuySteps.astro`, `src/components/MidGuide.astro`,
+  `src/components/AdvanceBooking.astro`, `src/components/SharedDelivery.astro`.
+  `scripts/trust-blocks.mjs` is now importable (its writer is guarded) and exports
+  its block builders; the injection of those four blocks is removed.
 
-- Generated blocks (faq, related-guides, photo-strip, farmer profile, mid-guide,
-  advance-booking, buy-steps, shared-delivery, reviews) as `src/components/*.astro`
-  instead of injected marker blocks, and the 42 district pages as a
-  `src/pages/area/[slug].astro` route with `getStaticPaths()`.
+Deliberately not done, with the reason (these are coupled to build-time pipelines,
+so "make it a component" means moving the pipeline into render, for no change to
+the served HTML):
+
+- **photo-strip** — its `<img>`s are turned into `<picture>` with responsive
+  srcsets by `build:images`, which only scans page source. A component renders
+  after that step, so its images were not wrapped (the attempt failed `compare`).
+  Keeping it injected is the correct pipeline.
+- **farmer-profile / reviews / related-guides** — the first is co-located with
+  photo-strip in the district injection; the last is computed across all 56
+  articles at build and written into each. Componentising them means exporting
+  more of the build scripts and re-plumbing the generators.
+- **area `[slug].astro` route** — collapses the 42 files that
+  `trust-blocks`/`credit`/`favicon-links`/`link-contact`/`css-version` edit, so
+  every one of those would have to become a per-page function the route calls.
+
+These are optional internal organisation; the site is correct and deployable as
+it stands (`compare` PASS 202/202).
 
 ## Owner actions before this can go live
 
