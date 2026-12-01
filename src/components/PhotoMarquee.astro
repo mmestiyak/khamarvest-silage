@@ -1,0 +1,60 @@
+---
+// Homepage photo marquee: our own photos, field to delivery, scrolling slowly.
+// Rendered from src/data/gallery.json (entries with home:true, delivery first).
+// The track holds the list twice and moves -50%, so the loop has no seam; the
+// second copy is aria-hidden and not focusable. Pauses on hover, focus and touch.
+// prefers-reduced-motion: no animation, a scroll-snap row, one copy.
+import GalleryPicture from './GalleryPicture.astro';
+import { loadManifest, marqueePhotos, galleryOrder } from '../../scripts/gallery-lib.mjs';
+
+const manifest = loadManifest();
+const photos = marqueePhotos(manifest);
+const order = galleryOrder(manifest).map((p) => p.file);
+const link = 'font-semibold text-[#0b6a3e] underline underline-offset-4';
+---
+<section id="photos" data-cta="photo_marquee" aria-labelledby="photos-title" class="overflow-hidden bg-white px-[10px] py-16 font-hind md:py-24">
+  <div class="mx-auto max-w-[1140px] text-center">
+    <h2 id="photos-title" class="font-semibold text-[rgb(14,124,75)] text-[30px] leading-[1.35] md:text-[50px] md:leading-[1.3]">মাঠ থেকে আপনার খামার পর্যন্ত, <br class="hidden md:block">আমাদের নিজেদের ছবি</h2>
+    <div class="mx-auto mt-7 w-[80%] max-w-[440px] border-t-2 border-[rgb(218,165,47)]"></div>
+    <p class="mx-auto mt-6 max-w-[640px] text-[18px] leading-[32px] text-[#4b5a51] md:text-[20px] md:leading-[36px]">কোনো স্টক ছবি নয়। মাঠ, মেশিন, বস্তা আর গাড়িতে বোঝাই, সবই আমাদের নিজেদের কাজের ছবি।</p>
+  </div>
+
+  <div data-marquee class="-mx-[10px] mt-10 overflow-hidden [-webkit-mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] motion-reduce:snap-x motion-reduce:snap-proximity motion-reduce:overflow-x-auto motion-reduce:[-webkit-mask-image:none] motion-reduce:[mask-image:none]">
+    <div data-marquee-track class="flex w-max animate-marquee hover:[animation-play-state:paused] focus-within:[animation-play-state:paused] data-[paused=true]:[animation-play-state:paused] motion-reduce:animate-none">
+      {[0, 1].map((copy) => (
+        <ul class={`flex shrink-0 gap-3 pr-3 md:gap-5 md:pr-5${copy ? ' motion-reduce:hidden' : ''}`} aria-hidden={copy ? 'true' : undefined}>
+          {photos.map((p) => (
+            <li class="shrink-0 snap-start">
+              <a href={`/gallery#photo-${order.indexOf(p.file) + 1}`} tabindex={copy ? -1 : undefined} class="group relative block h-[200px] overflow-hidden rounded-[8px] bg-[#eaf5eb] md:h-[300px]" style={`aspect-ratio:${p.w}/${p.h}`}>
+                <GalleryPicture photo={p} alt={copy ? '' : p.alt} sizes={`(min-width: 768px) ${Math.round(300 * p.ratio)}px, ${Math.round(200 * p.ratio)}px`} class="h-full w-full object-cover" />
+                <span aria-hidden="true" class="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] rounded-[6px] bg-black/65 px-2 py-1 text-[14px] leading-[1.4] text-white md:text-[15px]">{p.short || p.caption}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+
+  <div class="mx-auto mt-8 flex max-w-[1140px] flex-wrap items-center justify-center gap-x-6 gap-y-4 text-[17px]">
+    <a href="/gallery" data-gallery-link class="inline-flex min-h-12 items-center whitespace-nowrap rounded-[8px] border-2 border-[rgb(0,105,68)] bg-[rgb(0,105,68)] px-5 py-3 text-[17px] font-medium leading-none text-white transition hover:-translate-y-0.5">সব ছবি দেখুন</a>
+    <a href="https://www.youtube.com/shorts/n8sSOV0KQ64" target="_blank" rel="noopener" class={link}>পুরো কাজ ভিডিওতে দেখুন</a>
+  </div>
+
+  <script is:inline>
+    // Hold a finger on the row to pause it; count taps on the gallery link.
+    (function () {
+      var root = document.getElementById('photos');
+      if (!root) return;
+      var track = root.querySelector('[data-marquee-track]');
+      function pause(on) { track.setAttribute('data-paused', on ? 'true' : 'false'); }
+      root.querySelector('[data-marquee]').addEventListener('touchstart', function () { pause(true); }, { passive: true });
+      ['touchend', 'touchcancel'].forEach(function (name) {
+        root.querySelector('[data-marquee]').addEventListener(name, function () { pause(false); }, { passive: true });
+      });
+      root.querySelector('[data-gallery-link]').addEventListener('click', function () {
+        if (typeof window.gaEvent === 'function') window.gaEvent('gallery_link_click', { link_location: 'photo_marquee' });
+      });
+    })();
+  </script>
+</section>

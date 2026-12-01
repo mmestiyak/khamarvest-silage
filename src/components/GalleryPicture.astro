@@ -1,0 +1,14 @@
+---
+// One <picture> for a gallery photo (webp + jpeg srcset, real width/height). The
+// gallery grid and the homepage marquee both render through this, so there is one
+// code path from src/data/gallery.json to the page. data-keep stops
+// scripts/responsive-images.mjs from unwrapping and re-wrapping it.
+import { srcset } from '../../scripts/gallery-lib.mjs';
+const { photo, sizes, eager = false, alt, class: cls = '' } = Astro.props;
+const text = alt === undefined ? photo.alt : alt;
+---
+<picture data-keep class="block">
+  {photo.webp.length > 0 && <source type="image/webp" srcset={srcset(photo.webp)} sizes={sizes} />}
+  <source type="image/jpeg" srcset={srcset(photo.jpeg)} sizes={sizes} />
+  <img src={photo.img.url} alt={text} width={photo.w} height={photo.h} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" class={cls} />
+</picture>

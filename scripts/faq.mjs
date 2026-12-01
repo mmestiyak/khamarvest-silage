@@ -55,6 +55,8 @@ export function parse(blockHtml) {
 /** Every ld+json script with its parsed JSON. */
 function ldScripts(html) {
   return [...html.matchAll(/(<script type="application\/ld\+json"[^>]*>)([\s\S]*?)(<\/script>)/g)]
+    // A page that builds its JSON-LD at render time (/gallery uses set:html) has an empty script here.
+    .filter((m) => m[2].trim())
     .map((m) => ({ full: m[0], open: m[1], close: m[3], index: m.index, json: JSON.parse(m[2]) }));
 }
 const faqNode = (json) => (json['@graph'] || [json]).find((n) => n['@type'] === 'FAQPage');

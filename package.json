@@ -24,6 +24,7 @@
     "check:links": "node scripts/check-external-links.mjs",
     "indexnow:dry": "INDEXNOW_DRY_RUN=1 node scripts/indexnow.mjs",
     "images": "node scripts/optimize-images.mjs",
+    "photos:add": "node scripts/photos-add.mjs",
     "build:images": "node scripts/responsive-images.mjs",
     "build:related": "node scripts/related-guides.mjs",
     "watch": "node scripts/watch-site.mjs",
