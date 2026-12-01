@@ -111,7 +111,10 @@ function mapDate(url) {
   return today;
 }
 const postModified = new Map(posts.map((post) => [post.url, post.modified]));
-const lastmodFor = (url) => postModified.get(url) || mapDate(url);
+// The /blog/ listing is wholly generated, so a source hash can never advance:
+// its lastmod is the newest guide date it lists (dateModified, else datePublished).
+const newestPost = posts.map((post) => post.modified).sort().at(-1);
+const lastmodFor = (url) => (url === '/blog/' ? newestPost : postModified.get(url) || mapDate(url));
 
 const entries = [...sitemapUrls.map((url) => ({ url, priority: url === '/' ? '1.0' : '0.8', changefreq: url === '/' ? 'weekly' : 'monthly' })),
   { url: '/blog/', priority: '0.9', changefreq: 'weekly' }];

@@ -4,6 +4,7 @@
 //
 //   scripts/lastmod.json   { "/path": { "date": "YYYY-MM-DD", "hash": "<sha256 prefix>" } }
 //
+// The /blog/ listing is derived from its newest article instead (see isListingUrl).
 // Articles (/blog/<slug> and the root article) do NOT use this map: their
 // lastmod is the JSON-LD dateModified, read by generate-blog-index.mjs.
 //
@@ -33,6 +34,10 @@ export function urlToFile(url) {
   const base = url === '/' ? 'index' : url.replace(/^\//, '').replace(/\/$/, '/index');
   return `src/pages/${base}.astro`;
 }
+// Pure listing pages: their lastmod is derived at build time from the newest
+// article they list (generate-blog-index.mjs), so they are NOT in the map and
+// never hashed (their whole body is generated, so a source hash can never move).
+export const isListingUrl = (url) => url === '/blog/';
 export const isArticleUrl = (url) => url === '/vutta-silage-prothombar-khawano-rules' || /^\/blog\/[^/]+$/.test(url);
 
 export function normalise(src) {
@@ -52,7 +57,7 @@ export async function readMap() {
 }
 async function sitemapPageUrls() {
   const xml = await readFile(join(root, 'public/sitemap.xml'), 'utf8');
-  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(siteUrl, '')).filter((u) => !isArticleUrl(u));
+  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(siteUrl, '')).filter((u) => !isArticleUrl(u) && !isListingUrl(u));
 }
 const sortObj = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
 
