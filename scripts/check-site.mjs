@@ -42,6 +42,7 @@ const TRUST_PATTERNS = [
   // The price is the same all year. A real, permanent price cut may be shown
   // (see the price-history marker below); a "sale" or "stock is running out"
   // frame may not, because it tells the farmer the price is about to go back up.
+  [/স্টক\s*(আপডেট|সংবাদ)/, 'public stock wording ('+'"স্টক আপডেট"/"স্টক সংবাদ"); write "সাইলেজ আপডেট"'],
   [/ছাড় চলছে|স্টক থাকতেই|স্টক শেষ হওয়ার আগে|অফার শেষ/, 'temporary-sale or false-urgency framing; the price is the same all year'],
 ];
 // Warnings: an invented precision figure.

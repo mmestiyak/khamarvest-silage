@@ -6,7 +6,7 @@ Branch: `astro-migration`. Nothing pushed, nothing deployed. `main` is untouched
 
 ### Phase 0, baseline + comparer (commit `astro: phase 0 ...`)
 
-- The publishable snapshot of the live site is `../silage-baseline` (outside
+- The publishable snapshot of the live site is `../silage-baseline-2` (regenerated 2026-12-01 from origin/main 3a643c6 plus the unpushed review-page commit 20e5390; outside
   the repo, never edited). It is the repo with every `.assetsignore` pattern
   applied, so it is what Cloudflare serves today: 202 files.
 - `scripts/compare-builds.mjs` compares a build to that snapshot: identical file
@@ -14,7 +14,7 @@ Branch: `astro-migration`. Nothing pushed, nothing deployed. `main` is untouched
   meta, link, JSON-LD, scripts, styles, html/body attributes, normalized body
   DOM). It has no allow-list. Self-compare passes; planted text, JSON-LD and
   missing-image changes each fail.
-- `npm run compare` runs it (`../silage-baseline` vs `dist`).
+- `npm run compare` runs it (`../silage-baseline-2` vs `dist`).
 
 ### Phase 1, transplant into Astro (commit `astro: phase 1 ...`)
 
