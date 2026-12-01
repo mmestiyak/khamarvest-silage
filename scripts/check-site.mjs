@@ -816,6 +816,20 @@ if (PRODUCT.previous && PRODUCT.previous.pricePerKg < PRODUCT.pricePerKg) {
   if (missing.length) errors.push(`${missing.length} trust block(s) missing, run npm run build:trust: ${missing.slice(0, 3).join(', ')}`);
 }
 
+// --- No "watch our work" link may send a visitor to YouTube ---
+// The owner wants the video to play in the page (public/js/video-modal.js), with
+// href="/gallery#videos" as the no-JS fallback. Fails on any new-tab link to YouTube
+// whose text mentions a video or that points at the work shorts.
+for (const file of files) {
+  const html = await readFile(join(DIST, file), 'utf8');
+  for (const m of html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)) {
+    const a = m[0];
+    if (/href="https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be)[^"]*"/.test(a) && /target="_blank"/.test(a) && (/ভিডিও/.test(a) || /n8sSOV0KQ64/.test(a))) {
+      err(file, 'a "watch our work" video link opens YouTube in a new tab, use data-video-id + href="/gallery#videos" (public/js/video-modal.js)');
+    }
+  }
+}
+
 // --- Photo proof blocks (src/components/ProofPhotos.astro) ---
 // The order section, every district page and every guide show real-work photos that
 // link to /gallery. Rendered from the gallery manifest, so a missing block means the
