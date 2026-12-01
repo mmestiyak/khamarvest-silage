@@ -293,8 +293,8 @@ const homePhotoStrip = (() => {
 })();
 
 changed += await update('index.astro', (h) => {
-  h = strip(strip(strip(strip(strip(h, 'photo-strip'), 'buy-steps'), 'advance-booking'), 'shared-delivery'), 'farmer-profile');
-  h = before(h, /[ \t]*<!-- ═+ SECTION 3 · /, block('buy-steps', buySteps) + '\n\n' + block('farmer-profile', profileHome), 'index.astro');
+  h = strip(strip(strip(strip(h, 'photo-strip'), 'advance-booking'), 'shared-delivery'), 'farmer-profile');
+  h = before(h, /[ \t]*<!-- ═+ SECTION 3 · /, block('farmer-profile', profileHome), 'index.astro');
   h = before(h, /[ \t]*<!-- ═+ DELIVERY AREAS/, block('photo-strip', homePhotoStrip), 'index.astro');
   return h;
 });
