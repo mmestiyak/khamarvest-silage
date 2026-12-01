@@ -91,7 +91,7 @@ for (const file of await walk('')) {
     const footer = html.slice(html.lastIndexOf('<footer'), html.lastIndexOf('</footer>'));
     const dark = /<footer[^>]*bg-(black|\[#0b2e1f\])/.test(footer);
     // Footers that are one inline <footer>…text…</footer> line need the credit on its own line.
-    html = html.replace(/<\/footer>(?![\s\S]*<\/footer>)/, `\n    ${line(dark, /<html lang="en"/.test(html))}\n  </footer>`);
+    html = html.replace(/<\/footer>(?![\s\S]*<\/footer>)/, `\n    ${line(dark, /<html[^>]*lang="en"|<Base[^>]*lang="en"/.test(html))}\n  </footer>`);
   }
   if (file === 'index.astro') html = addFounder(html, 'LocalBusiness');
   if (file === 'about.astro') html = addFounder(html, 'LocalBusiness');

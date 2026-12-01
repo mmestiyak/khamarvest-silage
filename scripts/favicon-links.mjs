@@ -38,10 +38,16 @@ for (const file of await walk('')) {
   // parses inside <body>) is left exactly where it is, so the output DOM does
   // not change between builds.
   if (!html.includes(OPEN)) {
-    // Anchor on </head>, not the stylesheet: guide-book and the GMB scratch page
-    // do not link site.css and were being skipped.
-    if (!html.includes('</head>')) { if (html !== before) { await writeFile(join(PAGES, file), html); changed += 1; } continue; }
-    html = html.replace('</head>', `  ${BLOCK}\n</head>`);
+    // Layout pages keep their head in a <Fragment slot="head">; older full-document
+    // pages still close with </head>. Insert right before whichever closes the head.
+    if (html.includes('</Fragment>')) {
+      html = html.replace('</Fragment>', `  ${BLOCK}\n</Fragment>`);
+    } else if (html.includes('</head>')) {
+      html = html.replace('</head>', `  ${BLOCK}\n</head>`);
+    } else {
+      if (html !== before) { await writeFile(join(PAGES, file), html); changed += 1; }
+      continue;
+    }
   }
   if (html !== before) { await writeFile(join(PAGES, file), html); changed += 1; }
 }

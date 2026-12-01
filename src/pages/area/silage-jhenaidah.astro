@@ -1,6 +1,9 @@
-<!DOCTYPE html>
-<html lang="bn">
-<head>
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base lang="bn" bodyClass="bg-[#f7f8f4] font-noto text-[#233126] antialiased" orderBar={true}>
+<Fragment slot="head">
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ঝিনাইদহে ভুট্টা সাইলেজ: ৮.৫০ টাকা কেজি, হোম ডেলিভারি | খামারভেস্ট সাইলেজ</title>
@@ -52,9 +55,10 @@
     ]
   }
   </script>
+
   <!-- favicon:start --><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/favicon-180.png"><!-- favicon:end -->
-</head>
-<body class="bg-[#f7f8f4] font-noto text-[#233126] antialiased">
+</Fragment>
+
   <header class="sticky top-0 z-20 border-b border-[#184d32]/10 bg-white/95 backdrop-blur">
     <nav class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
       <a href="/" class="text-lg font-bold tracking-tight text-[#075a35]">খামারভেস্ট সাইলেজ</a>
@@ -215,15 +219,4 @@
   </footer>
 <script src="/js/leads.js" defer is:inline></script>
 <script src="/js/ga.js" defer is:inline></script>
-  <!-- order-bar:start -->
-  <div class="h-24 min-[420px]:h-20 md:hidden print:hidden" aria-hidden="true"></div>
-  <div data-cta="sticky_bar" class="fixed inset-x-0 bottom-0 z-40 border-t border-[#184d32]/15 bg-white px-3 py-2 shadow-[0_-2px_8px_rgba(0,0,0,0.06)] md:hidden print:hidden">
-    <div class="mx-auto flex max-w-lg flex-wrap items-center gap-x-2 gap-y-1.5 min-[420px]:flex-nowrap">
-      <p class="min-w-0 flex-1 overflow-hidden text-sm leading-tight text-[#456451] max-[419px]:basis-full max-[419px]:whitespace-nowrap"><strong class="block text-[15px] text-[#0b5b38] max-[419px]:inline">৮.৫০ টাকা কেজি</strong><span class="hidden max-[419px]:inline"> · </span><span class="block whitespace-nowrap max-[419px]:inline">হাতে পেয়ে টাকা</span></p>
-      <a href="tel:+8801334211984" class="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap max-[419px]:flex-1 rounded-xl border border-[#0b5b38]/40 px-2.5 text-[15px] font-bold text-[#0b5b38]">কল করুন</a>
-      <a href="https://wa.me/8801334211984" target="_blank" rel="noopener" class="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap max-[419px]:flex-1 rounded-xl bg-[#0b5b38] px-3.5 text-[15px] font-bold text-white">WhatsApp-এ অর্ডার</a>
-    </div>
-  </div>
-  <!-- order-bar:end -->
-</body>
-</html>
+</Base>

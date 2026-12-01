@@ -1,34 +1,14 @@
-// Writes the mobile order bar (WhatsApp + call) into every page. Run: npm run build:orderbar
-// (part of npm run build, after the generators, so area pages get it too).
+// The mobile order bar (price, call, WhatsApp), rendered by src/layouts/Base.astro
+// for every page that does not have its own bottom bar.
 //
-// Why: only the homepage had a floating order button. A blog reader on a phone
-// scrolled 11-13 screens before the first WhatsApp link, and /blog/ had none at
-// all. The bar is mobile-only (md:hidden) and never printed, so the print
-// sheets in tools/ stay clean.
-//
-// Idempotent: it strips the block it previously wrote before inserting.
-import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+// It used to be injected into pages by `npm run build:orderbar`; it now lives in
+// the layout, so it is defined once here and imported. The marker comments are
+// kept because scripts/check-site.mjs asserts every page carries them.
 import { product } from './product.mjs';
 import { CALL_TEL, WA_NUMBER } from './contact.mjs';
 
-const root = process.cwd();
-const PAGES = join(root, 'src/pages');
 const OPEN = '<!-- order-bar:start -->';
 const CLOSE = '<!-- order-bar:end -->';
-
-// Pages that already have their own bottom bar, or are not public pages.
-// The homepage used to be skipped for its floating WhatsApp pill, but that
-// pill offered no call button (the first tel: link was 18 screens down) and
-// covered the hero on a 360px phone; it is now desktop-only and the homepage
-// gets this bar like every other page.
-const SKIP = new Set([
-  'tools/ration-generator.astro', // mobile result bar sits in the same spot
-  'guide-book.astro',
-  'review.astro', // private review page for farmers who already bought
-  'courier.astro', // same as form: the page is itself an order action
-  'form.astro', // the page is itself the order action (WhatsApp auto-reply landing)
-]);
 
 const bar = (t) => `${OPEN}
   <div class="h-24 min-[420px]:h-20 md:hidden print:hidden" aria-hidden="true"></div>
@@ -40,25 +20,22 @@ const bar = (t) => `${OPEN}
     </div>
   </div>
   ${CLOSE}`;
+
 const BN = bar({ price: `${product.perKgBn} টাকা কেজি`, pay: 'হাতে পেয়ে টাকা', call: 'কল করুন', wa: 'WhatsApp-এ অর্ডার' });
 // corn-silage-bangladesh is lang="en": a Bengali bar on it read as a mistake.
 const EN = bar({ price: `BDT ${product.perKgEn}/kg`, pay: 'Pay on delivery', call: 'Call', wa: 'Order on WhatsApp' });
 
-async function walk(dir) {
-  const out = [];
-  for (const e of await readdir(join(PAGES, dir || '.'), { withFileTypes: true })) {
-    const rel = dir ? `${dir}/${e.name}` : e.name;
-    if (e.isDirectory()) out.push(...await walk(rel));
-    else if (e.name.endsWith('.astro')) out.push(rel);
-  }
-  return out;
+/** The order-bar HTML, with its marker comments. `en` picks the English copy. */
+export function orderBarBlock(en = false) {
+  return en ? EN : BN;
 }
 
-let changed = 0;
-for (const file of await walk('')) {
-  const before = await readFile(join(PAGES, file), 'utf8');
-  let html = before.replace(new RegExp(`\\s*${OPEN}[\\s\\S]*?${CLOSE}`, 'g'), '');
-  if (!SKIP.has(file) && html.includes('</body>')) html = html.replace(/\s*<\/body>/, `\n  ${/<html lang="en"/.test(html) ? EN : BN}\n</body>`);
-  if (html !== before) { await writeFile(join(PAGES, file), html); changed += 1; }
-}
-console.log(`Order bar written into ${changed} page(s).`);
+/** Pages that already have a bottom bar or are not public pages. */
+export const ORDER_BAR_SKIP = new Set([
+  'tools/ration-generator',
+  'gmb-cover-photo',
+  'guide-book',
+  'review',
+  'courier',
+  'form',
+]);

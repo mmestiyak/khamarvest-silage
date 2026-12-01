@@ -1,4 +1,9 @@
-<!DOCTYPE html><html lang="bn"><head>
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base lang="bn" bodyClass="bg-white font-noto text-[#233126] antialiased" orderBar={false}>
+<Fragment slot="head">
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>গরুর রেশন জেনারেটর: কম খরচে সুষম খাদ্য তালিকা | খামারভেস্ট</title>
@@ -147,8 +152,9 @@
     }
   </style>
   <!-- favicon:start --><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/favicon-180.png"><!-- favicon:end -->
-</head>
-<body class="bg-white font-noto text-[#233126] antialiased">
+
+</Fragment>
+
   <header class="sticky top-0 z-20 border-b border-[#184d32]/10 bg-white/95 backdrop-blur">
     <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
       <a href="/" class="text-lg font-bold tracking-tight text-[#075a35]">খামারভেস্ট সাইলেজ</a>
@@ -903,4 +909,5 @@
   </script>
 <script src="/js/ga.js" defer="" is:inline></script>
 
-</body></html>
+
+</Base>

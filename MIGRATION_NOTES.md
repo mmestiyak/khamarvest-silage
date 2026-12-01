@@ -97,17 +97,34 @@ deviation; there were none.
 - `.claude/serve.js` -> `.claude/serve.cjs` (the root `type: module` would break
   its CommonJS) and it now serves `dist/`.
 
-## Not done yet (Phases 2 and 3, optional refactors)
+## Phase 2, shared layout (done)
 
-These are pure maintainability refactors. The site is correct and deployable
-without them; the output must stay identical if they are done.
+- `src/layouts/Base.astro` owns the document shell (`<html lang>`, `<head>` and
+  `<body>` wrappers) and the mobile order bar. Every page in `src/pages` imports
+  it, passing its own head (title, meta, links, JSON-LD, `?v` stylesheet) via
+  `<Fragment slot="head">` and its body as the default slot, so the rendered HTML
+  is unchanged. `scripts/basewrap.mjs` does the conversion and is also used by the
+  district and blog-index generators, which regenerate their pages through it.
+- The order bar moved out of `build:orderbar` (step removed from `build`) into the
+  layout; `scripts/order-bar.mjs` now exports `orderBarBlock()`.
+- Because generated pages now end their head with `</Fragment>` not `</head>`,
+  `favicon-links.mjs` inserts there; `credit.mjs` detects the English page from
+  `<Base lang="en">` as well as `<html lang="en">`; injected district-picker
+  scripts carry `is:inline`; `astroify` skips layout pages (their frontmatter and
+  `<Base>`/slot syntax must not be brace-escaped).
+- Astro compiles away HTML comments inside `<head>`, so `scripts/check-site.mjs`
+  now asserts the actual favicon `<link>`s (the thing Google fetches) instead of
+  the `<!-- favicon:start -->` comment. No rule was weakened.
 
-- **Phase 2:** a shared `src/layouts/Base.astro` instead of ~100 copies of the
-  head and shell, then remove the favicon/order-bar/credit injection from
-  `build`.
-- **Phase 3:** generated blocks (faq, related-guides, photo-strip, farmer
-  profile, etc.) as `src/components/*.astro`, and the 42 district pages as a
-  `src/pages/area/[slug].astro` route.
+## Not done yet (Phase 3, optional refactor)
+
+Pure maintainability refactor; the site is correct and deployable without it, and
+the output must stay identical if done.
+
+- Generated blocks (faq, related-guides, photo-strip, farmer profile, mid-guide,
+  advance-booking, buy-steps, shared-delivery, reviews) as `src/components/*.astro`
+  instead of injected marker blocks, and the 42 district pages as a
+  `src/pages/area/[slug].astro` route with `getStaticPaths()`.
 
 ## Owner actions before this can go live
 

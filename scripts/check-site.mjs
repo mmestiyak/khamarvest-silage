@@ -661,7 +661,9 @@ for (const file of articles) {
   const missing = [];
   for (const file of files) {
     const html = await readFile(join(DIST, file), 'utf8');
-    if (!html.includes('<!-- favicon:start -->')) missing.push(file);
+    // Assert the actual icons, not a marker comment: Astro drops HTML comments in
+    // the head, but the <link>s are what Google's crawler fetches.
+    if (!/href="\/favicon\.ico"/.test(html) || !/rel="apple-touch-icon"[^>]*href="\/favicon-180\.png"/.test(html)) missing.push(file);
     if (/<link rel="icon" href="data:/.test(html)) err(file, 'declares a data: URI favicon, which Google cannot fetch. Use /favicon.ico');
   }
   if (missing.length) errors.push(`${missing.length} page(s) declare no favicon, run npm run build:favicon: ${missing.slice(0, 3).join(', ')}`);

@@ -54,6 +54,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   let n = 0;
   for (const file of await walk('')) {
     const before = await readFile(join(PAGES, file), 'utf8');
+    // Layout-using pages are already valid Astro (frontmatter, <Base>, slots);
+    // escaping braces there would corrupt them. Their injected scripts carry is:inline.
+    if (before.includes('import Base from')) continue;
     const after = toAstro(before);
     if (after !== before) { await writeFile(join(PAGES, file), after); n += 1; }
   }

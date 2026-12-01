@@ -8,7 +8,7 @@ import { join } from 'node:path';
 // from it. Change it with `npm run set-price`, never by hand.
 import { CALL_TEL } from './contact.mjs';
 import { product } from './product.mjs';
-import { toAstro } from './astroify.mjs';
+import { wrapWithBase } from './basewrap.mjs';
 import { readFileSync } from 'node:fs';
 // Official per-district figures (BBS), copied from the SilageBD table. Edit scripts/district-stats.json, never the HTML.
 const stats = JSON.parse(readFileSync(new URL('./district-stats.json', import.meta.url), 'utf8')).districts;
@@ -294,7 +294,7 @@ ${d.upazilas ? `      <h2 id="upazila" class="mt-9 text-2xl font-bold text-[#123
 }
 
 for (const d of districts) {
-  await writeFile(join(areaDir, `silage-${d.slug}.astro`), toAstro(page(d)));
+  await writeFile(join(areaDir, `silage-${d.slug}.astro`), wrapWithBase(page(d), `area/silage-${d.slug}.astro`));
 }
 
 // area index
@@ -348,7 +348,7 @@ const indexHtml = `<!DOCTYPE html>
 <script src="/js/ga.js" defer></script></body>
 </html>
 `;
-await writeFile(join(areaDir, 'index.astro'), toAstro(indexHtml));
+await writeFile(join(areaDir, 'index.astro'), wrapWithBase(indexHtml, 'area/index.astro'));
 console.log(`Generated ${districts.length} district pages + area/index.astro`);
 
 // Homepage: the district chips and every "৪১ জেলা" count are written from

@@ -119,7 +119,7 @@ const advanceCard = (district = '') => `<section id="advance-booking" data-cta="
           <p class="text-sm text-[#456451] sm:col-span-2">নাম আর নম্বর শুধু এই যোগাযোগের জন্য আমাদের কাছে থাকে।</p>
           <p data-lead-status hidden role="status" class="rounded-lg bg-white p-3 font-semibold text-[#0b5b38] sm:col-span-2">পেয়েছি, ধন্যবাদ। নতুন মৌসুমের সাইলেজ তৈরি হলে আমরা আপনাকে এই নম্বরে আগে ফোন করব। এখন কোনো টাকা লাগবে না।<span class="mt-1 block font-normal">অপেক্ষার সময় আরও জানতে খামারিদের <a href="https://www.facebook.com/groups/3200411093487700" target="_blank" rel="noopener" data-cta="fb_group" class="underline underline-offset-2">Silage BD ফেসবুক গ্রুপে</a> যোগ দিন।</span></p>
         </form>
-        <script src="/js/district-picker.js" defer></script>
+        <script src="/js/district-picker.js" defer is:inline></script>
       </section>`;
 // Homepage only: restyle the cards to match the hero, price and buy-steps sections
 // (owner, 2026-11-21). District pages and guides keep the original look.
@@ -163,7 +163,7 @@ const sharedCard = (district = '') => `<section id="shared-delivery" data-cta="s
           <p class="text-sm text-[#456451] sm:col-span-2">নাম আর নম্বর শুধু এই যোগাযোগের জন্য আমাদের কাছে থাকে।</p>
           <p data-lead-status hidden role="status" class="rounded-lg bg-white p-3 font-semibold text-[#0b5b38] sm:col-span-2">পেয়েছি, ধন্যবাদ। আপনার এলাকার অর্ডার একসাথে হলে আমরা এই নম্বরে ফোন করে তারিখ আর মোট খরচ জানাব। এখন কোনো টাকা লাগবে না।<span class="mt-1 block font-normal">অপেক্ষার সময় আরও জানতে খামারিদের <a href="https://www.facebook.com/groups/3200411093487700" target="_blank" rel="noopener" data-cta="fb_group" class="underline underline-offset-2">Silage BD ফেসবুক গ্রুপে</a> যোগ দিন।</span></p>
         </form>
-        <script src="/js/district-picker.js" defer></script>
+        <script src="/js/district-picker.js" defer is:inline></script>
       </section>`;
 const sharedGuide = '          ' + sharedCard().replace('data-cta="shared_delivery" class="', 'data-cta="shared_delivery" class="mt-11 ');
 
@@ -211,7 +211,7 @@ const profileCard = (district = '') => `<section id="farmer-profile" data-cta="f
           </div>
           <p data-fp-done hidden role="status" tabindex="-1" class="rounded-lg bg-white p-3 font-semibold text-[#0b5b38] sm:col-span-2">ধন্যবাদ, আপনার তথ্য যোগ হয়েছে। নতুন মৌসুমের সাইলেজ তৈরি হলে বা সরবরাহ নিয়ে কোনো খবর থাকলে আমরা আপনাকে আগে ফোন করব। কোনো টাকা লাগবে না।<span class="mt-1 block font-normal">অপেক্ষার সময় আরও জানতে খামারিদের <a href="https://www.facebook.com/groups/3200411093487700" target="_blank" rel="noopener" data-cta="fb_group" class="underline underline-offset-2">Silage BD ফেসবুক গ্রুপে</a> যোগ দিন।</span></p>
         </form>
-        <script src="/js/district-picker.js" defer></script>
+        <script src="/js/district-picker.js" defer is:inline></script>
       </section>`;
 const profileHome = homeTheme(`  <div class="bg-white px-4 pb-10">
     <div class="mx-auto max-w-[1140px]">

@@ -1,0 +1,25 @@
+---
+// Shared document shell for every page.
+//
+// It owns what is truly identical everywhere: the <html lang>, the <head> and
+// <body> wrappers, and the mobile order bar (rendered once here instead of being
+// injected into each page). The page-specific head (title, meta, links, JSON-LD,
+// stylesheet with its ?v stamp) and the body are passed in as slots, so the
+// output HTML is unchanged page for page.
+import { orderBarBlock } from '../../scripts/order-bar.mjs';
+
+interface Props {
+  lang?: string;
+  bodyClass?: string;
+  orderBar?: boolean;
+}
+const { lang = 'bn', bodyClass = '', orderBar = true } = Astro.props;
+const orderBarHtml = orderBar ? orderBarBlock(lang === 'en') : '';
+---
+<html lang={lang}>
+  <head><slot name="head" /></head>
+  <body class={bodyClass || undefined}>
+    <slot />
+    {orderBarHtml && <Fragment set:html={orderBarHtml} />}
+  </body>
+</html>
