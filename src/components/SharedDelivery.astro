@@ -1,0 +1,4 @@
+---
+import { block, sharedGuide } from '../../scripts/trust-blocks.mjs';
+---
+<Fragment set:html={block('shared-delivery', sharedGuide).replace(/ is:inline/g, '')} />

@@ -32,12 +32,13 @@
 // Idempotent: each block is stripped and rewritten on every run.
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { product } from './product.mjs';
 import { CALL_TEL, WA_NUMBER } from './contact.mjs';
 
 const root = process.cwd();
 const PAGES = join(root, 'src/pages');
-const block = (name, body) => `<!-- ${name}:start -->\n${body}\n<!-- ${name}:end -->`;
+export const block = (name, body) => `<!-- ${name}:start -->\n${body}\n<!-- ${name}:end -->`;
 const strip = (html, name) => html.replace(new RegExp(`[ \\t]*<!-- ${name}:start -->[\\s\\S]*?<!-- ${name}:end -->\\n{0,2}`, 'g'), '');
 const link = 'font-semibold text-[#0b6a3e] underline underline-offset-4';
 
@@ -140,7 +141,7 @@ const homeTheme = (html) => {
   }
   return html;
 };
-const advanceGuide = advanceCard().replace('<section id="advance-booking"', '<section id="advance-booking"').replace(/^/, '          ').replace('data-cta="advance_booking" class="', 'data-cta="advance_booking" class="mt-11 ');
+export const advanceGuide = advanceCard().replace('<section id="advance-booking"', '<section id="advance-booking"').replace(/^/, '          ').replace('data-cta="advance_booking" class="', 'data-cta="advance_booking" class="mt-11 ');
 const ADVANCE_GUIDES = ['silage-er-jonno-vutta-chash', 'silage-kinben-naki-nije-banaben', 'shiter-jonno-silage-mojud', 'silage-ki-kivabe-toiri-upokarita'].map((s) => `blog/${s}.astro`);
 
 // Shared delivery ("একসাথে ডেলিভারি"): farmers who want only a few bags leave their need,
@@ -165,7 +166,7 @@ const sharedCard = (district = '') => `<section id="shared-delivery" data-cta="s
         </form>
         <script src="/js/district-picker.js" defer is:inline></script>
       </section>`;
-const sharedGuide = '          ' + sharedCard().replace('data-cta="shared_delivery" class="', 'data-cta="shared_delivery" class="mt-11 ');
+export const sharedGuide = '          ' + sharedCard().replace('data-cta="shared_delivery" class="', 'data-cta="shared_delivery" class="mt-11 ');
 
 // Farmer profile ("খামারি প্রোফাইল", phase 1, owner 2026-11-25): ONE two-step form that replaces the
 // advance-booking, shared-delivery and callback boxes on the HOMEPAGE and every DISTRICT page.
@@ -237,6 +238,7 @@ function before(html, anchor, text, file) {
   return html.slice(0, m.index) + text + '\n\n' + html.slice(m.index);
 }
 
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
 let changed = 0;
 
 // ---- reviews (approved, from scripts/reviews.json; empty file = no block) ----
@@ -323,10 +325,9 @@ const guides = [
 ];
 // mid-guide is now src/components/MidGuide.astro (Phase 3); nothing to inject.
 
-for (const file of ADVANCE_GUIDES) {
-  changed += await update(file, (h) => before(strip(h, 'advance-booking'), /[ \t]*<!-- faq:start -->/, block('advance-booking', advanceGuide), file));
-}
+// advance-booking is now src/components/AdvanceBooking.astro (Phase 3).
 
-changed += await update('blog/vutta-silage-dam-koto-kothay-kinben.astro', (h) => before(strip(h, 'shared-delivery'), /[ \t]*<!-- faq:start -->/, block('shared-delivery', sharedGuide), 'blog/vutta-silage-dam-koto-kothay-kinben.astro'));
+// shared-delivery is now src/components/SharedDelivery.astro (Phase 3).
 
 console.log(`Trust blocks written into ${changed} page(s) (${guides.length} silage guides checked, ${REVIEWS.length} approved review(s)).`);
+}

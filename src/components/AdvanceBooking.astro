@@ -1,0 +1,4 @@
+---
+import { block, advanceGuide } from '../../scripts/trust-blocks.mjs';
+---
+<Fragment set:html={block('advance-booking', advanceGuide).replace(/ is:inline/g, '')} />
