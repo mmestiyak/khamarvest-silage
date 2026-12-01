@@ -6,15 +6,21 @@ Branch: `astro-migration`. Nothing pushed, nothing deployed. `main` is untouched
 
 ### Phase 0, baseline + comparer (commit `astro: phase 0 ...`)
 
-- The publishable snapshot of the live site is `../silage-baseline-2` (regenerated 2026-12-01 from origin/main 3a643c6 plus the unpushed review-page commit 20e5390; outside
-  the repo, never edited). It is the repo with every `.assetsignore` pattern
-  applied, so it is what Cloudflare serves today: 202 files.
+- The publishable snapshot of the live site is `../silage-baseline-3` (2026-12-01, exactly
+  `git archive origin/main` at 3a643c6, which is what the LIVE site serves: it includes the
+  vushi-kunra-protein-koto guide and NOT the review page; outside the repo, never edited, no
+  build run in it). Made by exporting origin/main to a clean dir, then deleting every file that
+  origin/main's own `.assetsignore` matches (`git init` there, then
+  `git ls-files -o -i --exclude-from=.assetsignore` lists them; 75 files removed). Result: the
+  files Cloudflare serves today, 195 files. `../silage-baseline-2` (older, includes the review
+  page and gallery) is obsolete. The path is relative to the repo root; to use another
+  snapshot run `node scripts/compare-builds.mjs <baselineDir> dist` directly.
 - `scripts/compare-builds.mjs` compares a build to that snapshot: identical file
   set, byte-identical non-HTML (sha256), and parsed-equivalent HTML (title,
   meta, link, JSON-LD, scripts, styles, html/body attributes, normalized body
   DOM). It has no allow-list. Self-compare passes; planted text, JSON-LD and
   missing-image changes each fail.
-- `npm run compare` runs it (`../silage-baseline-2` vs `dist`).
+- `npm run compare` runs it (`../silage-baseline-3` vs `dist`).
 
 ### Phase 1, transplant into Astro (commit `astro: phase 1 ...`)
 
@@ -156,11 +162,10 @@ branch. Removed from `astro-cutover`: `src/pages/review.astro`,
 in commit `20e5390` on local `main` (unpushed) and in branch `astro-fixes`;
 restore them from there when the owner says go. Left in place, inert while the
 page is absent: `scripts/reviews.json` (`[]`), `scripts/reviews-sync.mjs`,
-the reviews block code in `scripts/trust-blocks.mjs` (renders nothing while the
-file is empty, `/about` output unchanged), the `review` skip entries in
+the `review` skip entries in
 `check-site.mjs` UTILITY, `order-bar.mjs`, `indexnow.mjs`,
 `generate-blog-index.mjs`, `.github/workflows/review-reminder.yml`, the review
-section of `scripts/leads-apps-script.gs`, and `.assetsignore`. In
+section of `scripts/leads-apps-script.gs`, and `.assetsignore`. The reviews-block renderer in `scripts/trust-blocks.mjs` was removed (its star/pre-line Tailwind classes made `css/site.css` differ from the live file). In
 `check-site.mjs` the `/review` page checks (noindex, form, consent, js, Google
 link, sitemap exclusion) run only when `dist/review.html` exists; the
 `reviews.json` validation and the `/about` reviews-block check always run.

@@ -16,7 +16,7 @@
     "verify": "npm run build && npm run test:ration && npm run check && npm run compare",
     "build:css": "tailwindcss -c tailwind.config.cjs -i css/src.css -o css/tailwind.css --minify && cat css/fonts.css css/tailwind.css > public/css/site.css && node scripts/css-version.mjs",
     "lastmod:update": "node scripts/lastmod.mjs",
-    "compare": "node scripts/compare-builds.mjs ../silage-baseline-2 dist",
+    "compare": "node scripts/compare-builds.mjs ../silage-baseline-3 dist",
     "astroify": "node scripts/astroify.mjs",
     "dev": "astro dev",
     "preview": "astro preview",
