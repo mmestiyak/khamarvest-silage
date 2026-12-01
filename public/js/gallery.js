@@ -16,7 +16,7 @@
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---- videos ------------------------------------------------------------
-  document.querySelectorAll('[data-video-id]').forEach(function (btn) {
+  document.querySelectorAll('button[data-video-id]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var id = btn.getAttribute('data-video-id');
       var title = btn.getAttribute('data-video-title') || 'ভিডিও';

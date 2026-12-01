@@ -194,10 +194,11 @@ function page(d) {
 <body class="bg-[#f7f8f4] font-noto text-[#233126] antialiased">
   <header class="sticky top-0 z-20 border-b border-[#184d32]/10 bg-white/95 backdrop-blur">
     <nav class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
-      <a href="/" class="text-lg font-bold tracking-tight text-[#075a35]">খামারভেস্ট সাইলেজ</a>
+      <a href="/" class="whitespace-nowrap text-lg font-bold tracking-tight text-[#075a35]">খামারভেস্ট সাইলেজ</a>
       <div class="flex items-center gap-1 sm:gap-3">
-        <a href="/area/" class="inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm font-semibold text-[#075a35] hover:bg-[#e7f3e9]">সব এলাকা</a>
-        <a href="/blog/" class="inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm font-semibold text-[#075a35] hover:bg-[#e7f3e9]">গাইড</a>
+        <a href="/area/" class="whitespace-nowrap inline-flex min-h-11 items-center rounded-full px-2 py-1.5 sm:px-3 text-sm font-semibold text-[#075a35] hover:bg-[#e7f3e9]">সব এলাকা</a>
+        <a href="/blog/" class="whitespace-nowrap inline-flex min-h-11 items-center rounded-full px-2 py-1.5 sm:px-3 text-sm font-semibold text-[#075a35] hover:bg-[#e7f3e9]">গাইড</a>
+        <a href="/gallery" class="whitespace-nowrap inline-flex min-h-11 items-center rounded-full px-2 py-1.5 sm:px-3 text-sm font-semibold text-[#075a35] hover:bg-[#e7f3e9]">ছবি</a>
         <a href="https://www.facebook.com/khamarvestSilage/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#0b5fcc]/10 px-3 py-1 font-semibold text-sm text-[#0b5fcc] transition hover:bg-[#0b5fcc] hover:text-white">${fbSvg}<span class="hidden sm:inline">Facebook</span></a>
       </div>
     </nav>
@@ -324,10 +325,11 @@ const indexHtml = `<!DOCTYPE html>
 <body class="bg-[#f7f8f4] font-noto text-[#233126] antialiased">
   <header class="sticky top-0 z-20 border-b border-[#184d32]/10 bg-white/95 backdrop-blur">
     <nav class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
-      <a href="/" class="text-lg font-bold tracking-tight text-[#075a35]">খামারভেস্ট সাইলেজ</a>
-      <div class="flex items-center gap-3">
-        <a href="/tools/" class="rounded-full px-3 py-1.5 text-sm font-semibold text-[#075a35] hover:bg-[#e7f3e9]">ফ্রি টুলস</a>
-        <a href="/blog/" class="inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm font-semibold text-[#075a35] hover:bg-[#e7f3e9]">গাইড</a>
+      <a href="/" class="whitespace-nowrap text-lg font-bold tracking-tight text-[#075a35]">খামারভেস্ট সাইলেজ</a>
+      <div class="flex items-center gap-1 sm:gap-3">
+        <a href="/tools/" class="whitespace-nowrap rounded-full px-2 py-1.5 sm:px-3 text-sm font-semibold text-[#075a35] hover:bg-[#e7f3e9]">ফ্রি টুলস</a>
+        <a href="/blog/" class="whitespace-nowrap inline-flex min-h-11 items-center rounded-full px-2 py-1.5 sm:px-3 text-sm font-semibold text-[#075a35] hover:bg-[#e7f3e9]">গাইড</a>
+        <a href="/gallery" class="whitespace-nowrap inline-flex min-h-11 items-center rounded-full px-2 py-1.5 sm:px-3 text-sm font-semibold text-[#075a35] hover:bg-[#e7f3e9]">ছবি</a>
       </div>
     </nav>
   </header>

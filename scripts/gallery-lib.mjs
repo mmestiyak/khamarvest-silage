@@ -98,6 +98,35 @@ export function marqueePhotos(manifest, cap = 12) {
     .slice(0, cap);
 }
 
+// Photos for the "proof" rows on the homepage order section, district pages, guides
+// and /about (src/components/ProofPhotos.astro). Always manifest order, so the owner's
+// ordering of src/data/gallery.json decides what shows first.
+//   stages    only these stages (default: all)
+//   landscape true: only photos wider than tall (they fill a wide row without a heavy crop)
+//   exclude   RegExp tested against the photo's alt text (e.g. /নৌকা/ to skip the boat)
+//   n         how many (default 4)
+export function pickPhotos(manifest, { stages, landscape = false, exclude, n = 4 } = {}) {
+  return manifest
+    .filter((e) => !stages || stages.includes(e.stage))
+    .filter((e) => !landscape || e.w > e.h)
+    .filter((e) => !exclude || !exclude.test(e.alt))
+    .map(view)
+    .filter((p) => p.jpeg.length > 0)
+    .slice(0, n);
+}
+
+// One photo per group, each group a list of stages: the first landscape photo of the
+// group in manifest order (any orientation if the group has no landscape one).
+export function pickOnePerGroup(manifest, groups) {
+  return groups
+    .map((stages) => {
+      const inGroup = manifest.filter((e) => stages.includes(e.stage));
+      const e = inGroup.find((x) => x.w > x.h) || inGroup[0];
+      return e && view(e);
+    })
+    .filter((p) => p && p.jpeg.length > 0);
+}
+
 // Problems with the manifest, for the checker. Empty array means healthy.
 export function manifestProblems(manifest = loadManifest()) {
   const out = [];

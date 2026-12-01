@@ -139,6 +139,16 @@ for (const file of files) {
   if (/fonts\.(googleapis|gstatic)\.com/.test(html)) err(file, 'loads Google Fonts remotely, fonts are self-hosted (see scripts/fetch-fonts.mjs)');
   if (/<script>\s*tailwind\.config/.test(html)) err(file, 'inline tailwind.config, the config lives in tailwind.config.cjs');
 
+  // Every indexable page links to /gallery from its site header (the real-work
+  // photos, and the only way /gallery gets internal links). The gallery itself
+  // and the utility pages (404, form, courier, guide-book, review) are exempt.
+  // The homepage has a top <nav> instead of a <header>.
+  if (!isUtility && file !== 'gallery.html') {
+    const bar = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? html.match(/<nav\b[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const n = (bar.match(/<a\s[^>]*href="\/gallery"/g) || []).length;
+    if (n !== 1) err(file, `site header must link to /gallery exactly once (found ${n})`);
+  }
+
   // Devanagari letters look close enough to Bengali to survive proofreading:
   // "टाका" sat in a published article until a price codemod walked past it.
   // U+0964 danda is shared punctuation and legitimately used everywhere.
@@ -804,6 +814,37 @@ if (PRODUCT.previous && PRODUCT.previous.pricePerKg < PRODUCT.pricePerKg) {
     if (!html.includes(`<!-- ${name}:start -->`)) missing.push(`${file} (${name})`);
   }
   if (missing.length) errors.push(`${missing.length} trust block(s) missing, run npm run build:trust: ${missing.slice(0, 3).join(', ')}`);
+}
+
+// --- No "watch our work" link may send a visitor to YouTube ---
+// The owner wants the video to play in the page (public/js/video-modal.js), with
+// href="/gallery#videos" as the no-JS fallback. Fails on any new-tab link to YouTube
+// whose text mentions a video or that points at the work shorts.
+for (const file of files) {
+  const html = await readFile(join(DIST, file), 'utf8');
+  for (const m of html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)) {
+    const a = m[0];
+    if (/href="https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be)[^"]*"/.test(a) && /target="_blank"/.test(a) && (/ভিডিও/.test(a) || /n8sSOV0KQ64/.test(a))) {
+      err(file, 'a "watch our work" video link opens YouTube in a new tab, use data-video-id + href="/gallery#videos" (public/js/video-modal.js)');
+    }
+  }
+}
+
+// --- Photo proof blocks (src/components/ProofPhotos.astro) ---
+// The order section, every district page and every guide show real-work photos that
+// link to /gallery. Rendered from the gallery manifest, so a missing block means the
+// component or its injection (trust-blocks.mjs / related-guides.mjs) broke.
+{
+  const need = [['index.html', 'order_photos']];
+  for (const f of files.filter((f) => /^area\/silage-.+\.html$/.test(f))) need.push([f, 'area_photos']);
+  for (const f of articles) need.push([f, 'guide_photos']);
+  for (const [file, cta] of need) {
+    const html = await readFile(join(DIST, file), 'utf8');
+    const hasBlock = html.includes(`data-cta="${cta}"`);
+    const imgs = hasBlock ? (html.slice(html.indexOf(`data-cta="${cta}"`)).split('</section>')[0].match(/<img /g) || []).length : 0;
+    const links = hasBlock && new RegExp(`<a href="/gallery"[^>]*data-cta="${cta}"`).test(html);
+    if (!hasBlock || imgs < 3 || !links) err(file, `photo block "${cta}" missing, has fewer than 3 photos or no link to /gallery (npm run build:trust / build:related)`);
+  }
 }
 
 // --- District links from articles ---

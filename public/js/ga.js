@@ -48,6 +48,16 @@
   }
 
   function trackLinkClicks() {
+    // Links to the photo gallery (header, district/guide/about photo blocks): one event
+    // per click, link_location says which spot earned it (data-cta, else header/footer/...).
+    document.querySelectorAll('a[href="/gallery"], a[href^="/gallery#"]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        window.gaEvent('gallery_link_click', {
+          link_location: locationOf(a),
+          page_path: window.location.pathname
+        });
+      });
+    });
     document.querySelectorAll('a[href*="facebook.com"]').forEach(function (a) {
       a.addEventListener('click', function () {
         window.gaEvent('facebook_click', {

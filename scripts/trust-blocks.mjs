@@ -30,6 +30,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { product } from './product.mjs';
 import { CALL_TEL, WA_NUMBER } from './contact.mjs';
+import { loadManifest, pickPhotos, absUrl } from './gallery-lib.mjs';
 
 const root = process.cwd();
 const PAGES = join(root, 'src/pages');
@@ -37,21 +38,18 @@ export const block = (name, body) => `<!-- ${name}:start -->\n${body}\n<!-- ${na
 const strip = (html, name) => html.replace(new RegExp(`[ \\t]*<!-- ${name}:start -->[\\s\\S]*?<!-- ${name}:end -->\\n{0,2}`, 'g'), '');
 const link = 'font-semibold text-[#0b6a3e] underline underline-offset-4';
 
-const PHOTOS = [
-  ['corn-harvest-1200', 900, 1200, 'দানা-ভরা ভুট্টা কাটা হচ্ছে', '১. দানা আসার পর সঠিক সময়ে ভুট্টা কাটা'],
-  ['silage-production-1400', 1400, 1050, 'মাঠে মেশিনে ভুট্টা চপ করা হচ্ছে', '২. মাঠেই মেশিনে আস্ত গাছ কুচি করা'],
-  ['silage-bagging-1200', 900, 1200, 'কুচি করা ভুট্টা সাথে সাথে বস্তায় ভরা হচ্ছে', '৩. সাথে সাথে এয়ারটাইট বস্তায় ভরা'],
-  ['silage-closeup-1200', 1200, 900, 'কাছ থেকে তৈরি ভুট্টা সাইলেজ, দানাসহ', '৪. যা আপনার খামারে পৌঁছায়: দানাসহ কুচি করা গাছ'],
-];
+// The photo strip is src/components/ProofPhotos.astro, rendered from src/data/gallery.json
+// (variant "about" on /about, "district" on every district page). This script only places
+// the marked component call and its import, so every build re-reads the manifest.
+const photoStrip = (variant) => `<ProofPhotos variant="${variant}" />`;
 
-const photoStrip = `      <section data-cta="photo_strip" class="mx-auto mt-9 w-full max-w-5xl">
-        <h2 class="text-2xl font-bold text-[#123b28]">মাঠ থেকে বস্তা পর্যন্ত, আমাদের নিজেদের কাজ</h2>
-        <p class="mt-2 text-base leading-7 text-[#456451]">এগুলো আমাদের নিজেদের মাঠ আর কাজের ছবি, কোনো স্টক ছবি নয়।</p>
-        <div class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-${PHOTOS.map(([f, w, h, alt, cap]) => `          <figure><img src="/img/${f}.jpeg" alt="${alt}, খামারভেস্ট সাইলেজ" width="${w}" height="${h}" loading="lazy" decoding="async" class="aspect-[4/3] w-full rounded-xl object-cover shadow-sm"><figcaption class="mt-2 text-sm leading-6 text-[#33483a]">${cap}</figcaption></figure>`).join('\n')}
-        </div>
-        <p class="mt-3 text-base text-[#456451]"><a href="https://www.youtube.com/shorts/n8sSOV0KQ64" target="_blank" rel="noopener" class="${link}">পুরো কাজ ভিডিওতে দেখুন</a> · <a href="/about" class="${link}">আমরা কারা</a></p>
-      </section>`;
+// Add `import <name> from '<path>'` to the page frontmatter (after the Base import) once.
+function ensureImport(html, name, path) {
+  if (html.includes(`import ${name} from`)) return html;
+  const m = html.match(/^import Base from [^\n]*\n/m);
+  if (!m) throw new Error(`no "import Base" line to add ${name} after`);
+  return html.slice(0, m.index + m[0].length) + `import ${name} from '${path}';\n` + html.slice(m.index + m[0].length);
+}
 
 const steps = [
   ['১. মেসেজ বা কল', 'নাম, ঠিকানা আর কত বস্তা লাগবে জানান। কোনো ন্যূনতম অর্ডার নেই, এক বস্তাও নেওয়া যায়।'],
@@ -246,15 +244,29 @@ changed += await update('index.astro', (h) => {
   return h;
 });
 
+// Homepage LocalBusiness JSON-LD "image": the product photo plus a few real work photos,
+// regenerated from src/data/gallery.json (1200w jpeg, absolute URLs) on every build.
+changed += await update('index.astro', (h) => {
+  const m = loadManifest();
+  const pics = [...pickPhotos(m, { stages: ['delivery'], landscape: true, n: 3 }), ...pickPhotos(m, { stages: ['chopping', 'field'], landscape: true, n: 1 })];
+  const urls = ['https://silage.khamarvest.com/img/silage-bag-1200.jpeg', ...pics.map((p) => absUrl((p.jpeg.find((v) => v.w === 1200) || p.full).url))];
+  const arr = '[\n' + urls.map((u) => `        ${JSON.stringify(u)}`).join(',\n') + '\n      ]';
+  const re = /("priceRange": "[^"]*",\n\s*"image": )(?:"[^"]*"|\[[^\]]*\])/;
+  if (!re.test(h)) throw new Error('index.astro: LocalBusiness image line not found');
+  return h.replace(re, (_, pre) => pre + arr);
+});
+
 changed += await update('about.astro', (h) => {
-  h = before(strip(h, 'photo-strip'), /[ \t]*<h2 id="how"/, block('photo-strip', photoStrip), 'about.astro');
+  h = ensureImport(h, 'ProofPhotos', '../components/ProofPhotos.astro');
+  h = before(strip(h, 'photo-strip'), /[ \t]*<h2 id="how"/, block('photo-strip', photoStrip('about')), 'about.astro');
   return h;
 });
 
 for (const f of (await readdir(join(PAGES, 'area'))).filter((f) => /^silage-.+\.astro$/.test(f))) {
   const file = `area/${f}`;
   changed += await update(file, (h) => {
-    h = before(strip(strip(strip(strip(h, 'photo-strip'), 'advance-booking'), 'shared-delivery'), 'farmer-profile'), /[ \t]*<h2[^>]*>[^<]*থেকে অর্ডারের নিয়ম/, block('photo-strip', photoStrip), file);
+    h = ensureImport(h, 'ProofPhotos', '../../components/ProofPhotos.astro');
+    h = before(strip(strip(strip(strip(h, 'photo-strip'), 'advance-booking'), 'shared-delivery'), 'farmer-profile'), /[ \t]*<h2[^>]*>[^<]*থেকে অর্ডারের নিয়ম/, block('photo-strip', photoStrip('district')), file);
     const dn = districtNames[f.replace(/^silage-|\.astro$/g, '')];
     if (!dn) throw new Error(`${file}: district name not found in generator`);
     // The profile card sits where the callback box used to (before the bags table).

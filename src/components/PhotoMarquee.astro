@@ -38,9 +38,10 @@ const link = 'font-semibold text-[#0b6a3e] underline underline-offset-4';
 
   <div class="mx-auto mt-8 flex max-w-[1140px] flex-wrap items-center justify-center gap-x-6 gap-y-4 text-[17px]">
     <a href="/gallery" data-gallery-link class="inline-flex min-h-12 items-center whitespace-nowrap rounded-[8px] border-2 border-[rgb(0,105,68)] bg-[rgb(0,105,68)] px-5 py-3 text-[17px] font-medium leading-none text-white transition hover:-translate-y-0.5">সব ছবি দেখুন</a>
-    <a href="https://www.youtube.com/shorts/n8sSOV0KQ64" target="_blank" rel="noopener" class={link}>পুরো কাজ ভিডিওতে দেখুন</a>
+    <a href="/gallery#videos" data-video-id="n8sSOV0KQ64" data-video-shape="vertical" data-video-title="খামারভেস্ট সাইলেজের কাজের ছোট ভিডিও" data-cta="photo_marquee_video" class={link}>পুরো কাজ ভিডিওতে দেখুন</a>
   </div>
 
+  <script is:inline src="/js/video-modal.js" defer></script>
   <script is:inline>
     // Hold a finger on the row to pause it; count taps on the gallery link.
     (function () {
