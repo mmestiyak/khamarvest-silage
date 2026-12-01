@@ -77,13 +77,14 @@ export function galleryOrder(manifest) {
   return STAGES.flatMap((s) => byStage(manifest, s.id));
 }
 
-// Homepage marquee: entries flagged home:true, delivery first, capped.
+// Homepage marquee: entries flagged home:true in "homeOrder" order (entries without one
+// follow, delivery first, then manifest order), capped.
 export function marqueePhotos(manifest, cap = 12) {
   const rank = (s) => (s === 'delivery' ? 0 : 1);
-  const picked = manifest.filter((e) => e.home).map(view);
-  return picked
-    .map((p, i) => [p, i])
-    .sort((a, b) => rank(a[0].stage) - rank(b[0].stage) || a[1] - b[1])
+  return manifest
+    .map((e, i) => [view(e), i])
+    .filter(([p]) => p.home)
+    .sort((a, b) => (a[0].homeOrder ?? 1e6) - (b[0].homeOrder ?? 1e6) || rank(a[0].stage) - rank(b[0].stage) || a[1] - b[1])
     .map(([p]) => p)
     .slice(0, cap);
 }
@@ -104,6 +105,7 @@ export function manifestProblems(manifest = loadManifest()) {
     if (!String(e.alt || '').trim()) out.push(`${id}: empty alt (fill it in src/data/gallery.json)`);
     if (!(e.w > 0 && e.h > 0)) out.push(`${id}: w and h must be the real pixel size`);
     if (e.date && !/^\d{4}-\d{2}$/.test(e.date)) out.push(`${id}: date must be YYYY-MM`);
+    if (e.homeOrder !== undefined && !(Number.isInteger(e.homeOrder) && e.homeOrder > 0)) out.push(`${id}: homeOrder must be a positive integer`);
     if (typeof e.home !== 'boolean') out.push(`${id}: home must be true or false`);
     const mine = files.filter((f) => VARIANT.exec(f)?.[1] === e.file);
     if (!mine.some((f) => f.endsWith('.jpeg'))) out.push(`${id}: no .jpeg variant in public/img/gallery (file missing)`);
@@ -169,5 +171,38 @@ export function exifMonth(exif) {
     return m && Number(m[1]) >= 2000 ? `${m[1]}-${m[2]}` : null;
   } catch {
     return null;
+  }
+}
+
+// True if the file carries a GPS block in its EXIF (tag 0x8825 in IFD0). Checked
+// on every image in public/img, not only the gallery.
+export function hasGps(buf) {
+  try {
+    let tiff = null;
+    if (buf[0] === 0xff && buf[1] === 0xd8) {
+      let p = 2;
+      while (p + 4 <= buf.length && buf[p] === 0xff && buf[p + 1] !== 0xda) {
+        const len = buf.readUInt16BE(p + 2);
+        if (buf[p + 1] === 0xe1 && buf.toString('ascii', p + 4, p + 10) === 'Exif\0\0') { tiff = buf.subarray(p + 10, p + 2 + len); break; }
+        p += 2 + len;
+      }
+    } else if (buf.toString('ascii', 0, 4) === 'RIFF') {
+      let p = 12;
+      while (p + 8 <= buf.length) {
+        const size = buf.readUInt32LE(p + 4);
+        if (buf.toString('ascii', p, p + 4) === 'EXIF') { const d = buf.subarray(p + 8, p + 8 + size); tiff = d.toString('ascii', 0, 6) === 'Exif\0\0' ? d.subarray(6) : d; break; }
+        p += 8 + size + (size % 2);
+      }
+    }
+    if (!tiff) return false;
+    const le = tiff.toString('ascii', 0, 2) === 'II';
+    const u16 = (o) => (le ? tiff.readUInt16LE(o) : tiff.readUInt16BE(o));
+    const u32 = (o) => (le ? tiff.readUInt32LE(o) : tiff.readUInt32BE(o));
+    const ifd = u32(4);
+    const n = u16(ifd);
+    for (let i = 0; i < n; i += 1) if (u16(ifd + 2 + i * 12) === 0x8825) return true;
+    return false;
+  } catch {
+    return false;
   }
 }

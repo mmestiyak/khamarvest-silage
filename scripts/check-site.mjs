@@ -6,7 +6,7 @@
 // shipped without Open Graph tags, an em dash, a raw multi-MB image, a page
 // missing from the sitemap) before they reach production.
 import { readdir, readFile, stat } from 'node:fs/promises';
-import { GALLERY_DIR, galleryOrder, hasMetadata, loadManifest, manifestProblems } from './gallery-lib.mjs';
+import { GALLERY_DIR, galleryOrder, hasGps, hasMetadata, loadManifest, manifestProblems } from './gallery-lib.mjs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { product as PRODUCT, money } from './product.mjs';
 import { evaluate, MARKER } from './calc.mjs';
@@ -934,6 +934,11 @@ for (const f of ['js/ga.js', 'index.html']) {
     if (f.startsWith('.')) continue;
     if (hasMetadata(await rf(join(GALLERY_DIR, f)))) errors.push(`public/img/gallery/${f}: carries EXIF/XMP/ICC metadata (phone photos hold GPS). Re-run npm run photos:add on the original`);
   }
+  // GPS location must never ship, in ANY published image (the older photos in img/ came straight from phones).
+  const walkImgs = async (dir) => (await readdir(dir, { withFileTypes: true })).flatMap((e) => (e.isDirectory() ? [] : [join(dir, e.name)]));
+  const imgRoot = join(root, 'public/img');
+  const allImgs = [...await walkImgs(imgRoot), ...await walkImgs(GALLERY_DIR).catch(() => [])].filter((f) => /\.(jpe?g|webp)$/i.test(f));
+  for (const f of allImgs) if (hasGps(await rf(f))) errors.push(`${f.slice(root.length + 1)}: contains GPS location EXIF. Strip it (sharp drops metadata by default; never use withMetadata)`);
   const manifest = loadManifest();
   const photos = galleryOrder(manifest);
   const page = await rf(join(DIST, 'gallery.html'), 'utf8').catch(() => '');
