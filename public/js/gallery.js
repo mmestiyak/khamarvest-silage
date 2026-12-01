@@ -44,7 +44,7 @@
   // Created here rather than in the markup: an <img> without a src is invalid HTML.
   var img = document.createElement('img');
   img.alt = '';
-  img.className = 'max-h-[72vh] max-w-full rounded-[8px] object-contain';
+  img.className = 'h-auto max-h-full w-auto max-w-full rounded-[8px] object-contain';
   box.querySelector('[data-lightbox-slot]').appendChild(img);
   var cap = box.querySelector('[data-lightbox-caption]');
   var count = box.querySelector('[data-lightbox-count]');
@@ -97,8 +97,9 @@
   btnPrev.addEventListener('click', function () { show(index - 1); });
   btnNext.addEventListener('click', function () { show(index + 1); });
   box.addEventListener('click', function (event) {
-    // The backdrop is the dialog itself or its full-size flex wrapper, not the photo or a button.
-    if (event.target === box || event.target === box.firstElementChild) close();
+    // The backdrop is the dialog itself or an element marked data-lightbox-backdrop (the column
+    // wrapper and the photo slot around the image), never the photo or a button.
+    if (event.target === box || event.target.hasAttribute('data-lightbox-backdrop')) close();
   });
 
   document.addEventListener('keydown', function (event) {

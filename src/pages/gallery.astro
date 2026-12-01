@@ -88,7 +88,7 @@ let n = 0;
   <meta property="og:image:alt" content={ogPhoto.alt}>
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/fonts/noto-serif-bengali-400-700-bengali.woff2" as="font" type="font/woff2" crossorigin="">
-  <link rel="stylesheet" href="/css/site.css?v=ceb13044">
+  <link rel="stylesheet" href="/css/site.css?v=cc6ffee8">
   <script type="application/ld+json" is:inline set:html={JSON.stringify(ld, null, 2)}></script>
   <!-- favicon:start --><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/favicon-180.png"><!-- favicon:end -->
 
@@ -161,15 +161,20 @@ let n = 0;
     </section>
   </main>
 
-  <div id="gallery-lightbox" hidden role="dialog" aria-modal="true" aria-label="ছবি বড় করে দেখুন" class="fixed inset-0 z-50 bg-black/90">
-    <div class="flex h-full w-full flex-col items-center justify-center px-3 py-14 md:px-16">
-      <button type="button" data-lightbox-close aria-label="বন্ধ করুন" class="absolute right-3 top-3 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-[28px] leading-none text-white hover:bg-white/30">&times;</button>
-      <button type="button" data-lightbox-prev aria-label="আগের ছবি" class="absolute left-2 top-1/2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-[28px] leading-none text-white hover:bg-white/30">&lsaquo;</button>
-      <button type="button" data-lightbox-next aria-label="পরের ছবি" class="absolute right-2 top-1/2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-[28px] leading-none text-white hover:bg-white/30">&rsaquo;</button>
-      <figure class="flex max-h-full max-w-full flex-col items-center">
-        <div data-lightbox-slot></div>
-        <figcaption class="mt-3 max-w-[640px] text-center text-[16px] leading-[26px] text-white"><span data-lightbox-caption></span> <span data-lightbox-count class="text-white/70"></span></figcaption>
-      </figure>
+  <div id="gallery-lightbox" hidden role="dialog" aria-modal="true" aria-label="ছবি বড় করে দেখুন" class="fixed inset-0 z-[60] bg-[#0b0f0c]">
+    <div data-lightbox-backdrop class="mx-auto flex h-[100dvh] w-full max-w-[1000px] flex-col px-3 pb-[max(14px,env(safe-area-inset-bottom))] pt-[max(10px,env(safe-area-inset-top))] md:px-6">
+      <div class="flex h-14 shrink-0 items-center justify-between">
+        <span data-lightbox-count class="rounded-full bg-white/10 px-3 py-1 text-[15px] text-white/85"></span>
+        <button type="button" data-lightbox-close aria-label="বন্ধ করুন" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-[26px] leading-none text-white transition hover:bg-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">&times;</button>
+      </div>
+      <div data-lightbox-backdrop data-lightbox-slot class="flex min-h-0 flex-1 items-center justify-center"></div>
+      <div class="shrink-0 pt-3 text-center">
+        <p data-lightbox-caption class="mx-auto max-w-[640px] text-[16px] leading-[26px] text-white"></p>
+        <div class="mt-3 flex items-center justify-center gap-5">
+          <button type="button" data-lightbox-prev aria-label="আগের ছবি" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-[26px] leading-none text-white transition hover:bg-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">&lsaquo;</button>
+          <button type="button" data-lightbox-next aria-label="পরের ছবি" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-[26px] leading-none text-white transition hover:bg-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">&rsaquo;</button>
+        </div>
+      </div>
     </div>
   </div>
 
