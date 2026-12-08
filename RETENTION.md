@@ -28,7 +28,7 @@ A farm that took 12 bags for one cow at 20 kg/day is covered for 30 days, so the
 reminder goes on day 21. A farm that took 4 bags for a goat is covered much
 longer; remind them later, not sooner.
 
-## The four messages
+## The five messages
 
 Copy-paste Bengali, sent from the WhatsApp number the customer already has.
 Keep them short and end with a question so a reply is easy.
@@ -54,12 +54,29 @@ a deadline is the fastest way to lose trust.
 
 Why: one follow-up, then stop. Two unanswered messages are enough.
 
-**4. Second order complete, ask for the two things that compound**
+**4. Day 7, Google review (everyone, not only happy customers)**
 
-- A Google review, once the Business Profile share-link is available (see
-  `GMB_SETUP.md`; the profile currently has no reviews at all).
-- A photo of the cattle eating, with permission to use it. Real photos are the
-  one trust signal competitors cannot copy, and the site has only four.
+Send it after the day-3 check, once any problem from that check is sorted out.
+Review link (from the Business Profile's "Ask for reviews", checked 2026-12-08):
+https://g.page/r/CTcyrzI134fVEBM/review
+
+> আসসালামু আলাইকুম। এক সপ্তাহ সাইলেজ খাওয়ালেন, কেমন লাগল? গুগলে আপনার অভিজ্ঞতা দুই লাইন লিখে দিলে অন্য খামারিরা বুঝতে পারবেন। এই লিংকে লিখবেন: https://g.page/r/CTcyrzI134fVEBM/review
+
+Why: reviews are the strongest signal for the Google map box that answers
+"সাইলেজ কোথায় পাওয়া যায়" and "near me" searches, which name no place, so no
+area page can match them. On 2026-12-08 the profile had
+one review. Google's rules, which also decide whether reviews stay up:
+- Ask every buyer the same way. Asking only the satisfied ones ("ভালো লাগলে…")
+  is review gating, and Google removes reviews collected that way.
+- No discount, gift or free bag in return, and never ask for five stars.
+- Not from family, staff or partners; Google removes those and may flag the profile.
+- Ask once. If there is no review, do not remind.
+- Reply to every review, the bad ones too, calmly and with a fix.
+
+**5. Second order complete, ask for a photo**
+
+A photo of the cattle eating, with permission to use it. Real photos are the one
+trust signal competitors cannot copy.
 
 ## Seasonal overlay
 
@@ -76,4 +93,6 @@ Why: one follow-up, then stop. Two unanswered messages are enough.
   checker rejects that framing on the site; the same rule should hold on WhatsApp.
 - No bulk broadcast to people who never ordered. In this market that is how a
   number gets blocked.
-- No advance payment. Cash or transfer on delivery, always.
+- No advance payment on direct (truck/van) delivery: cash or transfer on delivery.
+  The one exception is Sundarban courier orders, which are paid in full up front
+  (owner, 2026-12-08; see /courier), with the booking slip photo sent on WhatsApp.
