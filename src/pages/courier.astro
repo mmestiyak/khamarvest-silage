@@ -1,4 +1,5 @@
 ---
+import { khamariCard } from '../../scripts/khamari-card.mjs';
 import Base from '../layouts/Base.astro';
 ---
 <Base lang="bn" bodyClass="font-hind text-base text-[#111111] bg-white antialiased" orderBar={false}>
@@ -10,7 +11,7 @@ import Base from '../layouts/Base.astro';
   <meta name="description" content="সুন্দরবন কুরিয়ারের কাছের অফিস জানান, খামারভেস্ট সাইলেজ ফোন করে বস্তার দাম আর কুরিয়ার খরচ মিলিয়ে মোট খরচ জানাবে। সাইলেজ আর কুরিয়ার খরচের পুরো টাকা আগে পাঠাতে হয়।">
   <meta name="robots" content="noindex, follow">
   <link rel="preload" href="/fonts/noto-serif-bengali-400-700-bengali.woff2" as="font" type="font/woff2" crossorigin="">
-  <link rel="stylesheet" href="/css/site.css?v=f3f0f535">
+  <link rel="stylesheet" href="/css/site.css?v=c7367876">
   <!-- favicon:start --><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/favicon-180.png"><!-- favicon:end -->
 
 </Fragment>
@@ -138,6 +139,7 @@ import Base from '../layouts/Base.astro';
         </div>
         <a data-wa="" href="https://wa.me/8801334211984" target="_blank" rel="noopener" class="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-[8px] border-2 border-[#0e7c4b] px-5 py-3 text-[17px] font-semibold leading-none text-[rgb(0,105,68)] transition hover:bg-[#e6f6ec] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#0b5fcc]">WhatsApp-এ কথা বলুন</a>
         <p class="mt-3 text-center text-[16px] leading-[28px] text-[#4b5a51]">অপেক্ষার সময় আরও জানতে খামারিদের <a href="https://www.facebook.com/groups/3200411093487700" target="_blank" rel="noopener" data-cta="fb_group" class="font-semibold text-[#0b6a3e] underline underline-offset-4">Silage BD ফেসবুক গ্রুপে</a> যোগ দিন।</p>
+        <Fragment set:html={khamariCard('order_thanks', {  })} />
         <p class="mt-3 text-center"><button type="button" data-back="" class="min-h-11 font-semibold text-[#0b6a3e] underline underline-offset-4 outline-none [.kbd_&]:focus-visible:outline [.kbd_&]:focus-visible:outline-[3px] [.kbd_&]:focus-visible:outline-offset-2 [.kbd_&]:focus-visible:outline-[#0b5fcc]">ফর্মে ফিরে যান</button></p>
       </section>
 
@@ -151,6 +153,7 @@ import Base from '../layouts/Base.astro';
     <!-- credit:start -->
     <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] text-[#a9c3b2]">খামারভেস্ট ছাদবাগান ও টবের জন্য ট্রাইকো কম্পোস্টও বানায়: <a href="https://compost.khamarvest.com/" class="underline underline-offset-2 text-[#d7e6dc] hover:text-white">compost.khamarvest.com</a></p>
     <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] text-[#a9c3b2]">সাইলেজের সহজ গাইড ও তথ্যসূত্র: <a href="https://silagebd.com/" class="underline underline-offset-2 text-[#d7e6dc] hover:text-white">Silage BD</a></p>
+    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] text-[#a9c3b2]">গরুর খামারের হিসাব রাখার ফ্রি অ্যাপ: <a href="https://khamari.bd/?utm_source=silage_khamarvest&utm_medium=referral&utm_campaign=khamari_launch&utm_content=footer" data-khamari="footer" class="underline underline-offset-2 text-[#d7e6dc] hover:text-white">খামারী.বিডি</a></p>
     <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] text-[#a9c3b2]">খামারিদের প্রশ্নোত্তর গ্রুপ: <a href="https://www.facebook.com/groups/3200411093487700" target="_blank" rel="noopener" class="underline underline-offset-2 text-[#d7e6dc] hover:text-white">Silage BD ফেসবুক গ্রুপ</a></p>
         <p class="mx-auto max-w-[1140px] px-2 pb-3 text-center text-[14px] text-[#a9c3b2]">ওয়েবসাইট তৈরি ও দেখাশোনা: <a href="https://mmestiyak.com" rel="author" class="underline underline-offset-2 text-[#d7e6dc] hover:text-white">মীর ইশতিয়াক (Meer Estiyak)</a>, সহপ্রতিষ্ঠাতা, খামারভেস্ট</p>
     <!-- credit:end -->

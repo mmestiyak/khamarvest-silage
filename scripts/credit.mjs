@@ -52,6 +52,9 @@ const line = (dark, en) => `${OPEN}
       ? 'Simple silage guide with references:'
       : 'সাইলেজের সহজ গাইড ও তথ্যসূত্র:'} <a href="${SILAGEBD}" class="underline underline-offset-2${dark ? ' text-[#d7e6dc] hover:text-white' : ''}">Silage BD</a></p>
     <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] ${dark ? 'text-[#a9c3b2]' : 'text-[#54705d]'}">${en
+      ? 'Free app for keeping a cattle farm\'s accounts:'
+      : 'গরুর খামারের হিসাব রাখার ফ্রি অ্যাপ:'} <a href="${KHAMARI_FOOTER}" data-khamari="footer" class="underline underline-offset-2${dark ? ' text-[#d7e6dc] hover:text-white' : ''}">খামারী.বিডি</a></p>
+    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] ${dark ? 'text-[#a9c3b2]' : 'text-[#54705d]'}">${en
       ? 'Questions and answers for farmers:'
       : 'খামারিদের প্রশ্নোত্তর গ্রুপ:'} <a href="${FB_GROUP}" target="_blank" rel="noopener" class="underline underline-offset-2${dark ? ' text-[#d7e6dc] hover:text-white' : ''}">${en ? 'Silage BD Facebook group' : 'Silage BD ফেসবুক গ্রুপ'}</a></p>
         <p class="mx-auto max-w-[1140px] px-2 pb-3 text-center text-[14px] ${dark ? 'text-[#a9c3b2]' : 'text-[#54705d]'}">${en
@@ -59,6 +62,7 @@ const line = (dark, en) => `${OPEN}
       : 'ওয়েবসাইট তৈরি ও দেখাশোনা:'} <a href="${SITE}" rel="author" class="underline underline-offset-2${dark ? ' text-[#d7e6dc] hover:text-white' : ''}">${en ? 'Meer Estiyak' : 'মীর ইশতিয়াক (Meer Estiyak)'}</a>, ${en ? 'co-founder, Khamarvest' : 'সহপ্রতিষ্ঠাতা, খামারভেস্ট'}</p>
     ${CLOSE}`;
 
+export const KHAMARI_FOOTER = 'https://khamari.bd/?utm_source=silage_khamarvest&utm_medium=referral&utm_campaign=khamari_launch&utm_content=footer';
 const SKIP = new Set(['guide-book.astro']);
 
 async function walk(dir) {

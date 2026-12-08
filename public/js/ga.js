@@ -118,6 +118,13 @@
   ls.defer = true;
   document.head.appendChild(ls);
 
+  // khamari.bd promo: reveals the calculator card after use and fires
+  // khamari_click { placement } (js/khamari.js, scripts/khamari-card.mjs).
+  var ks = document.createElement('script');
+  ks.src = '/js/khamari.js';
+  ks.defer = true;
+  document.head.appendChild(ks);
+
   if (!GA_MEASUREMENT_ID || GA_MEASUREMENT_ID.indexOf('G-XXXX') === 0) return;
 
   var s = document.createElement('script');
