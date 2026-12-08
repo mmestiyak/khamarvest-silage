@@ -39,22 +39,25 @@ var NEAR_BOGURA = { 'বগুড়া': 1 };
   // so the full courier/silage sum arrives after cash-out. Order totals elsewhere stay as they are.
   function cashRate() { var b = form.querySelector('[data-service][aria-pressed="true"]'); return b ? parseFloat(b.getAttribute('data-cashout')) || 0 : 0; }
   function withCharge(a) { return a ? a + Math.ceil(a * cashRate() / 1000) : 0; }
-  function payAmount() { var t = paytype(), c = Math.max(1, bags); if (isOver() && (t === 'শুধু কুরিয়ার খরচ' || t === 'সাইলেজ + কুরিয়ার')) return 0; return withCharge(t === 'সাইলেজের দাম' ? amountFor('silage', c) : t === 'শুধু কুরিয়ার খরচ' ? amountFor('fee', c) : t === 'সাইলেজ + কুরিয়ার' ? amountFor('total', c) : 0); }
+  // Owner, 2026-12-08: full payment up front. The one amount is silage + courier (plus cash-out);
+  // no cash-on-pickup remainder. pay_type stays 'সাইলেজ + কুরিয়ার' in the payload so the sheet,
+  // Apps Script and Telegram keep working. Truck-size orders (isOver) skip payment entirely.
+  var PAY_TYPE = 'সাইলেজ + কুরিয়ার';
+  function payAmount() { return isOver() ? 0 : withCharge(amountFor('total', Math.max(1, bags))); }
   function paintOpts() {
     var c = Math.max(1, bags), over = isOver();
-    form.querySelectorAll('[data-opt]').forEach(function (o) { var k = o.getAttribute('data-opt'); o.textContent = (over && k !== 'silage') ? '' : money(withCharge(amountFor(k, c))) + ' টাকা'; });
+    form.querySelectorAll('[data-opt]').forEach(function (o) { o.textContent = over ? '' : money(withCharge(amountFor('total', c))) + ' টাকা'; });
     var b = form.querySelector('[data-service][aria-pressed="true"]'), n = form.querySelector('[data-cashout-note]');
     if (!n || !b) return;
-    // Spell out the exact charge for the selected card: "কুরিয়ার খরচ ৩০০ + নগদের ক্যাশআউট চার্জ ৪ = ৩০৪ টাকা".
-    var t = paytype(), k = t === 'সাইলেজ + কুরিয়ার' ? 'total' : t === 'সাইলেজের দাম' ? 'silage' : 'fee';
-    var base = (over && k !== 'silage') ? 0 : amountFor(k, c), svc = b.getAttribute('data-service');
+    // Spell out the exact charge for the selected card: "সাইলেজ + কুরিয়ার ৭৭৫ + নগদের ক্যাশআউট চার্জ ১০ = ৭৮৫ টাকা".
+    var base = over ? 0 : amountFor('total', c), svc = b.getAttribute('data-service');
     var rateTxt = '(হাজারে ' + bn(b.getAttribute('data-cashout')) + ' টাকা)';
     n.textContent = base
-      ? (k === 'total' ? 'সাইলেজ + কুরিয়ার ' : k === 'silage' ? 'সাইলেজ ' : 'কুরিয়ার খরচ ') + money(base) + ' + ' + svc + 'ের ক্যাশআউট চার্জ ' +
+      ? 'সাইলেজ + কুরিয়ার ' + money(base) + ' + ' + svc + 'ের ক্যাশআউট চার্জ ' +
         money(withCharge(base) - base) + ' = ' + money(withCharge(base)) + ' টাকা ' + rateTxt + '।'
       : 'অঙ্কে ' + svc + 'ের ক্যাশআউট চার্জ ' + rateTxt + ' ধরা আছে।';
   }
-  // The amount starts empty. It follows the selected card only while a TrxID is present and
+  // The amount starts empty. It follows the total only while a TrxID is present and
   // the farmer has not typed an amount of their own.
   var paidManual = false;
   function syncPaid() {
@@ -76,16 +79,14 @@ var NEAR_BOGURA = { 'বগুড়া': 1 };
     $('[data-btn-total]').textContent = money(c * (BAG + FEE));
     var over = isOver();
     paintOpts();
-    form.querySelectorAll('[data-copy="amount:fee"], [data-copy="amount:total"]').forEach(function (b) { b.hidden = over; });
+    form.querySelectorAll('[data-copy="amount:total"]').forEach(function (b) { b.hidden = over; });
     var paySec = form.querySelector('[data-pay-section]');
     if (over && !paySec.hidden) {
       paySec.hidden = true; setPay(false);
       ['trx', 'paid'].forEach(function (k) { form.elements[k].value = ''; clearErr(k); });
       setService('বিকাশ');
-      form.querySelectorAll('input[name=paytype]').forEach(function (r) { r.checked = false; });
     } else if (!over && paySec.hidden) {
       paySec.hidden = false;
-      var fr = form.querySelector('input[name=paytype][value="শুধু কুরিয়ার খরচ"]'); fr.checked = true;
     }
     form.querySelector('[data-row=fee]').hidden = over;
     form.querySelector('[data-row=total]').hidden = over;
@@ -122,12 +123,10 @@ var NEAR_BOGURA = { 'বগুড়া': 1 };
   if (form.elements.district) ['change', 'input'].forEach(function (ev) { form.elements.district.addEventListener(ev, updateNudges); });
   setBags(1);
 
-  var FIELDS = ['phone', 'name', 'district', 'upazila', 'office', 'bags', 'alt', 'service', 'trx', 'paid', 'paytype'];
-  function input(k) { var e = form.elements[k]; return k === 'paytype' ? (document.getElementById('l-paytype')) : e; }
-  function paytype() { var r = form.querySelector('input[name=paytype]:checked'); return r ? r.value : ''; }
+  var FIELDS = ['phone', 'name', 'district', 'upazila', 'office', 'bags', 'alt', 'service', 'trx', 'paid'];
+  function input(k) { return form.elements[k]; }
   function focusTarget(k) {
     var el = input(k);
-    if (k === 'paytype') return form.querySelector('input[name=paytype]');
     if (k === 'service') return svcBtns[0];
     if (k === 'district') {
       var btn = document.getElementById('f-district-btn');
@@ -135,7 +134,6 @@ var NEAR_BOGURA = { 'বগুড়া': 1 };
     }
     return el;
   }
-  form.querySelectorAll('input[name=paytype]').forEach(function (r) { r.addEventListener('change', function () { clearErr('paytype'); paintOpts(); syncPaid(); }); });
   // Payment panel: collapsed by default, smooth expand (CSS), inert while closed so Tab skips it.
   function setPay() {} // step 3 is always open now
   // Service: three toggle buttons feeding the hidden input.
@@ -165,11 +163,11 @@ var NEAR_BOGURA = { 'বগুড়া': 1 };
   altBtn.addEventListener('click', function () { setAlt(altBtn.getAttribute('aria-expanded') !== 'true'); });
   function setErr(k, msg) {
     document.getElementById('e-' + k).textContent = msg;
-    if (k !== 'paytype') input(k).setAttribute('aria-invalid', 'true');
+    input(k).setAttribute('aria-invalid', 'true');
   }
   function clearErr(k) {
     document.getElementById('e-' + k).textContent = '';
-    if (k !== 'paytype') input(k).removeAttribute('aria-invalid');
+    input(k).removeAttribute('aria-invalid');
   }
   FIELDS.forEach(function (k) {
     ['input', 'change'].forEach(function (ev) { input(k).addEventListener(ev, function () { clearErr(k); }); });
@@ -228,18 +226,17 @@ var NEAR_BOGURA = { 'বগুড়া': 1 };
     var trx = trxOf();
     var svc = input('service').value;
     var paidTyped = en(input('paid').value).replace(/\D/g, '');
-    // Owner, 2026-11-24: a courier order is confirmed only with payment, at least the courier
-    // charge (plus cash-out). Truck-size orders (isOver) are a phone call and skip all of this.
+    // Owner, 2026-12-08: full payment up front (silage + courier + cash-out), replacing the
+    // 2026-11-24 courier-fee-only advance. Truck-size orders (isOver) are a phone call and skip all of this.
     if (!isOver()) {
-      var need = withCharge(amountFor('fee', Math.max(1, bags)));
+      var need = withCharge(amountFor('total', Math.max(1, bags)));
       if (!svc) bad('service', 'কোন মাধ্যমে পাঠিয়েছেন বেছে নিন');
-      if (!paytype()) bad('paytype', 'কিসের টাকা পাঠিয়েছেন বেছে নিন');
-      if (!trx) bad('trx', 'টাকা পাঠিয়ে SMS-এর ট্রানজেকশন আইডি দিন। কমপক্ষে কুরিয়ার খরচ না পাঠালে অর্ডার কনফার্ম হবে না।');
+      if (!trx) bad('trx', 'টাকা পাঠিয়ে SMS-এর ট্রানজেকশন আইডি দিন। পুরো টাকা না পাঠালে অর্ডার কনফার্ম হবে না।');
       else if (!/^[A-Z0-9]{6,20}$/.test(trx)) bad('trx', 'সঠিক ট্রানজেকশন আইডি লিখুন');
       if (!paidTyped) bad('paid', 'কত টাকা পাঠিয়েছেন লিখুন');
-      else if (parseInt(paidTyped, 10) < need) bad('paid', 'কমপক্ষে ' + money(need) + ' টাকা (কুরিয়ার খরচ, ক্যাশআউট চার্জ সহ) পাঠাতে হবে');
+      else if (parseInt(paidTyped, 10) < need) bad('paid', 'পুরো ' + money(need) + ' টাকা (সাইলেজ, কুরিয়ার খরচ আর ক্যাশআউট চার্জ সহ) পাঠাতে হবে');
     }
-    if (first && ['service', 'trx', 'paid', 'paytype'].indexOf(first) > -1) setPay(true);
+    if (first && ['service', 'trx', 'paid'].indexOf(first) > -1) setPay(true);
     if (first) { focusTarget(first).focus(); return false; }
     return true;
   }
@@ -262,14 +259,15 @@ var NEAR_BOGURA = { 'বগুড়া': 1 };
       ['বস্তা', bn(bags) + ' বস্তা, সাইলেজ ' + money(bags * BAG) + ' টাকা']
     ]);
     if (!isOver()) rows.push(['কুরিয়ার খরচ', money(bags * FEE) + ' টাকা'], ['মোট', money(bags * (BAG + FEE)) + ' টাকা']);
-    var trx = trxOf(), svc = input('service').value, paidV = en(input('paid').value).replace(/\D/g, ''), pt = paytype();
-    if (pt && trx) rows.push(['কিসের টাকা', pt]);
+    var trx = trxOf(), svc = input('service').value, paidV = en(input('paid').value).replace(/\D/g, '');
+    if (trx) rows.push(['কিসের টাকা', PAY_TYPE]);
     if (svc && trx) rows.push(['পাঠানোর মাধ্যম', svc]);
     if (trx) rows.push(['TrxID', trx]);
     if (paidV && trx) rows.push(['পাঠানো টাকা', money(parseInt(paidV, 10)) + ' টাকা']);
-    done.querySelector('[data-done-line]').textContent = isOver() ? 'আমরা ফোন করে ট্রাকের খরচ জানাব।' : 'আমরা ফোন করে মোট খরচ জানাব।';
+    done.querySelector('[data-done-line]').textContent = isOver() ? 'আমরা ফোন করে ট্রাকের খরচ জানাব।' : (trx ? 'টাকা পাঠানোর তথ্য পেয়েছি (TrxID: ' + trx + ')।' : 'আমরা ফোন করে মোট খরচ জানাব।');
     var note = done.querySelector('[data-pay-note]');
-    note.textContent = isOver() ? '' : (trx ? 'টাকা পাঠানোর তথ্য পেয়েছি (TrxID: ' + trx + '), মিলিয়ে ফোনে জানাব।' : 'ফোনে কথা বলার পর কুরিয়ার খরচ পাঠালে পার্সেল বুক করা হবে।') + (pt === 'সাইলেজ + কুরিয়ার' ? '' : ' সাইলেজের দাম শাখায় পার্সেল নেওয়ার সময় দেবেন।');
+    // Courier fee can differ a little ("কম বেশি হলে ফোনে জানাব"), so that stays a promise to call.
+    note.textContent = isOver() ? '' : 'মিলিয়ে দেখে পার্সেল বুক করব। শাখায় পৌঁছালে SMS পাবেন, শাখায় আর কিছু দিতে হবে না। কুরিয়ার খরচ কম বেশি হলে ফোনে জানাব।';
     var dl = done.querySelector('[data-summary]');
     dl.textContent = '';
     rows.forEach(function (r, i) {
@@ -287,7 +285,7 @@ var NEAR_BOGURA = { 'বগুড়া': 1 };
     // Complete as sent: ends with a question, never a label.
     var text = 'আসসালামু আলাইকুম, আমি ' + v.name + ', ' + (v.address ? v.address + ', ' : '') + v.upazila + ', ' + v.district + '। সুন্দরবন কুরিয়ারের ' +
       v.office + ' থেকে ' + bn(bags) + ' বস্তা সাইলেজ নিতে চাই। সাইলেজ ' + money(bags * BAG) + ' টাকা' + (isOver() ? '।' : ', কুরিয়ার ' + money(bags * FEE) + ' টাকা, মোট ' + money(bags * (BAG + FEE)) + ' টাকা।') +
-      (trx ? ' ' + (svc || '') + 'এ ' + (pt ? pt + ' বাবদ ' : '') + (paidV ? paidV + ' টাকা ' : '') + 'পাঠিয়েছি, TrxID: ' + trx + '।' : '') + (isOver() ? ' ট্রাকে পাঠাতে খরচ কত পড়বে?' : ' মোট খরচ জানাবেন?');
+      (trx ? ' ' + (svc || '') + 'এ ' + 'সাইলেজ + কুরিয়ার বাবদ ' + (paidV ? paidV + ' টাকা ' : '') + 'পাঠিয়েছি, TrxID: ' + trx + '।' : '') + (isOver() ? ' ট্রাকে পাঠাতে খরচ কত পড়বে?' : ' পার্সেল বুক হলে জানাবেন?');
     done.querySelector('[data-wa]').href = 'https://wa.me/8801334211984?text=' + encodeURIComponent(text);
     lastRows = rows.slice();
     lastTrx = trx;
@@ -319,7 +317,7 @@ var NEAR_BOGURA = { 'বগুড়া': 1 };
   // (which ignores unknown fields) still stores the whole order as a normal lead.
   function orderPayload(rows) {
     var c = Math.max(1, bags), truck = isOver();
-    var trx = trxOf(), svc = input('service').value, pt = paytype();
+    var trx = trxOf(), svc = input('service').value;
     var paidV = en(input('paid').value).replace(/\D/g, '');
     var alt = phoneOf(input('alt').value);
     var district = input('district').value, upazila = input('upazila').value.trim(), office = input('office').value.trim();
@@ -343,7 +341,7 @@ var NEAR_BOGURA = { 'বগুড়া': 1 };
       total: truck ? 0 : c * (BAG + FEE),
       truck_mode: truck,
       service: trx ? svc : '',
-      pay_type: trx ? pt : '',
+      pay_type: trx ? PAY_TYPE : '',
       trx_id: trx,
       amount_sent: trx && paidV ? parseInt(paidV, 10) : 0,
       note: parts.join(' | '),
