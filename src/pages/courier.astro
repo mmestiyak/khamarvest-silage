@@ -69,6 +69,16 @@ import Base from '../layouts/Base.astro';
         <section data-pay-section="" class="rounded-xl border border-[#0b5b38]/10 bg-white p-5 max-[359px]:p-4 md:p-8" aria-labelledby="s3">
           <h2 id="s3" class="flex items-center gap-3 text-[19px] font-bold leading-[28px] text-[#123b28]"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[rgb(14,124,75)] text-[16px] font-bold text-white" aria-hidden="true">৩</span>টাকা পাঠান</h2>
           <p class="mt-2 text-[16px] leading-[1.6] text-[#3d4b42]">সাইলেজ আর কুরিয়ার খরচ, পুরো টাকা পাঠালে অর্ডার কনফার্ম হবে। টাকা পাঠিয়ে নিচে ট্রানজেকশন আইডি (TrxID) দিন।</p>
+          <!-- Owner, 2026-12-08: trust line for the full advance. Only facts the site already states elsewhere. -->
+          <div class="mt-4 rounded-xl border border-[#0b5b38]/10 bg-[#f4f9f5] p-4" data-pay-trust="">
+            <p class="text-[16px] font-semibold leading-[1.6] text-[#123b28]">টাকা পাঠানোর আগে</p>
+            <ul class="mt-2 list-disc space-y-1.5 pl-5 text-[16px] leading-[1.6] text-[#3d4b42]">
+              <li>মনে প্রশ্ন থাকলে আগে ফোন করে কথা বলে নিন: <a href="tel:+8801334211984" data-cta="courier_trust_call" class="font-semibold text-[#075a35] underline">01334-211984</a></li>
+              <li>নিচের বিকাশ/নগদ নম্বরটি খামারভেস্টের নিজের। অন্য কোনো নম্বর থেকে কেউ টাকা চাইলে পাঠাবেন না।</li>
+              <li>সাইলেজ তৈরি হয় বগুড়ার শেরপুরে। খেত, মেশিন আর ডেলিভারির <a href="/gallery" target="_blank" rel="noopener" data-cta="courier_trust_gallery" class="font-semibold text-[#075a35] underline">আসল ছবি দেখুন</a>।</li>
+              <li>টাকা পাঠিয়ে অর্ডার দিলে অর্ডারের রসিদ ছবি বা PDF করে রাখতে পারবেন।</li>
+            </ul>
+          </div>
           <div data-pay-panel="">
             <div class="space-y-7 pt-6">
               <div><span id="l-service" class="block text-base font-semibold leading-[1.6] text-[#123b28]">কোন মাধ্যমে পাঠাবেন</span>
