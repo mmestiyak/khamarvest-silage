@@ -711,6 +711,12 @@ for (const file of files) {
     try { want = evaluate(m[1], file); } catch (e) { err(file, e.message); continue; }
     if (m[2] !== want) err(file, `figure "${m[2]}" should be ${want} by its formula "${m[1]}". Run npm run build`);
   }
+  // khamari.bd promo: at most one card per page; area pages carry no card; home has the visible "home" one.
+  const kCards = [...html.matchAll(/data-khamari-card="([a-z_]+)"/g)].map((m) => m[1]);
+  if (kCards.length > 1) err(file, `more than one khamari.bd card (${kCards.join(', ')}); the rule is one per page`);
+  if (file.startsWith('area/') && kCards.length) err(file, 'area pages carry no khamari.bd card (only the profile thank-you line)');
+  if (file === 'index.html' && kCards[0] !== 'home') err(file, 'home page must have exactly the visible "home" khamari.bd section');
+  if (/data-khamari="sidebar"/.test(html) && !kCards.some((c) => c.startsWith('blog'))) err(file, 'khamari sidebar link without the guide card (only KHAMARI_GUIDES pages get both)');
   const a = html.indexOf('<!-- faq:start -->');
   if (a !== -1) {
     const clean = (x) => x.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();

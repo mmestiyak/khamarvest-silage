@@ -141,6 +141,8 @@
           var ok1 = q('[data-fp-saved]');
           ok1.hidden = false;
           q('[data-fp-step2]').hidden = false;
+          var kh = q('[data-fp-khamari]');
+          if (kh) kh.hidden = false; // one text line pointing to khamari.bd (js/khamari.js tracks the click)
           if (ok1.scrollIntoView) ok1.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           return;
         }

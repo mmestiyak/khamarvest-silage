@@ -29,6 +29,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { product } from './product.mjs';
+import { khamariProfileLine } from './khamari-card.mjs';
 import { CALL_TEL, WA_NUMBER } from './contact.mjs';
 import { loadManifest, pickPhotos, absUrl } from './gallery-lib.mjs';
 
@@ -204,6 +205,7 @@ const profileCard = (district = '') => `<section id="farmer-profile" data-cta="f
             <button type="submit" data-fp-step2-btn class="min-h-11 rounded-xl bg-[#0b5b38] px-5 py-3 text-base font-bold text-white hover:bg-[#0e7c4b] disabled:opacity-60 sm:col-span-2 sm:justify-self-start">তথ্য জমা দিন</button>
           </div>
           <p data-fp-done hidden role="status" tabindex="-1" class="rounded-lg bg-white p-3 font-semibold text-[#0b5b38] sm:col-span-2">ধন্যবাদ, আপনার তথ্য যোগ হয়েছে। নতুন মৌসুমের সাইলেজ তৈরি হলে বা সরবরাহ নিয়ে কোনো খবর থাকলে আমরা আপনাকে আগে ফোন করব। কোনো টাকা লাগবে না।<span class="mt-1 block font-normal">অপেক্ষার সময় আরও জানতে খামারিদের <a href="https://www.facebook.com/groups/3200411093487700" target="_blank" rel="noopener" data-cta="fb_group" class="underline underline-offset-2">Silage BD ফেসবুক গ্রুপে</a> যোগ দিন।</span></p>
+          <p data-fp-khamari hidden class="text-base leading-7 text-[#33483a] sm:col-span-2">${khamariProfileLine('font-semibold text-[#0b5b38] underline underline-offset-2')}</p>
         </form>
         <script src="/js/district-picker.js" defer is:inline></script>
       </section>`;

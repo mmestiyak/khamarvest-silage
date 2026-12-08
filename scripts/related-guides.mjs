@@ -18,7 +18,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { CALL_TEL, WA_NUMBER } from './contact.mjs';
 import { product } from './product.mjs';
-import { khamariCard } from './khamari-card.mjs';
+import { khamariCard, khamariSidebarLink } from './khamari-card.mjs';
 
 // Guides about cattle feeding, fattening, feed cost, buying/selling cows and qurbani get the
 // khamari.bd card (one per page). Pure silage-making, storage, crop, dairy-health and
@@ -34,6 +34,24 @@ const KHAMARI_GUIDES = new Set([
   'silage-vs-kacha-ghas-vs-khor',
   'danadar-khaddo-goru-ration',
 ]);
+
+// khamari.bd card placement. Default: right after the article body, before the FAQ
+// (placement "blog"). Cost-heavy guides get it mid-article instead, just before the
+// named h2 id, i.e. right after the section with the main cost table or worked cost
+// example (placement "blog_mid"). Written between <!-- khamari:start/end --> markers
+// and stripped on every run, so rebuilds are idempotent. A sidebar text link goes in
+// between <!-- khamari-side:start/end --> (same guides only). One card per page.
+const KHAMARI_MID = {
+  'gorur-khaddo-khoroch-komanor-upay': 'straw', // after section 3, the second cost table
+  'goru-motatajakoron-khaddo-talika': 'routine', // after the daily feed table and its cost line
+  'qurbani-goru-motatajakoron-porikolpona': 'section5', // after "খাদ্য খরচের হিসাব"
+};
+const KHAMARI_OPEN = '<!-- khamari:start -->';
+const KHAMARI_CLOSE = '<!-- khamari:end -->';
+const SIDE_OPEN = '<!-- khamari-side:start -->';
+const SIDE_CLOSE = '<!-- khamari-side:end -->';
+const stripMarked = (html, open, close) => html.replace(new RegExp(`\\n?[ \\t]*${open}[\\s\\S]*?${close}`, 'g'), '');
+const lineStart = (html, idx) => html.lastIndexOf('\n', idx) + 1;
 
 const BUY_ROW = [
   ['/blog/silage-kothay-pawa-jay', 'সাইলেজ কোথায় পাওয়া যায়'],
@@ -160,7 +178,7 @@ function score(a, b) {
 let updated = 0;
 for (const a of articles) {
   // Strip a previously written block so re-running never stacks them.
-  const base = a.html.replace(new RegExp(`\\s*${MARKER_OPEN}[\\s\\S]*?${MARKER_CLOSE}`, 'g'), '');
+  const base = stripMarked(stripMarked(a.html.replace(new RegExp(`\\s*${MARKER_OPEN}[\\s\\S]*?${MARKER_CLOSE}`, 'g'), ''), KHAMARI_OPEN, KHAMARI_CLOSE), SIDE_OPEN, SIDE_CLOSE);
   const alreadyLinked = new Set([...base.matchAll(/href="(\/[^"#?]*)"/g)].map((m) => m[1]));
 
   const ranked = articles
@@ -216,7 +234,6 @@ for (const a of articles) {
             <div class="mt-4 grid gap-3 sm:grid-cols-2">${cards}
             </div>
           </section>
-          ${KHAMARI_GUIDES.has(a.slug) ? khamariCard('blog') : ''}
           <section class="mt-8">
             <h2 class="text-lg font-bold text-[#123b28]">সাইলেজ কেনার আগে</h2>
             <div class="mt-3 flex flex-wrap gap-2">
@@ -244,6 +261,25 @@ for (const a of articles) {
     const m = out.match(/^import Base from [^\n]*\n/m);
     if (!m) throw new Error(`${a.slug}: no "import Base" line to add the ProofPhotos import after`);
     out = out.slice(0, m.index + m[0].length) + `import ProofPhotos from '${imp}';\n` + out.slice(m.index + m[0].length);
+  }
+  if (KHAMARI_GUIDES.has(a.slug)) {
+    // Card: mid-article before the named h2, else before the FAQ block (end of body).
+    const midId = KHAMARI_MID[a.slug];
+    const anchor = midId ? `<h2 id="${midId}"` : '<!-- faq:start -->';
+    const at = out.indexOf(anchor);
+    if (at === -1) throw new Error(`${a.slug}: khamari card anchor ${anchor} not found`);
+    const ls = lineStart(out, at);
+    out = `${out.slice(0, ls)}          ${KHAMARI_OPEN}\n          ${khamariCard(midId ? 'blog_mid' : 'blog')}\n          ${KHAMARI_CLOSE}\n${out.slice(ls)}`;
+    // Sidebar link: before the Facebook box, else before the sidebar's closing tag.
+    const side = out.indexOf('<aside class="h-fit');
+    if (side === -1) throw new Error(`${a.slug}: no sidebar`);
+    const fb = out.slice(side).match(/\n[ \t]*<div class="mt-6 border-t[^"]*">\s*<p class="[^"]*">Facebook পেজ/);
+    let ins = fb ? side + fb.index : out.indexOf('</aside>', side);
+    if (ins === -1 || (fb === null && out.indexOf('</aside>', side) === -1)) throw new Error(`${a.slug}: no sidebar anchor`);
+    if (!fb) ins = lineStart(out, ins) - 1;
+    const prevLine = out.slice(0, ins).trimEnd().split('\n').pop().trim();
+    const link = khamariSidebarLink().replace('class="mt-3 block', prevLine.startsWith('<a ') ? 'class="mt-3 block' : 'class="mt-5 block border-t border-[#184d32]/10 pt-5');
+    out = `${out.slice(0, ins)}\n        ${SIDE_OPEN}${link}${SIDE_CLOSE}${out.slice(ins)}`;
   }
   if (out !== a.html) {
     await writeFile(join(PAGES, a.file), out);
