@@ -267,7 +267,7 @@ var NEAR_BOGURA = { 'বগুড়া': 1 };
     done.querySelector('[data-done-line]').textContent = isOver() ? 'আমরা ফোন করে ট্রাকের খরচ জানাব।' : (trx ? 'টাকা পাঠানোর তথ্য পেয়েছি (TrxID: ' + trx + ')।' : 'আমরা ফোন করে মোট খরচ জানাব।');
     var note = done.querySelector('[data-pay-note]');
     // Courier fee can differ a little ("কম বেশি হলে ফোনে জানাব"), so that stays a promise to call.
-    note.textContent = isOver() ? '' : 'মিলিয়ে দেখে পার্সেল বুক করব। শাখায় পৌঁছালে SMS পাবেন, শাখায় আর কিছু দিতে হবে না। কুরিয়ার খরচ কম বেশি হলে ফোনে জানাব।';
+    note.textContent = isOver() ? '' : 'মিলিয়ে দেখে পার্সেল বুক করব, বুকিং রসিদের ছবি WhatsApp-এ পাঠাব। শাখায় পৌঁছালে SMS পাবেন, শাখায় আর কিছু দিতে হবে না। কুরিয়ার খরচ কম বেশি হলে ফোনে জানাব।';
     var dl = done.querySelector('[data-summary]');
     dl.textContent = '';
     rows.forEach(function (r, i) {
