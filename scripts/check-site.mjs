@@ -717,6 +717,11 @@ for (const file of files) {
   if (file.startsWith('area/') && kCards.length) err(file, 'area pages carry no khamari.bd card (only the profile thank-you line)');
   if (file === 'index.html' && kCards[0] !== 'home') err(file, 'home page must have exactly the visible "home" khamari.bd section');
   if (/data-khamari="sidebar"/.test(html) && !kCards.some((c) => c.startsWith('blog'))) err(file, 'khamari sidebar link without the guide card (only KHAMARI_GUIDES pages get both)');
+  // Inline editorial link to a khamari.bd blog article: guides only, at most one per page, always with data-khamari="inline_blog".
+  const kInline = [...html.matchAll(/<a [^>]*href="https:\/\/khamari\.bd\/blog\/[^"]*"[^>]*>/g)].map((m) => m[0]);
+  if (kInline.length > 1) err(file, 'more than one inline khamari.bd blog link; the rule is one per page');
+  if (kInline.length && !file.startsWith('blog/')) err(file, 'inline khamari.bd blog links belong in guides only (not home, tools or area pages)');
+  if (kInline.some((l) => !l.includes('data-khamari="inline_blog"'))) err(file, 'inline khamari.bd blog link must carry data-khamari="inline_blog"');
   const a = html.indexOf('<!-- faq:start -->');
   if (a !== -1) {
     const clean = (x) => x.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
