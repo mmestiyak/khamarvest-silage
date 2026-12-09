@@ -59,7 +59,7 @@ const line = (left, en) => {
     <div class="mx-auto mt-6 max-w-[1140px] border-t ${t.rule} ${t.pad} ${t.align} text-[15px]">
       <p class="text-[13px] font-bold uppercase tracking-wider ${t.head}">${en ? 'More from Khamarvest' : 'খামারভেস্টের অন্যান্য'}</p>
       <ul class="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 lg:grid-cols-4">
-        ${item(en ? 'Trichoderma compost for rooftop gardens and pots' : 'ছাদবাগান ও টবের ট্রাইকো কম্পোস্ট', COMPOST, 'compost.khamarvest.com')}
+        ${item(en ? 'Trichoderma compost for rooftop gardens and pots' : 'ছাদবাগান ও টবের ট্রাইকো কম্পোস্ট', COMPOST, en ? 'Khamarvest Compost' : 'খামারভেস্ট কম্পোস্ট')}
         ${item(en ? 'Simple silage guide with references' : 'সাইলেজের সহজ গাইড ও তথ্যসূত্র', SILAGEBD, 'Silage BD')}
         ${item(en ? "Free app for a cattle farm's accounts" : 'গরুর খামারের হিসাবের ফ্রি অ্যাপ', KHAMARI_FOOTER, 'খামারী.বিডি', ' data-khamari="footer"')}
         ${item(en ? 'Questions and answers for farmers' : 'খামারিদের প্রশ্নোত্তর গ্রুপ', FB_GROUP, en ? 'Silage BD Facebook group' : 'Silage BD ফেসবুক গ্রুপ', ' target="_blank" rel="noopener"')}
