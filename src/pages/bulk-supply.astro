@@ -1,0 +1,236 @@
+---
+import Base from '../layouts/Base.astro';
+import ProofPhotos from '../components/ProofPhotos.astro';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { product, bn } from '../../scripts/product.mjs';
+import { WA_NUMBER, CALL_TEL } from '../../scripts/contact.mjs';
+import { block as faqBlock } from '../../scripts/faq.mjs';
+
+// Every figure on this page comes from scripts/product.json at build time, so
+// `npm run set-price` keeps it right. Bulk price = per-kg price x 1000 per tonne.
+const site = JSON.parse(readFileSync(join(process.cwd(), 'scripts/site.json'), 'utf8'));
+const URL_ = 'https://silage.khamarvest.com/bulk-supply';
+const perTon = Math.round(product.pricePerKg * 1000);
+// Bangladeshi digit grouping: ১,২৭,৫০০ (lakh), not ১২৭,৫০০.
+const bnLakh = (n) => Number(n).toLocaleString('en-IN').replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]);
+const perTonBn = bnLakh(perTon);
+const bagsPerTon = 1000 / product.bagKg;
+const rows = [5, 10, 15, 20].map((t) => ({ t, bags: t * bagsPerTon, total: t * perTon }));
+const exampleTons = 15;
+const exampleTotal = bnLakh(exampleTons * perTon);
+
+const title = `সাইলেজ পাইকারি দাম: টনপ্রতি ${perTonBn} টাকা | খামারভেস্ট`;
+const description = `সাইলেজ টন হিসেবে কিনুন: টনপ্রতি ${perTonBn} টাকা, গাড়িভাড়া আলাদা। বড় মোটাতাজাকরণ ও ডেইরি খামারের জন্য ৫, ১০, ১৫, ২০ টনের হিসাব এখানে।`;
+
+const waText = 'আসসালামু আলাইকুম, আমি টন হিসেবে সাইলেজ নিতে চাই। নিচে লিখছি, কত টন লাগবে, কোন জেলা ও উপজেলা, কবে লাগবে আর কয়টা গরু আছে। গাড়িভাড়াসহ মোট খরচ জানাবেন।';
+const waHref = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText)}`;
+const callHref = `tel:${CALL_TEL}`;
+const callLocal = site.call;
+
+const btnWa = 'inline-flex min-h-11 items-center justify-center rounded-xl bg-[#0b5b38] px-5 py-3 text-base font-bold text-white hover:bg-[#0e7c4b]';
+const btnWaOnGreen = 'inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 py-3 text-base font-bold text-[#075a35] hover:bg-[#e5f5e9]';
+const btnCall = 'inline-flex min-h-11 items-center justify-center rounded-xl border border-[#0b5b38]/30 bg-white px-5 py-3 text-base font-bold text-[#0b5b38] hover:bg-[#e7f3e9]';
+const btnCallOnGreen = 'inline-flex min-h-11 items-center justify-center rounded-xl border border-white/60 px-5 py-3 text-base font-bold text-white hover:bg-white/10';
+const link = 'font-semibold text-[#0b6a3e] underline underline-offset-4';
+
+const faq = [
+  [`টনপ্রতি সাইলেজের দাম কত?`, `খামারভেস্ট সাইলেজ টনপ্রতি ${perTonBn} টাকা, অর্থাৎ কেজি ${product.perKgBn} টাকা। দামটা লোড পয়েন্টের, মানে যেখান থেকে বস্তা গাড়িতে ওঠে। গাড়িভাড়া এর মধ্যে ধরা নেই।`],
+  [`গাড়িভাড়া কি দামের মধ্যে ধরা আছে?`, `না, গাড়িভাড়া আলাদা। ঠিকানা আর কত টন, সেটা দেখে গাড়িভাড়া আলাদা করে জানানো হয়। আন্দাজ পেতে <a href="/blog/silage-poribohon-khoroch" class="${link}">সাইলেজের পরিবহন খরচের হিসাব</a> পড়তে পারেন, ঠিক খরচ জানতে WhatsApp-এ ঠিকানা পাঠান।`],
+  [`১ টনে কয়টা বস্তা হয়?`, `সাইলেজ ${product.bagKgBn} কেজির এয়ারটাইট বস্তায় আসে, তাই ১ টনে ${bn(bagsPerTon)}টা বস্তা। ${bn(exampleTons)} টন মানে ${bn(exampleTons * bagsPerTon)}টা বস্তা।`],
+  [`আমার খামারে কত টন লাগবে?`, `দুধের গাভীকে দৈনিক ২০ কেজি আর মোটাতাজাকরণের গরুকে ১৫ কেজির হিসাবে ধরা হয়। যেমন ১০০টা মোটাতাজা গরুকে ১৫ কেজি করে দিলে দিনে ১.৫ টন লাগে, ১০ দিনে ${bn(exampleTons)} টন। নিজের খামারের হিসাব দেখুন <a href="/tools/silage-calculator" class="${link}">সাইলেজ ক্যালকুলেটরে</a>।`],
+  [`টাকা কখন দিতে হয়?`, `বস্তা হাতে পেয়ে মান দেখে টাকা দেবেন, নগদে অথবা খামারভেস্টের নিজের নামের ব্যাংক অ্যাকাউন্টে ট্রান্সফার করে। আগে কোনো টাকা দিতে হয় না। অন্য কারও নামের অ্যাকাউন্টে টাকা পাঠাবেন না, আগে WhatsApp নম্বরে যাচাই করে নিন।`],
+  [`বস্তা কতদিন রাখা যায়?`, `এয়ারটাইট বস্তা না খুললে ৬ থেকে ১২ মাস ভালো থাকে। খোলার পর ২-৩ দিনের মধ্যে খাইয়ে ফেলতে হয়, তাই বেশি পরিমাণ নিলেও বস্তা ধরে ধরে খুলুন।`],
+  [`কোন এলাকায় ডেলিভারি হয়?`, `সারা বাংলাদেশেই ডেলিভারি হয়। ঠিকানা জানালে গাড়িভাড়াসহ মোট খরচ জানিয়ে দেওয়া হয়।`],
+];
+const faqText = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+// The visible block carries the same marker comments every other page has, and the
+// schema below is built from the same array, so they cannot drift apart.
+const faqHtml = faqBlock(faq);
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      '@id': `${URL_}#webpage`,
+      url: URL_,
+      name: title,
+      inLanguage: 'bn-BD',
+      isPartOf: { '@type': 'WebSite', url: 'https://silage.khamarvest.com/', name: 'খামারভেস্ট সাইলেজ' },
+    },
+    {
+      '@type': 'Product',
+      '@id': `${URL_}#product`,
+      name: 'খামারভেস্ট ভুট্টা সাইলেজ, টন হিসেবে',
+      alternateName: ['Bulk corn silage', 'Wholesale maize silage Bangladesh'],
+      category: 'Cattle feed',
+      description: `খামারভেস্ট সাইলেজ টন হিসেবে, বড় মোটাতাজাকরণ ও ডেইরি খামারের জন্য। ${product.bagKgBn} কেজির এয়ারটাইট বস্তায়, টনপ্রতি ${perTonBn} টাকা, গাড়িভাড়া আলাদা।`,
+      image: ['https://silage.khamarvest.com/img/silage-bag-1200.jpeg'],
+      brand: { '@type': 'Brand', name: 'Khamarvest Silage' },
+      offers: {
+        '@type': 'Offer',
+        name: 'Corn silage, per tonne (transport not included)',
+        price: String(perTon),
+        priceCurrency: product.currency,
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: String(perTon),
+          priceCurrency: product.currency,
+          unitCode: 'TNE',
+          unitText: 'tonne',
+          referenceQuantity: { '@type': 'QuantitativeValue', value: '1', unitCode: 'TNE' },
+        },
+        availability: 'https://schema.org/InStock',
+        itemCondition: 'https://schema.org/NewCondition',
+        priceValidUntil: product.priceValidUntil,
+        url: URL_,
+        areaServed: { '@type': 'Country', name: 'Bangladesh' },
+        seller: { '@type': 'Organization', name: 'খামারভেস্ট (Khamarvest)', telephone: CALL_TEL, url: 'https://silage.khamarvest.com/' },
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'হোম', item: 'https://silage.khamarvest.com/' },
+        { '@type': 'ListItem', position: 2, name: 'টন হিসেবে সাইলেজ', item: URL_ },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: faqText(q), acceptedAnswer: { '@type': 'Answer', text: faqText(a) } })),
+    },
+  ],
+};
+---
+<Base lang="bn" bodyClass="bg-[#f7f8f4] font-noto text-[#233126] antialiased" orderBar={true}>
+<Fragment slot="head">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href={URL_}>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="bn_BD">
+  <meta property="og:site_name" content="খামারভেস্ট (Khamarvest)">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={URL_}>
+  <meta property="og:image" content="https://silage.khamarvest.com/img/silage-production-1400.jpeg">
+  <link rel="preload" href="/fonts/noto-serif-bengali-400-700-bengali.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/site.css?v=34d944a0">
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)}></script>
+
+  <!-- favicon:start --><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/favicon-180.png"><!-- favicon:end -->
+</Fragment>
+
+  <header class="sticky top-0 z-20 border-b border-[#184d32]/10 bg-white/95 backdrop-blur">
+    <nav class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+      <a href="/" class="whitespace-nowrap text-lg font-bold tracking-tight text-[#075a35]">খামারভেস্ট সাইলেজ</a>
+      <div class="flex items-center gap-1 sm:gap-3">
+        <a href="/area/" class="whitespace-nowrap inline-flex min-h-11 items-center rounded-full px-2 py-1.5 sm:px-3 text-sm font-semibold text-[#075a35] hover:bg-[#e7f3e9]">সব এলাকা</a>
+        <a href="/blog/" class="whitespace-nowrap inline-flex min-h-11 items-center rounded-full px-2 py-1.5 sm:px-3 text-sm font-semibold text-[#075a35] hover:bg-[#e7f3e9]">গাইড</a>
+        <a href="/gallery" class="whitespace-nowrap inline-flex min-h-11 items-center rounded-full px-2 py-1.5 sm:px-3 text-sm font-semibold text-[#075a35] hover:bg-[#e7f3e9]">ছবি</a>
+        <a href="https://www.facebook.com/khamarvestSilage/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#0b5fcc]/10 px-3 py-1 font-semibold text-sm text-[#0b5fcc] transition hover:bg-[#0b5fcc] hover:text-white"><svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg><span class="hidden sm:inline">Facebook</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="border-b border-[#184d32]/10 bg-[#eaf5eb]">
+      <div class="mx-auto max-w-5xl px-5 py-10 sm:px-6 sm:py-14">
+        <p class="text-sm font-bold tracking-wide text-[#147447]">বড় খামারের জন্য</p>
+        <h1 class="mt-3 max-w-3xl text-3xl font-bold leading-snug text-[#123b28] sm:text-4xl">সাইলেজ পাইকারি দাম: টনপ্রতি {perTonBn} টাকা</h1>
+        <p class="mt-3 max-w-3xl text-lg leading-8 text-[#456451]">বড় মোটাতাজাকরণ আর ডেইরি খামারের জন্য টন হিসেবে সাইলেজ। কেজি {product.perKgBn} টাকা, মানে টনে {perTonBn} টাকা।</p>
+        <p class="mt-4 inline-block rounded-xl border border-[#e4b44c]/50 bg-[#fff8e6] px-4 py-3 text-base font-bold text-[#724c00]">গাড়িভাড়া আলাদা। দূরত্ব দেখে আলাদা করে জানানো হয়।</p>
+        <div data-cta="bulk_hero" class="mt-6 flex flex-wrap gap-3">
+          <a href={waHref} target="_blank" rel="noopener" class={btnWa}>WhatsApp-এ টন জানান</a>
+          <a href={callHref} class={btnCall}>কল করুন {callLocal}</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="mx-auto max-w-5xl px-5 py-8 sm:px-6">
+      <h2 class="text-2xl font-bold text-[#123b28]">কাদের জন্য</h2>
+      <ul class="mt-4 grid gap-4 sm:grid-cols-3">
+        <li class="rounded-xl border border-[#184d32]/10 bg-white p-5"><strong class="block text-[#0b6a3e]">বড় মোটাতাজাকরণ খামার</strong>যাদের গরুর সংখ্যা বেশি, দিনে টন টন লাগে</li>
+        <li class="rounded-xl border border-[#184d32]/10 bg-white p-5"><strong class="block text-[#0b6a3e]">ডেইরি খামার</strong>অনেক গাভীর জন্য একসাথে অনেকটা মাল রাখতে চান</li>
+        <li class="rounded-xl border border-[#184d32]/10 bg-white p-5"><strong class="block text-[#0b6a3e]">কোরবানির গরু মোটাতাজা করা খামার</strong>কোরবানির আগে গরু তৈরি করছেন, খাবার আগেই জোগাড় করতে চান</li>
+      </ul>
+
+      <section id="price" class="mt-9 rounded-2xl border border-[#e4b44c]/40 bg-[#fff8e6] p-5 sm:p-6">
+        <h2 class="text-2xl font-bold text-[#724c00]">টনের দাম (২০২৬)</h2>
+        <p class="mt-2 text-lg text-[#624d24]">১ টন = ১,০০০ কেজি = {bn(bagsPerTon)}টা {product.bagKgBn} কেজির বস্তা। দাম টনপ্রতি <strong>{perTonBn} টাকা</strong>, লোড পয়েন্টে।</p>
+        <p class="mt-3 rounded-xl bg-white p-4 text-lg font-bold text-[#724c00]">গাড়িভাড়া এই দামের মধ্যে নেই। ঠিকানা ও কত টন, সেটা দেখে গাড়িভাড়া আলাদা জানানো হয়।</p>
+        <div class="mt-4 overflow-x-auto rounded-xl border border-[#184d32]/10 bg-white">
+          <table class="w-full text-left text-base">
+            <caption class="p-4 text-left text-sm text-[#54705d]">গাড়িভাড়া ছাড়া দাম</caption>
+            <thead class="bg-[#eaf5eb] font-bold text-[#123b28]">
+              <tr>
+                <th class="border-b border-[#184d32]/10 p-4">টন</th>
+                <th class="border-b border-[#184d32]/10 p-4">বস্তা ({product.bagKgBn} কেজি)</th>
+                <th class="border-b border-[#184d32]/10 p-4">মোট দাম</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr>
+                  <td class="border-b border-[#184d32]/10 p-4 font-semibold text-[#0b6a3e]">{bn(r.t)} টন</td>
+                  <td class="border-b border-[#184d32]/10 p-4">{bn(r.bags)}টা</td>
+                  <td class="border-b border-[#184d32]/10 p-4 font-semibold">{bnLakh(r.total)} টাকা</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-4 text-base leading-7 text-[#624d24]">গাড়িভাড়া কেমন পড়ে তার আন্দাজ পেতে পড়ুন <a href="/blog/silage-poribohon-khoroch" class={link}>সাইলেজের পরিবহন খরচ: কীভাবে হিসাব হয়</a>। আপনার ঠিকানায় ঠিক কত পড়বে, সেটা জানতে <a href={waHref} target="_blank" rel="noopener" class={link}>WhatsApp-এ ঠিকানা পাঠান</a>।</p>
+      </section>
+
+      <h2 class="mt-9 text-2xl font-bold text-[#123b28]">অর্ডারের নিয়ম</h2>
+      <ol class="mt-4 grid gap-4 sm:grid-cols-2">
+        <li class="rounded-xl border border-[#184d32]/10 bg-white p-5"><strong class="block text-[#0b6a3e]">১. কত টন, কোথায়, কবে</strong>কত টন লাগবে, জেলা ও উপজেলা কোনটা, কবে লাগবে, WhatsApp-এ জানান। কয়টা গরু আছে সেটাও লিখলে হিসাব মেলানো সহজ হয়।</li>
+        <li class="rounded-xl border border-[#184d32]/10 bg-white p-5"><strong class="block text-[#0b6a3e]">২. গাড়িভাড়া জানাব</strong>আপনার ঠিকানা দেখে আমরা গাড়িভাড়া জানিয়ে দেব।</li>
+        <li class="rounded-xl border border-[#184d32]/10 bg-white p-5"><strong class="block text-[#0b6a3e]">৩. কনফার্ম করুন</strong>সাইলেজের দাম আর গাড়িভাড়া মিলিয়ে মোট খরচ ঠিক হলে অর্ডার কনফার্ম।</li>
+        <li class="rounded-xl border border-[#184d32]/10 bg-white p-5"><strong class="block text-[#0b6a3e]">৪. মাল বুঝে টাকা</strong>বস্তা হাতে পেয়ে মান দেখে টাকা দেবেন, নগদে বা খামারভেস্টের নামের ব্যাংক অ্যাকাউন্টে। আগে কোনো টাকা নয়।</li>
+      </ol>
+      <div data-cta="bulk_steps" class="mt-4 flex flex-wrap gap-3">
+        <a href={waHref} target="_blank" rel="noopener" class={btnWa}>WhatsApp-এ টন জানান</a>
+        <a href={callHref} class={btnCall}>কল করুন {callLocal}</a>
+      </div>
+
+      <section class="mt-9">
+        <h2 class="text-2xl font-bold text-[#123b28]">বোঝাই করা গাড়ির আসল ছবি</h2>
+        <p class="mt-2 text-base leading-7 text-[#456451]">কোনো স্টক ছবি নয়। বস্তা বোঝাই গাড়ির ছবিগুলো আমাদের নিজেদের কাজের।</p>
+        <div class="mt-4"><ProofPhotos variant="order" /></div>
+      </section>
+
+      <div class="mt-9">
+        <Fragment set:html={faqHtml} />
+      </div>
+
+      <section data-cta="bulk_bottom" class="mt-10 rounded-2xl bg-[#0b5b38] px-6 py-8 text-white sm:px-8">
+        <h2 class="text-2xl font-bold">টন হিসেবে নিতে চান?</h2>
+        <p class="mt-3 max-w-2xl text-lg leading-8 text-[#e1f5e6]">টনপ্রতি {perTonBn} টাকা, গাড়িভাড়া আলাদা। {bn(exampleTons)} টনের সাইলেজ {exampleTotal} টাকা, তার সঙ্গে আপনার ঠিকানার গাড়িভাড়া। কত টন, কোন জেলা আর কবে লাগবে, WhatsApp-এ জানালেই গাড়িভাড়া জানিয়ে দেব।</p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a href={waHref} target="_blank" rel="noopener" class={btnWaOnGreen}>WhatsApp-এ টন জানান</a>
+          <a href={callHref} class={btnCallOnGreen}>কল করুন {callLocal}</a>
+        </div>
+      </section>
+
+      <p class="mt-6 text-base leading-7 text-[#456451]">১-২০ বস্তার ছোট অর্ডার? <a href="/" class={link}>বস্তার দাম আর অর্ডারের নিয়ম</a> দেখুন।</p>
+    </div>
+  </main>
+  <footer class="border-t border-[#184d32]/10 bg-white px-5 py-7 text-center text-sm text-[#54705d]">© ২০২৬ খামারভেস্ট সাইলেজ · <a href="/area/" class="font-medium text-[#0b6a3e] underline">ডেলিভারি এলাকা</a> · <a href="/blog/" class="font-medium text-[#0b6a3e] underline">সব গাইড</a> · <a href="/tools/" class="font-medium text-[#0b6a3e] underline">ফ্রি টুলস</a> · <a href="/about" class="font-medium text-[#0b6a3e] underline">আমাদের সম্পর্কে</a>
+    <!-- credit:start -->
+    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] text-[#54705d]">খামারভেস্ট ছাদবাগান ও টবের জন্য ট্রাইকো কম্পোস্টও বানায়: <a href="https://compost.khamarvest.com/" class="underline underline-offset-2">compost.khamarvest.com</a></p>
+    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] text-[#54705d]">সাইলেজের সহজ গাইড ও তথ্যসূত্র: <a href="https://silagebd.com/" class="underline underline-offset-2">Silage BD</a></p>
+    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] text-[#54705d]">গরুর খামারের হিসাব রাখার ফ্রি অ্যাপ: <a href="https://khamari.bd/?utm_source=silage_khamarvest&utm_medium=referral&utm_campaign=khamari_launch&utm_content=footer" data-khamari="footer" class="underline underline-offset-2">খামারী.বিডি</a></p>
+    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] text-[#54705d]">খামারিদের প্রশ্নোত্তর গ্রুপ: <a href="https://www.facebook.com/groups/3200411093487700" target="_blank" rel="noopener" class="underline underline-offset-2">Silage BD ফেসবুক গ্রুপ</a></p>
+        <p class="mx-auto max-w-[1140px] px-2 pb-3 text-center text-[14px] text-[#54705d]">ওয়েবসাইট তৈরি ও দেখাশোনা: <a href="https://mmestiyak.com" rel="author" class="underline underline-offset-2">মীর ইশতিয়াক (Meer Estiyak)</a>, সহপ্রতিষ্ঠাতা, খামারভেস্ট</p>
+    <!-- credit:end -->
+  </footer>
+<script src="/js/leads.js" defer is:inline></script>
+<script src="/js/ga.js" defer is:inline></script>
+</Base>
