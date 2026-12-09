@@ -711,11 +711,11 @@ for (const file of files) {
     try { want = evaluate(m[1], file); } catch (e) { err(file, e.message); continue; }
     if (m[2] !== want) err(file, `figure "${m[2]}" should be ${want} by its formula "${m[1]}". Run npm run build`);
   }
-  // khamari.bd promo: at most one card per page; area pages carry no card; home has the visible "home" one.
+  // khamari.bd promo: at most one card per page; area pages carry no card; home carries none (footer text link only).
   const kCards = [...html.matchAll(/data-khamari-card="([a-z_]+)"/g)].map((m) => m[1]);
   if (kCards.length > 1) err(file, `more than one khamari.bd card (${kCards.join(', ')}); the rule is one per page`);
   if (file.startsWith('area/') && kCards.length) err(file, 'area pages carry no khamari.bd card (only the profile thank-you line)');
-  if (file === 'index.html' && kCards[0] !== 'home') err(file, 'home page must have exactly the visible "home" khamari.bd section');
+  if (file === 'index.html' && kCards.length) err(file, 'home page carries no khamari.bd card (it competes with the WhatsApp order CTA); only the footer text link');
   if (/data-khamari="sidebar"/.test(html) && !kCards.some((c) => c.startsWith('blog'))) err(file, 'khamari sidebar link without the guide card (only KHAMARI_GUIDES pages get both)');
   // Inline editorial link to a khamari.bd blog article: guides only, at most one per page, always with data-khamari="inline_blog".
   const kInline = [...html.matchAll(/<a [^>]*href="https:\/\/khamari\.bd\/blog\/[^"]*"[^>]*>/g)].map((m) => m[0]);

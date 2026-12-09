@@ -1,8 +1,7 @@
 // The one khamari.bd promo card (a free Bangla farm-accounts app, sister product).
 // At most ONE card per page (a sidebar text link, the footer line and the profile
 // thank-you line are not cards): the calculator result on the two /tools calculators
-// (hidden until the visitor changes an input), a visible section on the home page
-// (khamariHomeSection, replaces the calculator card there), the guides in
+// (hidden until the visitor changes an input), (the home page carries no card, only the footer text link; khamariHomeSection is unused), the guides in
 // KHAMARI_GUIDES (scripts/related-guides.mjs: after the article body, or mid-article
 // for the cost-heavy ones), and the order confirmation on /courier and /form.
 // Text links: guide sidebar (khamariSidebarLink), profile thank-you (khamariProfileLine),
