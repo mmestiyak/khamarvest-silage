@@ -44,23 +44,31 @@ export const FOUNDER = {
 const COMPOST = 'https://compost.khamarvest.com/';
 const SILAGEBD = 'https://silagebd.com/';
 const FB_GROUP = 'https://www.facebook.com/groups/3200411093487700';
-const line = (dark, en) => `${OPEN}
-    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] ${dark ? 'text-[#a9c3b2]' : 'text-[#54705d]'}">${en
-      ? 'Khamarvest also makes Trichoderma compost for rooftop gardens and pots:'
-      : 'খামারভেস্ট ছাদবাগান ও টবের জন্য ট্রাইকো কম্পোস্টও বানায়:'} <a href="${COMPOST}" class="underline underline-offset-2${dark ? ' text-[#d7e6dc] hover:text-white' : ''}">compost.khamarvest.com</a></p>
-    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] ${dark ? 'text-[#a9c3b2]' : 'text-[#54705d]'}">${en
-      ? 'Simple silage guide with references:'
-      : 'সাইলেজের সহজ গাইড ও তথ্যসূত্র:'} <a href="${SILAGEBD}" class="underline underline-offset-2${dark ? ' text-[#d7e6dc] hover:text-white' : ''}">Silage BD</a></p>
-    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] ${dark ? 'text-[#a9c3b2]' : 'text-[#54705d]'}">${en
-      ? 'Free app for keeping a cattle farm\'s accounts:'
-      : 'গরুর খামারের হিসাব রাখার ফ্রি অ্যাপ:'} <a href="${KHAMARI_FOOTER}" data-khamari="footer" class="underline underline-offset-2${dark ? ' text-[#d7e6dc] hover:text-white' : ''}">খামারী.বিডি</a></p>
-    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] ${dark ? 'text-[#a9c3b2]' : 'text-[#54705d]'}">${en
-      ? 'Questions and answers for farmers:'
-      : 'খামারিদের প্রশ্নোত্তর গ্রুপ:'} <a href="${FB_GROUP}" target="_blank" rel="noopener" class="underline underline-offset-2${dark ? ' text-[#d7e6dc] hover:text-white' : ''}">${en ? 'Silage BD Facebook group' : 'Silage BD ফেসবুক গ্রুপ'}</a></p>
-        <p class="mx-auto max-w-[1140px] px-2 pb-3 text-center text-[14px] ${dark ? 'text-[#a9c3b2]' : 'text-[#54705d]'}">${en
+// Redesigned 2026-12-10 (owner: the five stacked centred sentences "look so bad"):
+// a headed group of four sister links (label above link, 2 cols on phones, 4 from sm up),
+// then one small bottom row with the author credit. Dark footers (home, /form, /courier)
+// also get the (c) line here, in the same bottom row. Hrefs, rel/target and data-* are unchanged.
+const line = (dark, en) => {
+  const t = dark
+    ? { rule: 'border-white/10', head: 'text-[#d7e6dc]', label: 'text-[#a9c3b2]', link: 'text-white hover:text-[#bfe3cc]', foot: 'text-[#a9c3b2]', flink: 'text-[#d7e6dc] hover:text-white', align: 'text-left', pad: 'pt-6', row: 'items-start sm:items-center sm:justify-start' }
+    : { rule: 'border-[#184d32]/10', head: 'text-[#0b5b38]', label: 'text-[#54705d]', link: 'text-[#0b6a3e] hover:text-[#0b5b38]', foot: 'text-[#54705d]', flink: 'text-[#0b6a3e]', align: 'text-center', pad: 'pt-5', row: 'items-center sm:justify-center' };
+  const a = 'class="font-semibold underline decoration-1 underline-offset-4 ' + t.link + '"';
+  const item = (label, href, text, extra = '') => `<li><span class="block text-[13px] leading-5 ${t.label}">${label}</span><a href="${href}"${extra} ${a}>${text}</a></li>`;
+  return `${OPEN}
+    <div class="mx-auto mt-6 max-w-[1140px] border-t ${t.rule} ${t.pad} ${t.align} text-[15px]">
+      <p class="text-[13px] font-bold uppercase tracking-wider ${t.head}">${en ? 'More from Khamarvest' : 'খামারভেস্টের অন্যান্য'}</p>
+      <ul class="mt-2 grid grid-cols-1 gap-x-5 gap-y-1 min-[480px]:grid-cols-2 lg:grid-cols-4">
+        ${item(en ? 'Trichoderma compost for rooftop gardens and pots' : 'ছাদবাগান ও টবের ট্রাইকো কম্পোস্ট', COMPOST, 'compost.khamarvest.com')}
+        ${item(en ? 'Simple silage guide with references' : 'সাইলেজের সহজ গাইড ও তথ্যসূত্র', SILAGEBD, 'Silage BD')}
+        ${item(en ? "Free app for a cattle farm's accounts" : 'গরুর খামারের হিসাবের ফ্রি অ্যাপ', KHAMARI_FOOTER, 'খামারী.বিডি', ' data-khamari="footer"')}
+        ${item(en ? 'Questions and answers for farmers' : 'খামারিদের প্রশ্নোত্তর গ্রুপ', FB_GROUP, en ? 'Silage BD Facebook group' : 'Silage BD ফেসবুক গ্রুপ', ' target="_blank" rel="noopener"')}
+      </ul>
+      <p class="mt-4 flex flex-col gap-x-2 gap-y-1 sm:flex-row sm:flex-wrap text-[13px] leading-5 ${t.foot} ${t.row}">${dark ? '<span>© ২০২৬ খামারভেস্ট (Khamarvest)</span><span aria-hidden="true" class="hidden sm:inline">·</span>' : ''}<span>${en
       ? 'Website built and maintained by'
-      : 'ওয়েবসাইট তৈরি ও দেখাশোনা:'} <a href="${SITE}" rel="author" class="underline underline-offset-2${dark ? ' text-[#d7e6dc] hover:text-white' : ''}">${en ? 'Meer Estiyak' : 'মীর ইশতিয়াক (Meer Estiyak)'}</a>, ${en ? 'co-founder, Khamarvest' : 'সহপ্রতিষ্ঠাতা, খামারভেস্ট'}</p>
+      : 'ওয়েবসাইট তৈরি ও দেখাশোনা:'} <a href="${SITE}" rel="author" class="underline underline-offset-2 ${t.flink}">${en ? 'Meer Estiyak' : 'মীর ইশতিয়াক (Meer Estiyak)'}</a>, ${en ? 'co-founder, Khamarvest' : 'সহপ্রতিষ্ঠাতা, খামারভেস্ট'}</span></p>
+    </div>
     ${CLOSE}`;
+};
 
 export const KHAMARI_FOOTER = 'https://khamari.bd/?utm_source=silage_khamarvest&utm_medium=referral&utm_campaign=khamari_launch&utm_content=footer';
 const SKIP = new Set(['guide-book.astro']);

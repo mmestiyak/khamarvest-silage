@@ -761,7 +761,7 @@ import ProofPhotos from '../components/ProofPhotos.astro';
   </script>
   <link rel="preload" href="/fonts/noto-serif-bengali-400-700-bengali.woff2" as="font" type="font/woff2" crossorigin="">
   <!-- JPEG, not WebP: on this photo mozjpeg is the smaller file at every width (see scripts/optimize-images.mjs). -->
-  <link rel="stylesheet" href="/css/site.css?v=34d944a0">
+  <link rel="stylesheet" href="/css/site.css?v=ab455a8b">
   <style is:inline>
     /* Range sliders: a 10px track with a ~16px thumb is too small a target for a farmer's thumb */
     input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 9999px; background: rgb(14,124,75); border: 3px solid #fff; box-shadow: 0 0 0 1px rgb(14,124,75); cursor: pointer; }
@@ -795,9 +795,9 @@ import ProofPhotos from '../components/ProofPhotos.astro';
     input[type="radio"].cf-radio { accent-color: #ea580c; width: 15px; height: 15px; }
     /* Glowing WhatsApp button */
     @keyframes waPulse {
-      0%   { box-shadow: 0 0 0 0 rgba(37,211,102,.65), 0 6px 24px rgba(37,211,102,.45); }
-      70%  { box-shadow: 0 0 0 22px rgba(37,211,102,0), 0 6px 28px rgba(37,211,102,.55); }
-      100% { box-shadow: 0 0 0 0 rgba(37,211,102,0), 0 6px 24px rgba(37,211,102,.45); }
+      0%   { box-shadow: 0 0 0 0 rgba(37,211,102,.45); }
+      70%  { box-shadow: 0 0 0 12px rgba(37,211,102,0); }
+      100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); }
     }
     .wa-glow { animation: waPulse 1.8s ease-out infinite; }
     @media (prefers-reduced-motion: reduce) { .wa-glow { animation: none; } }
@@ -1424,33 +1424,40 @@ import ProofPhotos from '../components/ProofPhotos.astro';
   <!-- ═══════════ SECTION 7 · FOOTER  (black) ═══════════ -->
   </main>
 
-  <footer class="bg-[#0b2e1f] px-4 pb-2 font-hind text-[15px] text-[#d7e6dc]">
-    <div class="mx-auto grid max-w-[1140px] gap-6 py-8 md:grid-cols-[1.2fr_1fr] md:items-start">
-      <div class="text-center md:text-left">
-        <p class="text-[20px] font-semibold text-white">খামারভেস্ট সাইলেজ <span class="font-normal text-[#a9c3b2]">(Khamarvest)</span></p>
-        <p class="mt-1">বগুড়ায় তৈরি ভুট্টা সাইলেজ, <!--area-count-->৪১<!--/area-count--> জেলায় হোম ডেলিভারি। টাকা পণ্য হাতে পেয়ে।</p>
-        <div class="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
-          <a href="https://wa.me/8801334211984" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/20 px-3 font-semibold text-white hover:bg-white/10">WhatsApp 01334-211984</a>
-          <a href="tel:+8801334211984" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/20 px-3 font-semibold text-white hover:bg-white/10">কল 01334-211984</a>
+  <footer class="bg-[#0b2e1f] px-4 pb-8 font-hind text-[15px] text-[#d7e6dc] md:pb-24">
+    <div class="mx-auto grid max-w-[1140px] gap-8 py-10 md:grid-cols-[1.4fr_1fr] md:gap-12">
+      <div>
+        <p class="text-[22px] font-bold leading-snug text-white">খামারভেস্ট সাইলেজ <span class="text-[16px] font-normal text-[#a9c3b2]">(Khamarvest)</span></p>
+        <p class="mt-2 max-w-[34rem] text-[16px] leading-7">বগুড়ায় তৈরি ভুট্টা সাইলেজ, <!--area-count-->৪১<!--/area-count--> জেলায় হোম ডেলিভারি। টাকা পণ্য হাতে পেয়ে।</p>
+        <div class="mt-5 grid gap-3 min-[480px]:flex min-[480px]:flex-wrap">
+          <a href="https://wa.me/8801334211984" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#25D366] px-5 text-[16px] font-bold text-[#073321] transition hover:bg-[#3ddc7b]">WhatsApp 01334-211984</a>
+          <a href="tel:+8801334211984" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/30 bg-white/10 px-5 text-[16px] font-bold text-white transition hover:bg-white/20">কল 01334-211984</a>
         </div>
-        <p class="mt-3 text-[14px] text-[#a9c3b2]">অন্য নম্বর: <a href="tel:+8801300886298" class="underline underline-offset-2 hover:text-white">01300-886298</a>, <a href="tel:+8801575805542" class="underline underline-offset-2 hover:text-white">01575-805542</a></p>
+        <p class="mt-4 text-[14px] text-[#a9c3b2]">অন্য নম্বর: <a href="tel:+8801300886298" class="underline underline-offset-2 hover:text-white">01300-886298</a>, <a href="tel:+8801575805542" class="underline underline-offset-2 hover:text-white">01575-805542</a></p>
       </div>
-      <nav aria-label="ফুটার লিংক" class="grid grid-cols-2 gap-x-6 text-center md:text-left">
-        <a href="/blog/" class="inline-flex min-h-11 items-center justify-center text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline md:justify-start">সাইলেজ গাইড</a>
-        <a href="/tools/" class="inline-flex min-h-11 items-center justify-center text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline md:justify-start">ফ্রি টুলস</a>
-        <a href="/area/" class="inline-flex min-h-11 items-center justify-center text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline md:justify-start">জেলাভিত্তিক ডেলিভারি</a>
-        <a href="/about" class="inline-flex min-h-11 items-center justify-center text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline md:justify-start">আমাদের সম্পর্কে</a>
-        <a href="https://www.facebook.com/khamarvestSilage/" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center justify-center text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline md:justify-start">Facebook</a>
-        <a href="/corn-silage-bangladesh" hreflang="en" class="inline-flex min-h-11 items-center justify-center text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline md:justify-start">English</a>
+      <nav aria-label="ফুটার লিংক">
+        <p class="text-[13px] font-bold uppercase tracking-wider text-[#a9c3b2]">দরকারি লিংক</p>
+        <div class="mt-2 grid grid-cols-2 gap-x-6">
+          <a href="/blog/" class="inline-flex min-h-11 items-center text-[16px] text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline">সাইলেজ গাইড</a>
+          <a href="/tools/" class="inline-flex min-h-11 items-center text-[16px] text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline">ফ্রি টুলস</a>
+          <a href="/area/" class="inline-flex min-h-11 items-center text-[16px] text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline">জেলাভিত্তিক ডেলিভারি</a>
+          <a href="/about" class="inline-flex min-h-11 items-center text-[16px] text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline">আমাদের সম্পর্কে</a>
+          <a href="https://www.facebook.com/khamarvestSilage/" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center text-[16px] text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline">Facebook</a>
+          <a href="/corn-silage-bangladesh" hreflang="en" class="inline-flex min-h-11 items-center text-[16px] text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline">English</a>
+        </div>
       </nav>
     </div>
-    <p class="mx-auto max-w-[1140px] border-t border-white/10 pt-4 text-center text-[14px] text-[#a9c3b2]">© ২০২৬ খামারভেস্ট (Khamarvest)</p>
     <!-- credit:start -->
-    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] text-[#a9c3b2]">খামারভেস্ট ছাদবাগান ও টবের জন্য ট্রাইকো কম্পোস্টও বানায়: <a href="https://compost.khamarvest.com/" class="underline underline-offset-2 text-[#d7e6dc] hover:text-white">compost.khamarvest.com</a></p>
-    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] text-[#a9c3b2]">সাইলেজের সহজ গাইড ও তথ্যসূত্র: <a href="https://silagebd.com/" class="underline underline-offset-2 text-[#d7e6dc] hover:text-white">Silage BD</a></p>
-    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] text-[#a9c3b2]">গরুর খামারের হিসাব রাখার ফ্রি অ্যাপ: <a href="https://khamari.bd/?utm_source=silage_khamarvest&utm_medium=referral&utm_campaign=khamari_launch&utm_content=footer" data-khamari="footer" class="underline underline-offset-2 text-[#d7e6dc] hover:text-white">খামারী.বিডি</a></p>
-    <p class="mx-auto max-w-[1140px] px-2 pb-1 text-center text-[14px] text-[#a9c3b2]">খামারিদের প্রশ্নোত্তর গ্রুপ: <a href="https://www.facebook.com/groups/3200411093487700" target="_blank" rel="noopener" class="underline underline-offset-2 text-[#d7e6dc] hover:text-white">Silage BD ফেসবুক গ্রুপ</a></p>
-        <p class="mx-auto max-w-[1140px] px-2 pb-3 text-center text-[14px] text-[#a9c3b2]">ওয়েবসাইট তৈরি ও দেখাশোনা: <a href="https://mmestiyak.com" rel="author" class="underline underline-offset-2 text-[#d7e6dc] hover:text-white">মীর ইশতিয়াক (Meer Estiyak)</a>, সহপ্রতিষ্ঠাতা, খামারভেস্ট</p>
+    <div class="mx-auto mt-6 max-w-[1140px] border-t border-white/10 pt-6 text-left text-[15px]">
+      <p class="text-[13px] font-bold uppercase tracking-wider text-[#d7e6dc]">খামারভেস্টের অন্যান্য</p>
+      <ul class="mt-2 grid grid-cols-1 gap-x-5 gap-y-1 min-[480px]:grid-cols-2 lg:grid-cols-4">
+        <li><span class="block text-[13px] leading-5 text-[#a9c3b2]">ছাদবাগান ও টবের ট্রাইকো কম্পোস্ট</span><a href="https://compost.khamarvest.com/" class="font-semibold underline decoration-1 underline-offset-4 text-white hover:text-[#bfe3cc]">compost.khamarvest.com</a></li>
+        <li><span class="block text-[13px] leading-5 text-[#a9c3b2]">সাইলেজের সহজ গাইড ও তথ্যসূত্র</span><a href="https://silagebd.com/" class="font-semibold underline decoration-1 underline-offset-4 text-white hover:text-[#bfe3cc]">Silage BD</a></li>
+        <li><span class="block text-[13px] leading-5 text-[#a9c3b2]">গরুর খামারের হিসাবের ফ্রি অ্যাপ</span><a href="https://khamari.bd/?utm_source=silage_khamarvest&utm_medium=referral&utm_campaign=khamari_launch&utm_content=footer" data-khamari="footer" class="font-semibold underline decoration-1 underline-offset-4 text-white hover:text-[#bfe3cc]">খামারী.বিডি</a></li>
+        <li><span class="block text-[13px] leading-5 text-[#a9c3b2]">খামারিদের প্রশ্নোত্তর গ্রুপ</span><a href="https://www.facebook.com/groups/3200411093487700" target="_blank" rel="noopener" class="font-semibold underline decoration-1 underline-offset-4 text-white hover:text-[#bfe3cc]">Silage BD ফেসবুক গ্রুপ</a></li>
+      </ul>
+      <p class="mt-4 flex flex-col gap-x-2 gap-y-1 sm:flex-row sm:flex-wrap text-[13px] leading-5 text-[#a9c3b2] items-start sm:items-center sm:justify-start"><span>© ২০২৬ খামারভেস্ট (Khamarvest)</span><span aria-hidden="true" class="hidden sm:inline">·</span><span>ওয়েবসাইট তৈরি ও দেখাশোনা: <a href="https://mmestiyak.com" rel="author" class="underline underline-offset-2 text-[#d7e6dc] hover:text-white">মীর ইশতিয়াক (Meer Estiyak)</a>, সহপ্রতিষ্ঠাতা, খামারভেস্ট</span></p>
+    </div>
     <!-- credit:end -->
   </footer>
 
