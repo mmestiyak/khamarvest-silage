@@ -6,7 +6,7 @@ on and posting in. Copy from here, do not rewrite from scratch each time.
 
 Facts to keep consistent everywhere (change them here first if they ever change):
 
-- Price: ৮.৫০ টাকা/কেজি, ৫০ কেজি এয়ারটাইট বস্তা ৪২৫ টাকা, at the load point; transport quoted per order. Bulk discount negotiable.
+- Price: ৮.৫০ টাকা/কেজি, ৫০ কেজি এয়ারটাইট বস্তা ৪২৫ টাকা, at the load point; transport quoted per order. No bulk discount; by the tonne it is per-kg x 1000, truck fare extra.
 - Daily feeding: দুধের গাভী ১৫-২৫ কেজি, মোটাতাজাকরণ ১০-২০ কেজি, ছাগল/ভেড়া ১-২ কেজি.
 - Storage: unopened airtight bag ৬-১২ মাস; after opening use within ২-৩ দিন.
 - Payment: cash on delivery, nationwide. Transport quoted per order on the confirmation call.
@@ -58,8 +58,8 @@ stage, chop them, and let them ferment naturally in airtight 50 kg bags, so farm
 green-fodder nutrition all year, including the winter and monsoon months when fresh grass
 is scarce or risky to feed.
 
-Price is BDT 8.50 per kg, packed in 50 kg airtight bags at BDT 425 per bag, with discounts
-negotiable on bulk orders. An unopened bag keeps 6 to 12 months, and should be used within
+Price is BDT 8.50 per kg, packed in 50 kg airtight bags at BDT 425 per bag, with no bulk
+discount (a tonne is per-kg x 1000, truck fare extra). An unopened bag keeps 6 to 12 months, and should be used within
 2 to 3 days once opened. Typical daily feeding is 15 to 25 kg for a dairy cow, 10 to 20 kg
 for fattening cattle and 1 to 2 kg for goats and sheep.
 
@@ -78,8 +78,8 @@ stage, chop them, and let them ferment naturally in airtight 50 kg bags, so farm
 green fodder all year, including the winter and monsoon months when fresh grass is scarce
 or unsafe to feed.
 
-Our silage sells at BDT 8.50 per kg in 50 kg airtight bags (BDT 425 per bag), with discounts
-negotiable on bulk and recurring orders. An unopened bag keeps 6 to 12 months and should be
+Our silage sells at BDT 8.50 per kg in 50 kg airtight bags (BDT 425 per bag), with no bulk
+discount (a tonne is per-kg x 1000, truck fare extra). An unopened bag keeps 6 to 12 months and should be
 used within 2 to 3 days once opened. Typical daily feeding is 15 to 25 kg per dairy cow,
 10 to 20 kg per fattening animal, and 1 to 2 kg per goat or sheep.
 
@@ -114,7 +114,7 @@ complete profile, but an inflated one costs you the deal when a buyer checks.
 ### Product listing (for directories with a product field)
 Product: Corn Silage, 50 kg airtight bag
 Price: BDT 425 per bag (BDT 8.50 per kg)
-Minimum order: negotiable, ask on WhatsApp
+Minimum order: none, one bag is fine
 Payment: cash on delivery
 Shelf life: 6 to 12 months unopened
 Suitable for: dairy cows, beef fattening cattle, goats, sheep, buffalo
@@ -224,7 +224,7 @@ Facebook: https://www.facebook.com/khamarvestSilage/
 খামারভেস্ট সাইলেজ · খাঁটি ভুট্টা সাইলেজ, সারাদেশে ডেলিভারি
 
 দাম: ৮.৫০ টাকা কেজি, ৫০ কেজি এয়ারটাইট বস্তা ৪২৫ টাকা। পণ্য হাতে পেয়ে টাকা (ক্যাশ অন
-ডেলিভারি)। বেশি নিলে দাম আলোচনাসাপেক্ষ।
+ডেলিভারি)। টন হিসেবে নিলে দাম কেজির দাম × ১০০০, ছাড় নেই; গাড়িভাড়া আলাদা।
 
 অর্ডার দিতে WhatsApp-এ নাম, এলাকা আর কত বস্তা লাগবে লিখে পাঠান: https://wa.me/8801334211984
 

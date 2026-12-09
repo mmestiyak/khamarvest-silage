@@ -222,7 +222,7 @@ ${d.localCall ? `        <p class="mt-1 text-base text-[#33483a]">${d.slug === '
     <div class="mx-auto max-w-5xl px-5 py-8 sm:px-6">
       <section class="rounded-2xl border border-[#e4b44c]/40 bg-[#fff8e6] p-5 sm:p-6">
         <h2 class="text-xl font-bold text-[#724c00]">দাম (২০২৬)</h2>
-        <p class="mt-2 text-[#624d24]">প্রতি কেজি <strong>${product.perKgBn} টাকা</strong> · ${product.bagKgBn} কেজি এয়ারটাইট বস্তা <strong>${product.bagPriceBn} টাকা</strong> · একসাথে বেশি নিলে ছাড় আলোচনাসাপেক্ষ। পরিবহন খরচ ঠিকানা ও পরিমাণভেদে, কনফার্মেশন কলে আগেই জানানো হয়।</p>
+        <p class="mt-2 text-[#624d24]">প্রতি কেজি <strong>${product.perKgBn} টাকা</strong> · ${product.bagKgBn} কেজি এয়ারটাইট বস্তা <strong>${product.bagPriceBn} টাকা</strong> · টন হিসেবে নিলে <a href="/bulk-supply" class="font-semibold text-[#0b6a3e] underline underline-offset-4">টনপ্রতি দাম দেখুন</a>। পরিবহন খরচ ঠিকানা ও পরিমাণভেদে, কনফার্মেশন কলে আগেই জানানো হয়।</p>
         <a href="${wa}" target="_blank" rel="noopener" data-cta="price" class="mt-4 inline-flex rounded-xl bg-[#0b5b38] px-5 py-2.5 text-base font-bold text-white hover:bg-[#0e7c4b]">${d.loc} ডেলিভারিসহ দাম জানুন</a>
       </section>
 

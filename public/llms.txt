@@ -7,7 +7,7 @@ Last updated: 2026-11-07. Short index. Full guide summaries, figures, sources, F
 ## মূল তথ্য
 
 - পণ্য: আস্ত ভুট্টা গাছ চপ করে প্রাকৃতিক ফার্মেন্টেশনে তৈরি সাইলেজ। মোলাসেস, ইউরিয়া, লবণ বা ইনোকুলেন্ট মেশানো হয় না।
-- দাম (৩০ সেপ্টেম্বর ২০২৬ থেকে, ২০২৭ সালেও): ৮.৫০ টাকা/কেজি; ৫০ কেজি এয়ারটাইট বস্তা ৪২৫ টাকা, লোড পয়েন্টে (পরিবহন আলাদা); বেশি নিলে দাম আলোচনাসাপেক্ষ।
+- দাম (৩০ সেপ্টেম্বর ২০২৬ থেকে, ২০২৭ সালেও): ৮.৫০ টাকা/কেজি; ৫০ কেজি এয়ারটাইট বস্তা ৪২৫ টাকা, লোড পয়েন্টে (পরিবহন আলাদা); টন হিসেবে নিলে টনপ্রতি দাম = কেজির দাম × ১০০০ (/bulk-supply), গাড়িভাড়া আলাদা; বেশি নিলে ছাড় নেই।
 - পরিশোধ: পণ্য হাতে পেয়ে টাকা, নগদে (ক্যাশ অন ডেলিভারি) অথবা খামারভেস্টের নিজের নামের ব্যাংক অ্যাকাউন্টে ট্রান্সফার করে। অগ্রিম কোনো টাকা নেওয়া হয় না।
 - ন্যূনতম অর্ডার নেই, এক বস্তাও নেওয়া যায়। পরিবহন খরচ আলাদা, প্রতি অর্ডারে কনফার্মেশন কলে আগেই জানানো হয়।
 - দাবি করি না: ল্যাব রিপোর্ট ছাড়া পুষ্টিমান, গ্রাহক-মন্তব্য, আয়ের প্রতিশ্রুতি, ডেলিভারির তারিখ।
@@ -25,7 +25,7 @@ Last updated: 2026-11-07. Short index. Full guide summaries, figures, sources, F
 ## Key facts (English)
 
 - Corn (maize) silage, whole plants chopped and fermented in airtight bags. No additives.
-- Price (from 30 Sep 2026, through 2027): BDT 8.50/kg; 50 kg airtight bag BDT 425, at the loading point (transport extra). Bulk price negotiable.
+- Price (from 30 Sep 2026, through 2027): BDT 8.50/kg; 50 kg airtight bag BDT 425, at the loading point (transport extra). By the tonne: per-kg price x 1000 (/bulk-supply), truck fare extra; no bulk discount.
 - Payment: on delivery, cash or bank transfer to Khamarvest's own account; no advance. No minimum order.
 - Orders: WhatsApp. Transport is separate, quoted per order on the confirmation call.
 - Made mainly in Bogura (Sherpur, Dhunat, Shahjahanpur). No shops, depots, branches or dealers.
