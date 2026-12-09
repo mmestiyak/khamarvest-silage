@@ -761,7 +761,7 @@ import ProofPhotos from '../components/ProofPhotos.astro';
   </script>
   <link rel="preload" href="/fonts/noto-serif-bengali-400-700-bengali.woff2" as="font" type="font/woff2" crossorigin="">
   <!-- JPEG, not WebP: on this photo mozjpeg is the smaller file at every width (see scripts/optimize-images.mjs). -->
-  <link rel="stylesheet" href="/css/site.css?v=ab455a8b">
+  <link rel="stylesheet" href="/css/site.css?v=27553ad2">
   <style is:inline>
     /* Range sliders: a 10px track with a ~16px thumb is too small a target for a farmer's thumb */
     input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 9999px; background: rgb(14,124,75); border: 3px solid #fff; box-shadow: 0 0 0 1px rgb(14,124,75); cursor: pointer; }
@@ -795,7 +795,7 @@ import ProofPhotos from '../components/ProofPhotos.astro';
     input[type="radio"].cf-radio { accent-color: #ea580c; width: 15px; height: 15px; }
     /* Glowing WhatsApp button */
     @keyframes waPulse {
-      0%   { box-shadow: 0 0 0 0 rgba(37,211,102,.45); }
+      0%   { box-shadow: 0 0 0 0 rgba(37,211,102,.55); }
       70%  { box-shadow: 0 0 0 12px rgba(37,211,102,0); }
       100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); }
     }
@@ -1421,48 +1421,48 @@ import ProofPhotos from '../components/ProofPhotos.astro';
     </div>
   </section>
 
-  <!-- ═══════════ SECTION 7 · FOOTER  (black) ═══════════ -->
+  <!-- ═══════════ SECTION 7 · FOOTER  (light) ═══════════ -->
   </main>
 
-  <footer class="bg-[#0b2e1f] px-4 pb-8 font-hind text-[15px] text-[#d7e6dc] md:pb-24">
+  <footer class="border-t border-[#184d32]/15 bg-[#f4faf6] px-4 pb-8 font-hind text-[15px] text-[#1f3a2b] md:pb-24" data-credit="left">
     <div class="mx-auto grid max-w-[1140px] gap-8 py-10 md:grid-cols-[1.4fr_1fr] md:gap-12">
       <div>
-        <p class="text-[22px] font-bold leading-snug text-white">খামারভেস্ট সাইলেজ <span class="text-[16px] font-normal text-[#a9c3b2]">(Khamarvest)</span></p>
+        <p class="text-[22px] font-bold leading-snug text-[#0b5b38]">খামারভেস্ট সাইলেজ <span class="text-[16px] font-normal text-[#4a6454]">(Khamarvest)</span></p>
         <p class="mt-2 max-w-[34rem] text-[16px] leading-7">বগুড়ায় তৈরি ভুট্টা সাইলেজ, <!--area-count-->৪১<!--/area-count--> জেলায় হোম ডেলিভারি। টাকা পণ্য হাতে পেয়ে।</p>
         <div class="mt-5 grid gap-3 min-[480px]:flex min-[480px]:flex-wrap">
-          <a href="https://wa.me/8801334211984" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#25D366] px-5 text-[16px] font-bold text-[#073321] transition hover:bg-[#3ddc7b]">WhatsApp 01334-211984</a>
-          <a href="tel:+8801334211984" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/30 bg-white/10 px-5 text-[16px] font-bold text-white transition hover:bg-white/20">কল 01334-211984</a>
+          <a href="https://wa.me/8801334211984" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#0b6a3e] px-5 text-[16px] font-bold text-white transition hover:bg-[#0b5b38]">WhatsApp 01334-211984</a>
+          <a href="tel:+8801334211984" class="inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-[#0b6a3e] bg-transparent px-5 text-[16px] font-bold text-[#0b6a3e] transition hover:bg-[#0b6a3e]/10">কল 01334-211984</a>
         </div>
-        <p class="mt-4 text-[14px] text-[#a9c3b2]">অন্য নম্বর: <a href="tel:+8801300886298" class="underline underline-offset-2 hover:text-white">01300-886298</a>, <a href="tel:+8801575805542" class="underline underline-offset-2 hover:text-white">01575-805542</a></p>
+        <p class="mt-4 text-[14px] text-[#4a6454]">অন্য নম্বর: <a href="tel:+8801300886298" class="font-semibold text-[#0b6a3e] underline underline-offset-2 hover:text-[#0b5b38]">01300-886298</a>, <a href="tel:+8801575805542" class="font-semibold text-[#0b6a3e] underline underline-offset-2 hover:text-[#0b5b38]">01575-805542</a></p>
       </div>
       <nav aria-label="ফুটার লিংক">
-        <p class="text-[13px] font-bold uppercase tracking-wider text-[#a9c3b2]">দরকারি লিংক</p>
+        <p class="text-[13px] font-bold uppercase tracking-wider text-[#0b5b38]">দরকারি লিংক</p>
         <div class="mt-2 grid grid-cols-2 gap-x-6">
-          <a href="/blog/" class="inline-flex min-h-11 items-center text-[16px] text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline">সাইলেজ গাইড</a>
-          <a href="/tools/" class="inline-flex min-h-11 items-center text-[16px] text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline">ফ্রি টুলস</a>
-          <a href="/area/" class="inline-flex min-h-11 items-center text-[16px] text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline">জেলাভিত্তিক ডেলিভারি</a>
-          <a href="/about" class="inline-flex min-h-11 items-center text-[16px] text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline">আমাদের সম্পর্কে</a>
-          <a href="https://www.facebook.com/khamarvestSilage/" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center text-[16px] text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline">Facebook</a>
-          <a href="/corn-silage-bangladesh" hreflang="en" class="inline-flex min-h-11 items-center text-[16px] text-[#d7e6dc] underline-offset-4 hover:text-white hover:underline">English</a>
+          <a href="/blog/" class="inline-flex min-h-11 items-center text-[16px] text-[#0b6a3e] underline-offset-4 hover:text-[#0b5b38] hover:underline">সাইলেজ গাইড</a>
+          <a href="/tools/" class="inline-flex min-h-11 items-center text-[16px] text-[#0b6a3e] underline-offset-4 hover:text-[#0b5b38] hover:underline">ফ্রি টুলস</a>
+          <a href="/area/" class="inline-flex min-h-11 items-center text-[16px] text-[#0b6a3e] underline-offset-4 hover:text-[#0b5b38] hover:underline">জেলাভিত্তিক ডেলিভারি</a>
+          <a href="/about" class="inline-flex min-h-11 items-center text-[16px] text-[#0b6a3e] underline-offset-4 hover:text-[#0b5b38] hover:underline">আমাদের সম্পর্কে</a>
+          <a href="https://www.facebook.com/khamarvestSilage/" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center text-[16px] text-[#0b6a3e] underline-offset-4 hover:text-[#0b5b38] hover:underline">Facebook</a>
+          <a href="/corn-silage-bangladesh" hreflang="en" class="inline-flex min-h-11 items-center text-[16px] text-[#0b6a3e] underline-offset-4 hover:text-[#0b5b38] hover:underline">English</a>
         </div>
       </nav>
     </div>
     <!-- credit:start -->
-    <div class="mx-auto mt-6 max-w-[1140px] border-t border-white/10 pt-6 text-left text-[15px]">
-      <p class="text-[13px] font-bold uppercase tracking-wider text-[#d7e6dc]">খামারভেস্টের অন্যান্য</p>
-      <ul class="mt-2 grid grid-cols-1 gap-x-5 gap-y-1 min-[480px]:grid-cols-2 lg:grid-cols-4">
-        <li><span class="block text-[13px] leading-5 text-[#a9c3b2]">ছাদবাগান ও টবের ট্রাইকো কম্পোস্ট</span><a href="https://compost.khamarvest.com/" class="font-semibold underline decoration-1 underline-offset-4 text-white hover:text-[#bfe3cc]">compost.khamarvest.com</a></li>
-        <li><span class="block text-[13px] leading-5 text-[#a9c3b2]">সাইলেজের সহজ গাইড ও তথ্যসূত্র</span><a href="https://silagebd.com/" class="font-semibold underline decoration-1 underline-offset-4 text-white hover:text-[#bfe3cc]">Silage BD</a></li>
-        <li><span class="block text-[13px] leading-5 text-[#a9c3b2]">গরুর খামারের হিসাবের ফ্রি অ্যাপ</span><a href="https://khamari.bd/?utm_source=silage_khamarvest&utm_medium=referral&utm_campaign=khamari_launch&utm_content=footer" data-khamari="footer" class="font-semibold underline decoration-1 underline-offset-4 text-white hover:text-[#bfe3cc]">খামারী.বিডি</a></li>
-        <li><span class="block text-[13px] leading-5 text-[#a9c3b2]">খামারিদের প্রশ্নোত্তর গ্রুপ</span><a href="https://www.facebook.com/groups/3200411093487700" target="_blank" rel="noopener" class="font-semibold underline decoration-1 underline-offset-4 text-white hover:text-[#bfe3cc]">Silage BD ফেসবুক গ্রুপ</a></li>
+    <div class="mx-auto mt-6 max-w-[1140px] border-t border-[#184d32]/10 pt-5 text-left text-[15px]">
+      <p class="text-[13px] font-bold uppercase tracking-wider text-[#0b5b38]">খামারভেস্টের অন্যান্য</p>
+      <ul class="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 lg:grid-cols-4">
+        <li><span class="block text-[13px] leading-5 text-[#4a6454]">ছাদবাগান ও টবের ট্রাইকো কম্পোস্ট</span><a href="https://compost.khamarvest.com/" class="inline-block min-h-10 [overflow-wrap:anywhere] py-1.5 text-[14px] font-semibold underline min-[480px]:text-[15px] decoration-1 underline-offset-4 text-[#0b6a3e] hover:text-[#0b5b38]">compost.khamarvest.com</a></li>
+        <li><span class="block text-[13px] leading-5 text-[#4a6454]">সাইলেজের সহজ গাইড ও তথ্যসূত্র</span><a href="https://silagebd.com/" class="inline-block min-h-10 [overflow-wrap:anywhere] py-1.5 text-[14px] font-semibold underline min-[480px]:text-[15px] decoration-1 underline-offset-4 text-[#0b6a3e] hover:text-[#0b5b38]">Silage BD</a></li>
+        <li><span class="block text-[13px] leading-5 text-[#4a6454]">গরুর খামারের হিসাবের ফ্রি অ্যাপ</span><a href="https://khamari.bd/?utm_source=silage_khamarvest&utm_medium=referral&utm_campaign=khamari_launch&utm_content=footer" data-khamari="footer" class="inline-block min-h-10 [overflow-wrap:anywhere] py-1.5 text-[14px] font-semibold underline min-[480px]:text-[15px] decoration-1 underline-offset-4 text-[#0b6a3e] hover:text-[#0b5b38]">খামারী.বিডি</a></li>
+        <li><span class="block text-[13px] leading-5 text-[#4a6454]">খামারিদের প্রশ্নোত্তর গ্রুপ</span><a href="https://www.facebook.com/groups/3200411093487700" target="_blank" rel="noopener" class="inline-block min-h-10 [overflow-wrap:anywhere] py-1.5 text-[14px] font-semibold underline min-[480px]:text-[15px] decoration-1 underline-offset-4 text-[#0b6a3e] hover:text-[#0b5b38]">Silage BD ফেসবুক গ্রুপ</a></li>
       </ul>
-      <p class="mt-4 flex flex-col gap-x-2 gap-y-1 sm:flex-row sm:flex-wrap text-[13px] leading-5 text-[#a9c3b2] items-start sm:items-center sm:justify-start"><span>© ২০২৬ খামারভেস্ট (Khamarvest)</span><span aria-hidden="true" class="hidden sm:inline">·</span><span>ওয়েবসাইট তৈরি ও দেখাশোনা: <a href="https://mmestiyak.com" rel="author" class="underline underline-offset-2 text-[#d7e6dc] hover:text-white">মীর ইশতিয়াক (Meer Estiyak)</a>, সহপ্রতিষ্ঠাতা, খামারভেস্ট</span></p>
+      <p class="mt-4 flex flex-col gap-x-2 gap-y-1 sm:flex-row sm:flex-wrap text-[13px] leading-5 text-[#4a6454] items-start sm:items-center sm:justify-start"><span>© ২০২৬ খামারভেস্ট (Khamarvest)</span><span aria-hidden="true" class="hidden sm:inline">·</span><span>ওয়েবসাইট তৈরি ও দেখাশোনা: <a href="https://mmestiyak.com" rel="author" class="underline underline-offset-2 text-[#0b6a3e]">মীর ইশতিয়াক (Meer Estiyak)</a>, সহপ্রতিষ্ঠাতা, খামারভেস্ট</span></p>
     </div>
     <!-- credit:end -->
   </footer>
 
   <!-- ═══════════ GLOWING WHATSAPP BUTTON (fixed) ═══════════ -->
-  <a href="https://wa.me/8801334211984?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%96%E0%A6%BE%E0%A6%AE%E0%A6%BE%E0%A6%B0%E0%A6%AD%E0%A7%87%E0%A6%B8%E0%A7%8D%E0%A6%9F%20%E0%A6%AD%E0%A7%81%E0%A6%9F%E0%A7%8D%E0%A6%9F%E0%A6%BE%20%E0%A6%B8%E0%A6%BE%E0%A6%87%E0%A6%B2%E0%A7%87%E0%A6%9C%20%E0%A6%A8%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4%20%E0%A6%A6%E0%A6%BE%E0%A6%AE%20%E0%A6%9C%E0%A6%BE%E0%A6%A8%E0%A6%BE%E0%A6%AC%E0%A7%87%E0%A6%A8%3F" target="_blank" rel="noopener" aria-label="WhatsApp-এ অর্ডার করুন" class="wa-glow motion-reduce:hover:scale-100 fixed bottom-5 right-5 z-50 hidden md:inline-flex items-center gap-3 bg-[#25D366] text-white font-hind font-semibold text-[16px] md:text-[18px] leading-none pl-5 pr-7 py-4 rounded-full transition hover:scale-105">
+  <a href="https://wa.me/8801334211984?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%96%E0%A6%BE%E0%A6%AE%E0%A6%BE%E0%A6%B0%E0%A6%AD%E0%A7%87%E0%A6%B8%E0%A7%8D%E0%A6%9F%20%E0%A6%AD%E0%A7%81%E0%A6%9F%E0%A7%8D%E0%A6%9F%E0%A6%BE%20%E0%A6%B8%E0%A6%BE%E0%A6%87%E0%A6%B2%E0%A7%87%E0%A6%9C%20%E0%A6%A8%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4%20%E0%A6%A6%E0%A6%BE%E0%A6%AE%20%E0%A6%9C%E0%A6%BE%E0%A6%A8%E0%A6%BE%E0%A6%AC%E0%A7%87%E0%A6%A8%3F" target="_blank" rel="noopener" aria-label="WhatsApp-এ অর্ডার করুন" class="wa-glow motion-reduce:hover:scale-100 fixed bottom-5 right-5 z-50 hidden md:inline-flex items-center gap-3 bg-[#25D366] text-[#073321] font-hind font-semibold text-[16px] md:text-[18px] leading-none pl-5 pr-7 py-4 rounded-full transition hover:scale-105">
     <svg class="w-7 h-7 fill-current shrink-0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"></path></svg>
     WhatsApp-এ অর্ডার করুন
   </a>
