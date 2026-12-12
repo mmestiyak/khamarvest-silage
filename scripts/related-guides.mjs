@@ -91,6 +91,8 @@ const TAGS = {
   'silage-niye-vul-dharona': ['silage-basics', 'feeding'],
   'mohisher-khaddo-o-silage': ['feeding', 'dairy'],
   'chagol-vera-silage-khawano-guide': ['feeding', 'silage-basics'],
+  'holstein-friesian-cross-gavir-khaddo-silage': ['dairy', 'feeding'],
+  'black-bengal-chagoler-khaddo-silage': ['feeding', 'silage-basics'],
   'rumen-kivabe-kaj-kore': ['feeding', 'health'],
   'go-khaddo-shobdokosh': ['feeding', 'silage-basics'],
   'khonij-lobon-mineral-mixture': ['feeding', 'health'],

@@ -7,6 +7,18 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://silage.khamarvest.com/blog/black-bengal-chagoler-khaddo-silage</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://silage.khamarvest.com/blog/holstein-friesian-cross-gavir-khaddo-silage</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://silage.khamarvest.com/blog/vushi-kunra-protein-koto</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
@@ -278,7 +290,7 @@
   </url>
   <url>
     <loc>https://silage.khamarvest.com/blog/chagol-vera-silage-khawano-guide</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -416,7 +428,7 @@
   </url>
   <url>
     <loc>https://silage.khamarvest.com/bulk-supply</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -776,7 +788,7 @@
   </url>
   <url>
     <loc>https://silage.khamarvest.com/blog/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
