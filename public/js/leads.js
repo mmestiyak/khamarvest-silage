@@ -15,7 +15,7 @@
 // Until LEADS_URL is filled in, nothing is sent.
 (function () {
   if (window.saveLead) return;
-  var LEADS_URL = 'https://script.google.com/macros/s/AKfycbwSc5OzLRgkDEU7lV0niQPe8R1g-BBAF_ZDz__A-ZI1MX5k46b0fzEhH-aR_xKhT-7_/exec';
+  var LEADS_URL = 'https://script.google.com/macros/s/AKfycbxNEmaSwf6rEcY2OOmTKak3jnsrd2igtuKuScvJcQIvo7Tf7quqbs-Yi3Adtvg3TLM/exec';
 
   function source() {
     try {
