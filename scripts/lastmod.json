@@ -1,234 +1,238 @@
 {
   "/": {
-    "date": "2026-12-01",
-    "hash": "bdf8b67e120cc0c6"
+    "date": "2026-12-09",
+    "hash": "6e2c4057b36dae53"
   },
   "/about": {
     "date": "2026-12-01",
-    "hash": "d4ebe28af20c4381"
+    "hash": "bffe89e20725af77"
   },
   "/area/": {
     "date": "2026-11-21",
-    "hash": "c97c7495c4c51a65"
+    "hash": "3f393e06e8f7c819"
   },
   "/area/silage-barishal": {
-    "date": "2026-11-25",
-    "hash": "3fa4006db3a9eaaf"
+    "date": "2026-12-01",
+    "hash": "ab3c881f55cecb5f"
   },
   "/area/silage-bogura": {
-    "date": "2026-11-25",
-    "hash": "6aed70fed7ce70f2"
+    "date": "2026-12-01",
+    "hash": "a49da63b36115b33"
   },
   "/area/silage-brahmanbaria": {
-    "date": "2026-11-25",
-    "hash": "6d75b258d6cfe426"
+    "date": "2026-12-01",
+    "hash": "36514c2f160124a9"
   },
   "/area/silage-chapainawabganj": {
-    "date": "2026-11-25",
-    "hash": "a4726d766a1ea6c6"
+    "date": "2026-12-01",
+    "hash": "18019c81c4790dc5"
   },
   "/area/silage-chattogram": {
-    "date": "2026-11-25",
-    "hash": "8cd6b6c10a5f3f91"
+    "date": "2026-12-01",
+    "hash": "b520afd367a2957d"
   },
   "/area/silage-chuadanga": {
-    "date": "2026-11-25",
-    "hash": "7c77575da5672e98"
+    "date": "2026-12-01",
+    "hash": "c34c3b4b8c2a14e7"
   },
   "/area/silage-coxsbazar": {
-    "date": "2026-11-25",
-    "hash": "11c08ce3d4bbf593"
+    "date": "2026-12-01",
+    "hash": "ee5d10087737a8a1"
   },
   "/area/silage-cumilla": {
-    "date": "2026-11-25",
-    "hash": "074c350c9e1f9a74"
+    "date": "2026-12-01",
+    "hash": "7c729acde11dc9e9"
   },
   "/area/silage-dhaka": {
-    "date": "2026-11-25",
-    "hash": "7f3ce8b81806fbe6"
+    "date": "2026-12-01",
+    "hash": "180d4a337ae71c2f"
   },
   "/area/silage-dinajpur": {
-    "date": "2026-11-25",
-    "hash": "0a9932904a650d24"
+    "date": "2026-12-01",
+    "hash": "43d55bf651dae612"
   },
   "/area/silage-faridpur": {
-    "date": "2026-11-25",
-    "hash": "55d06993f28e0aee"
+    "date": "2026-12-01",
+    "hash": "7498fd0272e94df7"
   },
   "/area/silage-gaibandha": {
-    "date": "2026-11-25",
-    "hash": "eb9969968d3e2c76"
+    "date": "2026-12-01",
+    "hash": "aa6635c656c02786"
   },
   "/area/silage-gazipur": {
-    "date": "2026-11-25",
-    "hash": "e63393319fa7fdbf"
+    "date": "2026-12-01",
+    "hash": "a20a4b97e8dfbcdc"
   },
   "/area/silage-habiganj": {
-    "date": "2026-11-25",
-    "hash": "ca64f4cc1c793887"
+    "date": "2026-12-01",
+    "hash": "add351fcb7f29274"
   },
   "/area/silage-jamalpur": {
-    "date": "2026-11-25",
-    "hash": "c737264a2a2849f8"
+    "date": "2026-12-01",
+    "hash": "2bb9f100d480db55"
   },
   "/area/silage-jashore": {
-    "date": "2026-11-25",
-    "hash": "7c5bc6309250277b"
+    "date": "2026-12-01",
+    "hash": "f435a50f4e598cd8"
   },
   "/area/silage-jhenaidah": {
-    "date": "2026-11-25",
-    "hash": "781a35669728823e"
+    "date": "2026-12-01",
+    "hash": "e2762182c12d15bf"
   },
   "/area/silage-joypurhat": {
-    "date": "2026-11-25",
-    "hash": "77ca9627d2ae774a"
+    "date": "2026-12-01",
+    "hash": "9b78c7058cce0162"
   },
   "/area/silage-khulna": {
-    "date": "2026-11-25",
-    "hash": "54a06197fce450ce"
+    "date": "2026-12-01",
+    "hash": "af30d4ed0ad0b21d"
   },
   "/area/silage-kishoreganj": {
-    "date": "2026-11-25",
-    "hash": "8cb8c28e3d593bba"
+    "date": "2026-12-01",
+    "hash": "73d14d436e8eb20f"
   },
   "/area/silage-kurigram": {
-    "date": "2026-11-25",
-    "hash": "ed61b984ccb9aa2d"
+    "date": "2026-12-01",
+    "hash": "e84033909672f635"
   },
   "/area/silage-kushtia": {
-    "date": "2026-11-25",
-    "hash": "9c8b2ab3a0fcb28d"
+    "date": "2026-12-01",
+    "hash": "a9bf9faeb7e2245e"
   },
   "/area/silage-lalmonirhat": {
-    "date": "2026-11-25",
-    "hash": "f017c957264575be"
+    "date": "2026-12-01",
+    "hash": "b845f28c4771bf15"
   },
   "/area/silage-manikganj": {
-    "date": "2026-11-25",
-    "hash": "c73802d16f2f92a4"
+    "date": "2026-12-01",
+    "hash": "0084c931c5e577b2"
   },
   "/area/silage-meherpur": {
-    "date": "2026-11-25",
-    "hash": "e6db8e66243c0a5b"
+    "date": "2026-12-01",
+    "hash": "07892ee27904043f"
   },
   "/area/silage-mymensingh": {
-    "date": "2026-11-25",
-    "hash": "ce3b05f7e699636f"
+    "date": "2026-12-01",
+    "hash": "5d52d1b8900019ac"
   },
   "/area/silage-naogaon": {
-    "date": "2026-11-25",
-    "hash": "03c887ef33d60443"
+    "date": "2026-12-01",
+    "hash": "d9ee1afc65483c22"
   },
   "/area/silage-natore": {
-    "date": "2026-11-25",
-    "hash": "7116254f8d0c7763"
+    "date": "2026-12-01",
+    "hash": "a9f60c02ec8171b8"
   },
   "/area/silage-netrokona": {
-    "date": "2026-11-25",
-    "hash": "08366e8ea47b2f4f"
+    "date": "2026-12-01",
+    "hash": "7e9521956318bbeb"
   },
   "/area/silage-nilphamari": {
-    "date": "2026-11-25",
-    "hash": "4deceb14c21e1d7d"
+    "date": "2026-12-01",
+    "hash": "ea959cb90b45eea3"
   },
   "/area/silage-noakhali": {
-    "date": "2026-11-25",
-    "hash": "c3fe187793510e3e"
+    "date": "2026-12-01",
+    "hash": "3f915aba9071bfe0"
   },
   "/area/silage-pabna": {
-    "date": "2026-11-25",
-    "hash": "689197587c8567c9"
+    "date": "2026-12-01",
+    "hash": "f195af996f7d4c8c"
   },
   "/area/silage-panchagarh": {
-    "date": "2026-11-25",
-    "hash": "5c1b5a88eed68c95"
+    "date": "2026-12-01",
+    "hash": "da056cd5ce10af37"
   },
   "/area/silage-rajshahi": {
-    "date": "2026-11-25",
-    "hash": "30462b61eb207435"
+    "date": "2026-12-01",
+    "hash": "9451f89afc5fa5f5"
   },
   "/area/silage-rangpur": {
-    "date": "2026-11-25",
-    "hash": "a335c0d78b19c03f"
+    "date": "2026-12-01",
+    "hash": "86970e99cb290ec1"
   },
   "/area/silage-satkhira": {
-    "date": "2026-11-25",
-    "hash": "fb8014e3cdf20b40"
+    "date": "2026-12-01",
+    "hash": "a624d118c1b9457b"
   },
   "/area/silage-sherpur": {
-    "date": "2026-11-25",
-    "hash": "fcb134a7811a32d5"
+    "date": "2026-12-01",
+    "hash": "00400b877fc72aff"
   },
   "/area/silage-sirajganj": {
-    "date": "2026-11-25",
-    "hash": "5276a6bc5c5caec8"
+    "date": "2026-12-01",
+    "hash": "067d3cd6094a9ba0"
   },
   "/area/silage-sylhet": {
-    "date": "2026-11-25",
-    "hash": "f2d05d3fe4ae9254"
+    "date": "2026-12-01",
+    "hash": "ba47cfe6c91d9a1d"
   },
   "/area/silage-tangail": {
-    "date": "2026-11-25",
-    "hash": "aebec1b78363b551"
+    "date": "2026-12-01",
+    "hash": "fc81ceb5095e4cc7"
   },
   "/area/silage-thakurgaon": {
-    "date": "2026-11-25",
-    "hash": "43163c88158c2e43"
+    "date": "2026-12-01",
+    "hash": "d1d014dd423f74a5"
   },
   "/author/meer-estiyak": {
     "date": "2026-11-21",
-    "hash": "0d0bc50969b9be54"
+    "hash": "9f956d2c90c8847a"
+  },
+  "/bulk-supply": {
+    "date": "2026-12-09",
+    "hash": "2c19be6767f8716a"
   },
   "/corn-silage-bangladesh": {
     "date": "2026-11-25",
-    "hash": "65252806a32afa84"
+    "hash": "ddade424ad7b161f"
   },
   "/gallery": {
     "date": "2026-12-01",
-    "hash": "71119e5939b0d776"
+    "hash": "fec063549682bbf1"
   },
   "/tools/": {
     "date": "2026-11-25",
-    "hash": "8d456b86bdeaec89"
+    "hash": "ffe900743d9d349f"
   },
   "/tools/delivery-challan": {
     "date": "2026-11-25",
-    "hash": "1e6ccdd493ca7be9"
+    "hash": "13a2a201c39619a4"
   },
   "/tools/dudher-labh-calculator": {
     "date": "2026-11-25",
-    "hash": "6847bd16e2af3bfb"
+    "hash": "279e8b6a7462f1f9"
   },
   "/tools/gorur-ojon-mapar-chart": {
     "date": "2026-11-25",
-    "hash": "ba4d79f6debbc540"
+    "hash": "719c82eaf8fb1a8b"
   },
   "/tools/hishab-khata": {
     "date": "2026-11-25",
-    "hash": "39662b18f84b7723"
+    "hash": "ba9179f52a8a079d"
   },
   "/tools/khaddo-talika-chart": {
     "date": "2026-11-25",
-    "hash": "188faa94a4e418ca"
+    "hash": "e1b177a1e17bc4aa"
   },
   "/tools/khamar-shastho-checklist": {
     "date": "2026-11-25",
-    "hash": "828aa570ec8b53ed"
+    "hash": "6950ef45dabcfba6"
   },
   "/tools/motatajakoron-khoroch-calculator": {
-    "date": "2026-11-25",
-    "hash": "cd0b3ccc269802e7"
+    "date": "2026-12-05",
+    "hash": "0dd03b64eb139eb5"
   },
   "/tools/ration-generator": {
     "date": "2026-11-25",
-    "hash": "a386440c92cf5bfc"
+    "hash": "f7c9d76775494e8e"
   },
   "/tools/silage-calculator": {
     "date": "2026-11-25",
-    "hash": "ac3f582f0ddc21ea"
+    "hash": "b39051aa7d103e1a"
   },
   "/tools/tika-krimi-calendar": {
     "date": "2026-11-25",
-    "hash": "abac575320623205"
+    "hash": "ab1192675753272e"
   }
 }
