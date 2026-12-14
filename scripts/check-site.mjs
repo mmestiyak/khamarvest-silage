@@ -1043,6 +1043,42 @@ for (const f of ['js/ga.js', 'index.html']) {
       if (manifest.some((e) => e.stage === id) && !page.includes(`id="${id}"`)) errors.push(`gallery.html: missing the "${id}" section`);
     }
   }
+  // Owner-confirmed photo locations (manifest "district"). A photo may name a district only when it is
+  // tagged with it; tagged photos show on their own district page and in no other district's page.
+  {
+    const areaFiles = (await readdir(join(DIST, 'area'))).filter((f) => f.startsWith('silage-') && f.endsWith('.html'));
+    const slugs = new Set(areaFiles.map((f) => f.slice('silage-'.length, -'.html'.length)));
+    const bd = JSON.parse(await rf(join(root, 'scripts/bd-districts.json'), 'utf8'));
+    const gen = await rf(join(root, 'scripts/generate-area-pages.mjs'), 'utf8');
+    const names = new Set(bd.flatMap((x) => [x.bn, x.en]));
+    for (const m of gen.matchAll(/\{ name: '([^']+)', loc: '([^']+)', slug: '[a-z]+', en: '([^']+)'/g)) { names.add(m[1]); names.add(m[3]); }
+    const tagged = manifest.filter((e) => e.district !== undefined);
+    for (const e of manifest) {
+      if (e.district !== undefined && !slugs.has(e.district)) errors.push(`gallery.json ${e.file}: district "${e.district}" is not an area page slug`);
+      const ownEntry = e.district === undefined ? null : bd.find((x) => x.en.toLowerCase() === e.district || String(x.aliases || '').split(/\s+/).includes(e.district));
+      const own = ownEntry ? [ownEntry.bn, ownEntry.en] : [];
+      for (const field of ['caption', 'alt', 'short']) {
+        // "ঢাকা" also means "covered" (গাছে ঢাকা খেত); that phrase is not a place.
+        const text = String(e[field] || '').replace(/(গাছে|ছাদে|ত্রিপলে) ঢাকা/g, '');
+        for (const n of names) {
+          if (!n || !text.toLowerCase().includes(n.toLowerCase())) continue;
+          if (field === 'short') errors.push(`gallery.json ${e.file}: "short" (marquee label) must not name a place ("${n}")`);
+          else if (!own.includes(n)) errors.push(`gallery.json ${e.file}: ${field} names "${n}" but the photo is ${e.district ? `tagged "${e.district}"` : 'not tagged with a district (only owner-confirmed photos may name one)'}`);
+        }
+      }
+    }
+    for (const e of tagged) {
+      if (!slugs.has(e.district)) continue;
+      for (const f of areaFiles) {
+        const h = await rf(join(DIST, 'area', f), 'utf8');
+        const mine = f === `silage-${e.district}.html`;
+        const shown = h.includes(e.file);
+        if (mine && !shown) errors.push(`area/${f}: owner-tagged photo ${e.file} is missing from its district page`);
+        if (mine && !h.includes(`data-district-photo="${e.file}"`)) errors.push(`area/${f}: ${e.file} must render as data-district-photo`);
+        if (!mine && shown) errors.push(`area/${f}: shows ${e.file}, which is tagged to ${e.district} only (generic rows must skip tagged photos)`);
+      }
+    }
+  }
   const home = await rf(join(DIST, 'index.html'), 'utf8');
   if (!home.includes('data-cta="photo_marquee"')) errors.push('index.html: photo marquee missing (src/components/PhotoMarquee.astro)');
   else {

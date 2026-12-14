@@ -10,6 +10,7 @@ import { CALL_TEL } from './contact.mjs';
 import { product } from './product.mjs';
 import { wrapWithBase } from './basewrap.mjs';
 import { readFileSync } from 'node:fs';
+import { loadManifest, districtPhotos, srcset } from './gallery-lib.mjs';
 // Official per-district figures (BBS), copied from the SilageBD table. Edit scripts/district-stats.json, never the HTML.
 const stats = JSON.parse(readFileSync(new URL('./district-stats.json', import.meta.url), 'utf8')).districts;
 
@@ -121,10 +122,20 @@ const statsLine = (d) => {
 // Plain note, no JSON-LD (self-serving review/rating markup is not eligible and adds risk).
 const BN_MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
 const monthBn = (m) => { const [y, mo] = m.split('-'); return `${BN_MONTHS[+mo - 1]} ${bnNum(y)}`; };
+// Owner-confirmed district photos (manifest "district" = this slug): shown only here, with the
+// note below or alone when the district has no `deliveries`. Same markup as GalleryPicture.astro.
+const galleryManifest = loadManifest();
+const districtFigure = (d, p) => {
+  const when = p.date ? `, ${monthBn(p.date)}` : '';
+  const sizes = '(min-width: 640px) 320px, 90vw';
+  const webp = p.webp.length ? `<source type="image/webp" srcset="${srcset(p.webp)}" sizes="${sizes}" />` : '';
+  return `<figure data-district-photo="${p.file}" class="mt-3 max-w-sm"><picture data-keep class="block">${webp}<source type="image/jpeg" srcset="${srcset(p.jpeg)}" sizes="${sizes}" /><img src="${p.img.url}" alt="${p.alt}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" class="aspect-[4/3] w-full rounded-lg object-cover" /></picture><figcaption class="mt-2 text-sm leading-6 text-[#33483a]">${d.loc} ডেলিভারির দিন${when}</figcaption></figure>`;
+};
 const deliveriesNote = (d) => {
-  if (!d.deliveries || !d.deliveries.length) return '';
+  const figures = districtPhotos(galleryManifest, d.slug).map((p) => districtFigure(d, p)).join('');
+  if (!d.deliveries || !d.deliveries.length) return figures ? `      <div class="mt-3 max-w-3xl">${figures}</div>\n` : '';
   const items = d.deliveries.map((x) => `${monthBn(x.month)}: ${x.text}`).join(' ');
-  return `      <p data-recent-delivery class="mt-3 max-w-3xl rounded-xl border border-[#184d32]/10 bg-[#f4faf6] px-4 py-3 text-[15px] leading-7 text-[#33483a]"><strong class="text-[#0b6a3e]">সাম্প্রতিক ডেলিভারি</strong> · ${items}</p>
+  return `      <div data-recent-delivery class="mt-3 max-w-3xl rounded-xl border border-[#184d32]/10 bg-[#f4faf6] px-4 py-3 text-[15px] leading-7 text-[#33483a]"><p><strong class="text-[#0b6a3e]">সাম্প্রতিক ডেলিভারি</strong> · ${items}</p>${figures}</div>
 `;
 };
 

@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import GalleryPicture from '../components/GalleryPicture.astro';
-import { SITE, STAGES, absUrl, loadManifest, byStage } from '../../scripts/gallery-lib.mjs';
+import { SITE, STAGES, absUrl, loadManifest, byStage, districtEnglish } from '../../scripts/gallery-lib.mjs';
 
 // /gallery is rendered entirely from src/data/gallery.json (see AGENTS.md, "Photo gallery").
 const manifest = loadManifest();
@@ -37,6 +37,7 @@ const ld = {
         width: p.full.w,
         height: Math.round((p.full.w * p.h) / p.w),
         ...(p.date ? { dateCreated: p.date } : {}),
+        ...(p.district ? { contentLocation: { '@type': 'Place', name: `${districtEnglish(p.district)}, Bangladesh` } } : {}),
         creator: org,
         copyrightHolder: org,
       })),

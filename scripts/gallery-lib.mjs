@@ -104,15 +104,34 @@ export function marqueePhotos(manifest, cap = 12) {
 //   stages    only these stages (default: all)
 //   landscape true: only photos wider than tall (they fill a wide row without a heavy crop)
 //   exclude   RegExp tested against the photo's alt text (e.g. /নৌকা/ to skip the boat)
+//   untagged  true: skip photos with a "district" (owner-confirmed location, shown only on that
+//             district's page, never in the generic rows that repeat on every district page)
 //   n         how many (default 4)
-export function pickPhotos(manifest, { stages, landscape = false, exclude, n = 4 } = {}) {
+export function pickPhotos(manifest, { stages, landscape = false, exclude, untagged = false, n = 4 } = {}) {
   return manifest
+    .filter((e) => !untagged || !e.district)
     .filter((e) => !stages || stages.includes(e.stage))
     .filter((e) => !landscape || e.w > e.h)
     .filter((e) => !exclude || !exclude.test(e.alt))
     .map(view)
     .filter((p) => p.jpeg.length > 0)
     .slice(0, n);
+}
+
+// Photos the owner confirmed were taken in this district (manifest "district" = area slug).
+export function districtPhotos(manifest, slug) {
+  return manifest
+    .filter((e) => e.district === slug)
+    .map(view)
+    .filter((p) => p.jpeg.length > 0);
+}
+
+// English district name for a manifest "district" slug (scripts/bd-districts.json), for the
+// ImageObject contentLocation on /gallery.
+export function districtEnglish(slug) {
+  const all = JSON.parse(readFileSync(join(process.cwd(), 'scripts/bd-districts.json'), 'utf8'));
+  const hit = all.find((x) => x.en.toLowerCase() === slug || String(x.aliases || '').split(/\s+/).includes(slug));
+  return hit ? hit.en : slug.charAt(0).toUpperCase() + slug.slice(1);
 }
 
 // Homepage order-section row: the entries the owner picked with "orderRow" (1, 2, 3...),
@@ -156,6 +175,7 @@ export function manifestProblems(manifest = loadManifest()) {
     if (e.date && !/^\d{4}-\d{2}$/.test(e.date)) out.push(`${id}: date must be YYYY-MM`);
     if (e.homeOrder !== undefined && !(Number.isInteger(e.homeOrder) && e.homeOrder > 0)) out.push(`${id}: homeOrder must be a positive integer`);
     if (e.orderRow !== undefined && !(Number.isInteger(e.orderRow) && e.orderRow > 0)) out.push(`${id}: orderRow must be a positive integer`);
+    if (e.district !== undefined && !/^[a-z]+(-[a-z]+)*$/.test(e.district)) out.push(`${id}: district must be an area slug like "bagerhat" (owner-confirmed location only)`);
     if (e.focusY !== undefined && !(Number.isFinite(e.focusY) && e.focusY >= 0 && e.focusY <= 100)) out.push(`${id}: focusY must be 0-100 (percent from the top)`);
     if (typeof e.home !== 'boolean') out.push(`${id}: home must be true or false`);
     const mine = files.filter((f) => VARIANT.exec(f)?.[1] === e.file);
