@@ -936,6 +936,35 @@ for (const f of ['js/ga.js', 'index.html']) {
   // Farmer profile (খামারি প্রোফাইল, phase 1): homepage and every district page carry the merged
   // two-step form and no longer carry the callback, advance-booking or shared-delivery boxes.
   const districtPages = (await readdir(join(DIST, 'area'))).filter((f) => f.startsWith('silage-') && f.endsWith('.html')).map((f) => `area/${f}`);
+  // Recent deliveries (owner-reported, optional `deliveries` per district in generate-area-pages.mjs):
+  // each entry needs a valid YYYY-MM month and non-empty text and must render on its own page only.
+  {
+    const gen = await readFile(join(root, 'scripts/generate-area-pages.mjs'), 'utf8');
+    const withDeliveries = new Map();
+    for (const line of gen.split('\n')) {
+      const sm = line.match(/^\s*\{ name: .*?slug: '([a-z]+)'/);
+      if (!sm) continue;
+      const dm = line.match(/deliveries: \[(.*?)\](?=, upazilas|, localCall|, ctx| \}|,\s*$)/);
+      if (!dm) continue;
+      const entries = [...dm[1].matchAll(/\{ month: '([^']*)', text: '([^']*)' \}/g)];
+      if (!entries.length) errors.push(`generate-area-pages.mjs: ${sm[1]} has a deliveries field the checker cannot parse`);
+      for (const [, month, text] of entries) {
+        if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(month)) errors.push(`generate-area-pages.mjs: ${sm[1]} delivery month "${month}" is not YYYY-MM`);
+        if (!text.trim()) errors.push(`generate-area-pages.mjs: ${sm[1]} has an empty delivery text`);
+      }
+      withDeliveries.set(sm[1], entries.map((e) => e[2]));
+    }
+    for (const f of districtPages) {
+      const h = await readFile(join(DIST, f), 'utf8');
+      const slug = f.replace(/^area\/silage-/, '').replace(/\.html$/, '');
+      const texts = withDeliveries.get(slug);
+      if (texts) {
+        if ((h.match(/data-recent-delivery/g) || []).length !== 1) errors.push(`${f}: needs exactly one recent-delivery note (deliveries field is set)`);
+        for (const t of texts) if (!h.includes(t)) errors.push(`${f}: delivery text not rendered: ${t}`);
+      } else if (h.includes('data-recent-delivery')) errors.push(`${f}: recent-delivery note on a district without a deliveries field`);
+      if (/"@type"\s*:\s*"(Review|AggregateRating)"/.test(h)) errors.push(`${f}: no Review/AggregateRating markup on district pages`);
+    }
+  }
   for (const f of ['index.html', ...districtPages]) {
     const h = await readFile(join(DIST, f), 'utf8');
     const fm = h.match(/<form data-farmer-profile[\s\S]*?<\/form>/);

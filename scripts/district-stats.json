@@ -1,6 +1,10 @@
 {
  "_source": "maizeTonnes: BBS Yearbook of Agricultural Statistics 2025 (2024-25). cattle: BBS Agriculture Census 2019. Full table: https://silagebd.com/guides/bangladesh-district-maize-cattle",
  "districts": {
+  "bagerhat": {
+   "maizeTonnes": 1257,
+   "cattle": 283600
+  },
   "bogura": {
    "maizeTonnes": 150066,
    "cattle": 973030

@@ -31,7 +31,7 @@ const CONTEXT = {
 
 const districts = [
   { name: 'বগুড়া', loc: 'বগুড়ায়', slug: 'bogura', en: 'Bogura', division: 'রাজশাহী', near: ['joypurhat', 'naogaon', 'gaibandha', 'sirajganj'], ctx: 'north', upazilas: 'বগুড়া সদর, শেরপুর, ধুনট, শাজাহানপুর, গাবতলী, সারিয়াকান্দি, সোনাতলা, শিবগঞ্জ, কাহালু, নন্দীগ্রাম, দুপচাঁচিয়া, আদমদীঘি' },
-  { name: 'পাবনা', loc: 'পাবনায়', slug: 'pabna', en: 'Pabna', division: 'রাজশাহী', near: ['sirajganj', 'natore', 'kushtia'], ctx: 'dairy', upazilas: 'পাবনা সদর, ঈশ্বরদী, আটঘরিয়া, চাটমোহর, ভাঙ্গুড়া, ফরিদপুর, সুজানগর, বেড়া, সাঁথিয়া', localCall: '01575-805542' },
+  { name: 'পাবনা', loc: 'পাবনায়', slug: 'pabna', en: 'Pabna', division: 'রাজশাহী', near: ['sirajganj', 'natore', 'kushtia'], ctx: 'dairy', deliveries: [{ month: '2026-12', text: 'পাবনায় খামারভেস্ট সাইলেজের একটি অর্ডার পৌঁছে দেওয়া হয়েছে।' }], upazilas: 'পাবনা সদর, ঈশ্বরদী, আটঘরিয়া, চাটমোহর, ভাঙ্গুড়া, ফরিদপুর, সুজানগর, বেড়া, সাঁথিয়া', localCall: '01575-805542' },
   { name: 'সিরাজগঞ্জ', loc: 'সিরাজগঞ্জে', slug: 'sirajganj', en: 'Sirajganj', division: 'রাজশাহী', near: ['pabna', 'bogura', 'tangail'], ctx: 'dairy', upazilas: 'সিরাজগঞ্জ সদর, শাহজাদপুর, উল্লাপাড়া, বেলকুচি, চৌহালি, কাজীপুর, কামারখন্দ, রায়গঞ্জ, তাড়াশ', localCall: '01575-805542' },
   { name: 'নাটোর', loc: 'নাটোরে', slug: 'natore', en: 'Natore', division: 'রাজশাহী', near: ['rajshahi', 'pabna', 'bogura', 'naogaon'], ctx: 'general', upazilas: 'নাটোর সদর, সিংড়া, বড়াইগ্রাম, গুরুদাসপুর, লালপুর, বাগাতিপাড়া, নলডাঙ্গা' },
   { name: 'রংপুর', loc: 'রংপুরে', slug: 'rangpur', en: 'Rangpur', division: 'রংপুর', near: ['gaibandha', 'nilphamari', 'kurigram', 'lalmonirhat'], ctx: 'north', upazilas: 'রংপুর সদর, বদরগঞ্জ, গঙ্গাচড়া, কাউনিয়া, মিঠাপুকুর, পীরগাছা, পীরগঞ্জ, তারাগঞ্জ' },
@@ -71,6 +71,7 @@ const districts = [
   { name: 'ঝিনাইদহ', loc: 'ঝিনাইদহে', slug: 'jhenaidah', en: 'Jhenaidah', division: 'খুলনা', near: ['kushtia', 'jashore', 'chuadanga'], ctx: 'general', upazilas: 'ঝিনাইদহ সদর, হরিণাকুণ্ডু, কালীগঞ্জ, কোটচাঁদপুর, মহেশপুর, শৈলকুপা' },
   { name: 'চুয়াডাঙ্গা', loc: 'চুয়াডাঙ্গায়', slug: 'chuadanga', en: 'Chuadanga', division: 'খুলনা', near: ['kushtia', 'jhenaidah', 'meherpur'], ctx: 'general', upazilas: 'চুয়াডাঙ্গা সদর, আলমডাঙ্গা, দামুড়হুদা, জীবননগর' },
   { name: 'মেহেরপুর', loc: 'মেহেরপুরে', slug: 'meherpur', en: 'Meherpur', division: 'খুলনা', near: ['kushtia', 'chuadanga'], ctx: 'general', upazilas: 'মেহেরপুর সদর, গাংনী, মুজিবনগর' },
+  { name: 'বাগেরহাট', loc: 'বাগেরহাটে', slug: 'bagerhat', en: 'Bagerhat', division: 'খুলনা', near: ['khulna'], ctx: 'coastal', deliveries: [{ month: '2026-12', text: 'বাগেরহাটে ৩ টন (৬০ বস্তা) খামারভেস্ট সাইলেজ পৌঁছে দেওয়া হয়েছে।' }], upazilas: 'বাগেরহাট সদর, ফকিরহাট, মোল্লাহাট, চিতলমারী, কচুয়া, রামপাল, মোংলা, মোড়েলগঞ্জ, শরণখোলা' },
 ];
 
 // Production base. The silage is mainly made in Bogura district, around the
@@ -113,6 +114,17 @@ const statsLine = (d) => {
   const s = stats[d.slug];
   if (!s) return '';
   return `      <p data-cta="district_data" class="mt-3 max-w-3xl leading-8 text-[#33483a]">${d.loc} ২০২৪-২৫ সালে ${bnGroup(s.maizeTonnes)} টন ভুট্টা হয়েছে, আর গরু আছে ${bnGroup(s.cattle)}টি (কৃষি শুমারি ২০১৯)। <a href="${STATS_URL}" class="font-semibold text-[#0b6a3e] underline underline-offset-4">সব জেলার হিসাব</a> দেখুন Silage BD-তে।</p>
+`;
+};
+
+// Owner-reported recent deliveries (optional `deliveries` on a district): month + what went, nothing else.
+// Plain note, no JSON-LD (self-serving review/rating markup is not eligible and adds risk).
+const BN_MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+const monthBn = (m) => { const [y, mo] = m.split('-'); return `${BN_MONTHS[+mo - 1]} ${bnNum(y)}`; };
+const deliveriesNote = (d) => {
+  if (!d.deliveries || !d.deliveries.length) return '';
+  const items = d.deliveries.map((x) => `${monthBn(x.month)}: ${x.text}`).join(' ');
+  return `      <p data-recent-delivery class="mt-3 max-w-3xl rounded-xl border border-[#184d32]/10 bg-[#f4faf6] px-4 py-3 text-[15px] leading-7 text-[#33483a]"><strong class="text-[#0b6a3e]">সাম্প্রতিক ডেলিভারি</strong> · ${items}</p>
 `;
 };
 
@@ -228,7 +240,7 @@ ${d.localCall ? `        <p class="mt-1 text-base text-[#33483a]">${d.slug === '
 
       <h2 class="mt-9 text-2xl font-bold text-[#123b28]">${d.loc} খামারিদের জন্য সাইলেজ কেন</h2>
       <p class="mt-3 max-w-3xl leading-8 text-[#33483a]">${CONTEXT[d.ctx](d)}</p>
-${statsLine(d)}      <p class="mt-3 max-w-3xl leading-8 text-[#33483a]">ভুট্টা সাইলেজে আস্ত ভুট্টা গাছ দানাসহ কুচি করা থাকে বলে আঁশ ও শক্তি একসাথে মেলে। দুধের গাভীকে দৈনিক ১৫-২৫ কেজি, মোটাতাজাকরণের গরুকে ১০-২০ কেজি আর ছাগল-ভেড়াকে ১-২ কেজি দেওয়া হয়। নতুন হলে আগে পড়ুন: <a href="/blog/silage-ki-kivabe-toiri-upokarita" class="font-semibold text-[#0b6a3e] underline underline-offset-4">সাইলেজ কী?</a> আর <a href="/vutta-silage-prothombar-khawano-rules" class="font-semibold text-[#0b6a3e] underline underline-offset-4">প্রথমবার খাওয়ানোর নিয়ম</a>।</p>
+${statsLine(d)}${deliveriesNote(d)}      <p class="mt-3 max-w-3xl leading-8 text-[#33483a]">ভুট্টা সাইলেজে আস্ত ভুট্টা গাছ দানাসহ কুচি করা থাকে বলে আঁশ ও শক্তি একসাথে মেলে। দুধের গাভীকে দৈনিক ১৫-২৫ কেজি, মোটাতাজাকরণের গরুকে ১০-২০ কেজি আর ছাগল-ভেড়াকে ১-২ কেজি দেওয়া হয়। নতুন হলে আগে পড়ুন: <a href="/blog/silage-ki-kivabe-toiri-upokarita" class="font-semibold text-[#0b6a3e] underline underline-offset-4">সাইলেজ কী?</a> আর <a href="/vutta-silage-prothombar-khawano-rules" class="font-semibold text-[#0b6a3e] underline underline-offset-4">প্রথমবার খাওয়ানোর নিয়ম</a>।</p>
 
 ${ORIGIN(d)}
 ${d.upazilas ? `      <h2 id="upazila" class="mt-9 text-2xl font-bold text-[#123b28]">${gen(d.name)} যেসব উপজেলায় ডেলিভারি</h2>

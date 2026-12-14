@@ -1,15 +1,19 @@
 {
   "/": {
-    "date": "2026-12-09",
-    "hash": "6e2c4057b36dae53"
+    "date": "2026-12-14",
+    "hash": "840fd28d4d099ce3"
   },
   "/about": {
     "date": "2026-12-01",
     "hash": "bffe89e20725af77"
   },
   "/area/": {
-    "date": "2026-11-21",
-    "hash": "3f393e06e8f7c819"
+    "date": "2026-12-14",
+    "hash": "98d511d711cfbe0c"
+  },
+  "/area/silage-bagerhat": {
+    "date": "2026-12-14",
+    "hash": "089ca931696c7d91"
   },
   "/area/silage-barishal": {
     "date": "2026-12-01",
@@ -136,8 +140,8 @@
     "hash": "3f915aba9071bfe0"
   },
   "/area/silage-pabna": {
-    "date": "2026-12-01",
-    "hash": "f195af996f7d4c8c"
+    "date": "2026-12-14",
+    "hash": "935d98e5cbeaf288"
   },
   "/area/silage-panchagarh": {
     "date": "2026-12-01",
