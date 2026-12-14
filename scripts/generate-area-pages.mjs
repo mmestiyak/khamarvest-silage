@@ -31,7 +31,7 @@ const CONTEXT = {
 
 const districts = [
   { name: 'বগুড়া', loc: 'বগুড়ায়', slug: 'bogura', en: 'Bogura', division: 'রাজশাহী', near: ['joypurhat', 'naogaon', 'gaibandha', 'sirajganj'], ctx: 'north', upazilas: 'বগুড়া সদর, শেরপুর, ধুনট, শাজাহানপুর, গাবতলী, সারিয়াকান্দি, সোনাতলা, শিবগঞ্জ, কাহালু, নন্দীগ্রাম, দুপচাঁচিয়া, আদমদীঘি' },
-  { name: 'পাবনা', loc: 'পাবনায়', slug: 'pabna', en: 'Pabna', division: 'রাজশাহী', near: ['sirajganj', 'natore', 'kushtia'], ctx: 'dairy', deliveries: [{ month: '2026-12', text: 'পাবনায় খামারভেস্ট সাইলেজের একটি অর্ডার পৌঁছে দেওয়া হয়েছে।' }], upazilas: 'পাবনা সদর, ঈশ্বরদী, আটঘরিয়া, চাটমোহর, ভাঙ্গুড়া, ফরিদপুর, সুজানগর, বেড়া, সাঁথিয়া', localCall: '01575-805542' },
+  { name: 'পাবনা', loc: 'পাবনায়', slug: 'pabna', en: 'Pabna', division: 'রাজশাহী', near: ['sirajganj', 'natore', 'kushtia'], ctx: 'dairy', deliveries: [{ month: '2026-12', text: 'পাবনার খামারে পৌঁছে গেছে খামারভেস্ট ভুট্টা সাইলেজ।' }], upazilas: 'পাবনা সদর, ঈশ্বরদী, আটঘরিয়া, চাটমোহর, ভাঙ্গুড়া, ফরিদপুর, সুজানগর, বেড়া, সাঁথিয়া', localCall: '01575-805542' },
   { name: 'সিরাজগঞ্জ', loc: 'সিরাজগঞ্জে', slug: 'sirajganj', en: 'Sirajganj', division: 'রাজশাহী', near: ['pabna', 'bogura', 'tangail'], ctx: 'dairy', upazilas: 'সিরাজগঞ্জ সদর, শাহজাদপুর, উল্লাপাড়া, বেলকুচি, চৌহালি, কাজীপুর, কামারখন্দ, রায়গঞ্জ, তাড়াশ', localCall: '01575-805542' },
   { name: 'নাটোর', loc: 'নাটোরে', slug: 'natore', en: 'Natore', division: 'রাজশাহী', near: ['rajshahi', 'pabna', 'bogura', 'naogaon'], ctx: 'general', upazilas: 'নাটোর সদর, সিংড়া, বড়াইগ্রাম, গুরুদাসপুর, লালপুর, বাগাতিপাড়া, নলডাঙ্গা' },
   { name: 'রংপুর', loc: 'রংপুরে', slug: 'rangpur', en: 'Rangpur', division: 'রংপুর', near: ['gaibandha', 'nilphamari', 'kurigram', 'lalmonirhat'], ctx: 'north', upazilas: 'রংপুর সদর, বদরগঞ্জ, গঙ্গাচড়া, কাউনিয়া, মিঠাপুকুর, পীরগাছা, পীরগঞ্জ, তারাগঞ্জ' },
@@ -71,7 +71,7 @@ const districts = [
   { name: 'ঝিনাইদহ', loc: 'ঝিনাইদহে', slug: 'jhenaidah', en: 'Jhenaidah', division: 'খুলনা', near: ['kushtia', 'jashore', 'chuadanga'], ctx: 'general', upazilas: 'ঝিনাইদহ সদর, হরিণাকুণ্ডু, কালীগঞ্জ, কোটচাঁদপুর, মহেশপুর, শৈলকুপা' },
   { name: 'চুয়াডাঙ্গা', loc: 'চুয়াডাঙ্গায়', slug: 'chuadanga', en: 'Chuadanga', division: 'খুলনা', near: ['kushtia', 'jhenaidah', 'meherpur'], ctx: 'general', upazilas: 'চুয়াডাঙ্গা সদর, আলমডাঙ্গা, দামুড়হুদা, জীবননগর' },
   { name: 'মেহেরপুর', loc: 'মেহেরপুরে', slug: 'meherpur', en: 'Meherpur', division: 'খুলনা', near: ['kushtia', 'chuadanga'], ctx: 'general', upazilas: 'মেহেরপুর সদর, গাংনী, মুজিবনগর' },
-  { name: 'বাগেরহাট', loc: 'বাগেরহাটে', slug: 'bagerhat', en: 'Bagerhat', division: 'খুলনা', near: ['khulna'], ctx: 'coastal', deliveries: [{ month: '2026-12', text: 'বাগেরহাটে ৩ টন (৬০ বস্তা) খামারভেস্ট সাইলেজ পৌঁছে দেওয়া হয়েছে।' }], upazilas: 'বাগেরহাট সদর, ফকিরহাট, মোল্লাহাট, চিতলমারী, কচুয়া, রামপাল, মোংলা, মোড়েলগঞ্জ, শরণখোলা' },
+  { name: 'বাগেরহাট', loc: 'বাগেরহাটে', slug: 'bagerhat', en: 'Bagerhat', division: 'খুলনা', near: ['khulna'], ctx: 'coastal', deliveries: [{ month: '2026-12', text: 'বাগেরহাটের খামারে পৌঁছে গেছে ৩ টন (৬০ বস্তা) খামারভেস্ট সাইলেজ।' }], upazilas: 'বাগেরহাট সদর, ফকিরহাট, মোল্লাহাট, চিতলমারী, কচুয়া, রামপাল, মোংলা, মোড়েলগঞ্জ, শরণখোলা' },
 ];
 
 // Production base. The silage is mainly made in Bogura district, around the
