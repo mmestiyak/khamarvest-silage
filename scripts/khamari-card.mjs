@@ -34,6 +34,7 @@ const COPY = {
 COPY.blog_mid = COPY.blog;
 export const KHAMARI_BUTTON = 'আজই খামারের হিসাব শুরু করুন';
 
+// opts.nofollow: rel="nofollow" on the button (generic CTA on a guide that already has a contextual khamari.bd link).
 // opts.hidden: render hidden; opts.reveal: CSS selector of the calculator; the
 // card appears on the first input or click inside it (js/khamari.js).
 export function khamariCard(placement, opts = {}) {
@@ -43,7 +44,7 @@ export function khamariCard(placement, opts = {}) {
   return `<aside ${attrs} class="mt-8 rounded-2xl border border-[#006A4E]/20 bg-[#f1f8f4] p-5 text-left print:hidden sm:p-6">
       <h2 class="font-hind text-lg font-bold leading-7 text-[#123b28]">${c.h}</h2>
       <p class="mt-1 text-[16px] leading-7 text-[#33483a]">${c.p}</p>
-      <a href="${khamariUrl(placement)}" data-khamari="${placement}" class="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#006A4E] px-5 py-2.5 text-base font-bold text-white hover:bg-[#005a42]">${KHAMARI_BUTTON}</a>
+      <a href="${khamariUrl(placement)}"${opts.nofollow ? ' rel="nofollow"' : ''} data-khamari="${placement}" class="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#006A4E] px-5 py-2.5 text-base font-bold text-white hover:bg-[#005a42]">${KHAMARI_BUTTON}</a>
     </aside>`;
 }
 
@@ -60,7 +61,8 @@ export function khamariHomeSection() {
 }
 
 // Guide sidebar text link (only on KHAMARI_GUIDES pages), styled like its sibling links.
-export const khamariSidebarLink = () => `<a href="${khamariUrl('sidebar')}" data-khamari="sidebar" class="mt-3 block text-[16px] font-semibold leading-6 text-[#0b6a3e] underline underline-offset-4">গরুর পুরো খরচের হিসাব রাখুন (ফ্রি অ্যাপ) →</a>`;
+// Generic CTAs never pass link equity (owner, 2026-12-17): the sidebar link is always rel="nofollow".
+export const khamariSidebarLink = () => `<a href="${khamariUrl('sidebar')}" rel="nofollow" data-khamari="sidebar" class="mt-3 block text-[16px] font-semibold leading-6 text-[#0b6a3e] underline underline-offset-4">গরুর পুরো খরচের হিসাব রাখুন (ফ্রি অ্যাপ) →</a>`;
 
 // One line in the farmer-profile confirmation (text only, not a card).
-export const khamariProfileLine = (cls = 'underline underline-offset-2') => `গরুর খরচের হিসাবও রাখতে চাইলে: <a href="${khamariUrl('profile_thanks')}" data-khamari="profile_thanks" class="${cls}">খামারী.বিডি (ফ্রি অ্যাপ)</a>`;
+export const khamariProfileLine = (cls = 'underline underline-offset-2') => `গরুর খরচের হিসাবও রাখতে চাইলে: <a href="${khamariUrl('profile_thanks')}" rel="nofollow" data-khamari="profile_thanks" class="${cls}">খামারী.বিডি (ফ্রি অ্যাপ)</a>`;

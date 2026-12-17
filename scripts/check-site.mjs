@@ -800,6 +800,14 @@ if (PRODUCT.previous && PRODUCT.previous.pricePerKg < PRODUCT.pricePerKg) {
   const missing = [];
   for (const file of files) {
     const html = await readFile(join(DIST, file), 'utf8');
+    if (html.includes('<!-- credit:start -->')) {
+      // Owner rule 2026-12-17: sitewide footer links to khamari.bd and silagebd.com, and the profile_thanks line, are rel="nofollow".
+      for (const t of html.match(/<a\b[^>]*>/g) || []) {
+        const h = (t.match(/href="([^"]*)"/) || [])[1] || '';
+        const generic = /khamari\.bd\/?\?[^"]*utm_content=(footer|profile_thanks|sidebar)\b/.test(h) || /^https:\/\/silagebd\.com\/$/.test(h) && t.length < 400 && /min-h-10/.test(t);
+        if (generic && !/rel="[^"]*nofollow/.test(t)) errors.push(`${file}: footer/profile_thanks/sidebar sister-site link lacks rel="nofollow" (${h.slice(0, 60)}), run npm run build:credit / build:related`);
+      }
+    }
     if (html.includes('</footer>') && !html.includes('<!-- credit:start -->')) missing.push(file);
     else if (html.includes('<!-- credit:start -->') && !/<!-- credit:start -->[\s\S]*href="https:\/\/compost\.khamarvest\.com\/"[\s\S]*<!-- credit:end -->/.test(html)) errors.push(`${file}: footer lacks the compost.khamarvest.com cross-link, run npm run build:credit`);
     else if (html.includes('<!-- credit:start -->') && !/<!-- credit:start -->[\s\S]*href="https:\/\/silagebd\.com\/"[\s\S]*<!-- credit:end -->/.test(html)) errors.push(`${file}: footer lacks the silagebd.com cross-link, run npm run build:credit`);

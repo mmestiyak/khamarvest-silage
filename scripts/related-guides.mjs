@@ -267,11 +267,15 @@ for (const a of articles) {
   if (KHAMARI_GUIDES.has(a.slug)) {
     // Card: mid-article before the named h2, else before the FAQ block (end of body).
     const midId = KHAMARI_MID[a.slug];
+    // A guide that already carries a contextual in-article khamari.bd link (inline_tool / inline_blog)
+    // keeps that one followed; its generic card button is rel="nofollow". Without one, the card stays followed.
+    // The sidebar text link is always nofollow (owner, 2026-12-17).
+    const hasContextual = /data-khamari="inline_(tool|blog)"/.test(base);
     const anchor = midId ? `<h2 id="${midId}"` : '<!-- faq:start -->';
     const at = out.indexOf(anchor);
     if (at === -1) throw new Error(`${a.slug}: khamari card anchor ${anchor} not found`);
     const ls = lineStart(out, at);
-    out = `${out.slice(0, ls)}          ${KHAMARI_OPEN}\n          ${khamariCard(midId ? 'blog_mid' : 'blog')}\n          ${KHAMARI_CLOSE}\n${out.slice(ls)}`;
+    out = `${out.slice(0, ls)}          ${KHAMARI_OPEN}\n          ${khamariCard(midId ? 'blog_mid' : 'blog', { nofollow: hasContextual })}\n          ${KHAMARI_CLOSE}\n${out.slice(ls)}`;
     // Sidebar link: before the Facebook box, else before the sidebar's closing tag.
     const side = out.indexOf('<aside class="h-fit');
     if (side === -1) throw new Error(`${a.slug}: no sidebar`);
