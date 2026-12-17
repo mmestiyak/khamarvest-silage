@@ -157,6 +157,16 @@ function page(d) {
     ? `${d.loc} সাইলেজ: ${product.perKgBn} টাকা কেজি, হোম ডেলিভারি | খামারভেস্ট`
     : `${titleSpan} | খামারভেস্ট সাইলেজ`;
   const desc = `${d.name} জেলার সব উপজেলায় খাঁটি ভুট্টা সাইলেজ ডেলিভারি। দাম ${product.perKgBn} টাকা কেজি, ${product.bagKgBn} কেজি এয়ারটাইট বস্তা ${product.bagPriceBn} টাকা, টাকা পণ্য হাতে পেয়ে। WhatsApp: +880 1334-211984।`;
+  // One FAQ, two renderings: the visible block and the FAQPage JSON-LD both come from
+  // this list (answers keep their links; the JSON-LD strips tags), so they cannot drift.
+  const faqItems = [
+    [`${gen(d.name)} সব উপজেলায় কি ডেলিভারি হয়?`, `হ্যাঁ। WhatsApp-এ ঠিকানা জানালে আপনার উপজেলা-গ্রামসহ মোট খরচ জানিয়ে দেওয়া হয়।`],
+    [`ডেলিভারি চার্জ কত?`, `দূরত্ব ও বস্তার সংখ্যাভেদে আলাদা। কনফার্মেশন কলে আগেই মোট খরচ বলা হয়, পরে বাড়তি কিছু নেই। এলাকার কয়েকজন মিলে অর্ডার করলে খরচ ভাগ হয়ে যায়; হিসাবের উদাহরণ আছে <a href="/blog/silage-poribohon-khoroch" class="font-semibold text-[#0b6a3e] underline underline-offset-4">পরিবহন খরচের গাইডে</a>।`],
+    [`আগে অল্প নিয়ে পরীক্ষা করা যাবে?`, `যাবে, কোনো ন্যূনতম অর্ডার নেই, এক বস্তাও নেওয়া যায়। দূরের জেলায় অল্প বস্তায় পরিবহন খরচ তুলনায় বেশি পড়ে। প্রথমে কয়েক বস্তা নিয়ে <a href="/vutta-silage-prothombar-khawano-rules" class="font-semibold text-[#0b6a3e] underline underline-offset-4">৭ দিনের নিয়মে</a> গরুকে অভ্যাস করান, তারপর প্রয়োজনমতো নিয়মিত অর্ডার দিন।`],
+    [`সাইলেজের মান ভালো কি না কীভাবে বুঝব?`, `বস্তার বাইরে ফুটো, ফোলা বা ভেজা দাগ নেই, খোলার পর গন্ধ টক-মিষ্টি, রং ভুট্টার স্বাভাবিক সবুজ-হলুদ এবং ভেতরে ঠান্ডা, এগুলোই ভালো সাইলেজের লক্ষণ। গরম, বাসি বা পচা গন্ধ পেলে সেই বস্তা খাওয়াবেন না, ছবিসহ আমাদের জানান। বিস্তারিত আছে <a href="/blog/silage-mano-jachai" class="font-semibold text-[#0b6a3e] underline underline-offset-4">মান যাচাইয়ের ৬টি পরীক্ষায়</a>।`],
+  ];
+  const faqText = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const faqJsonLd = faqItems.map(([q, a]) => `{"@type":"Question","name":${JSON.stringify(faqText(q))},"acceptedAnswer":{"@type":"Answer","text":${JSON.stringify(faqText(a))}}}`).join(',\n          ');
   const nearLinks = d.near.map((s) => `<a href="/area/silage-${s}" class="font-semibold text-[#0b6a3e] underline underline-offset-4">${bySlug[s].name}</a>`).join(', ');
 
   return `<!DOCTYPE html>
@@ -202,12 +212,7 @@ function page(d) {
       {
         "@type":"FAQPage",
         "mainEntity":[
-          {"@type":"Question","name":"${d.loc} কি ভুট্টা সাইলেজ ডেলিভারি হয়?","acceptedAnswer":{"@type":"Answer","text":"হ্যাঁ, খামারভেস্ট সাইলেজ ${d.name} জেলার সব উপজেলায় হোম ডেলিভারি দেয়। WhatsApp-এ (+880 1334-211984) নাম, ঠিকানা ও বস্তার সংখ্যা লিখে পাঠালেই অর্ডার হয়ে যায়।"}},
-          {"@type":"Question","name":"${d.loc} ডেলিভারি চার্জ কত?","acceptedAnswer":{"@type":"Answer","text":"পরিবহন খরচ ঠিকানার দূরত্ব ও বস্তার সংখ্যাভেদে আলাদা হয়। অর্ডারের পর কনফার্মেশন কলে ডেলিভারিসহ মোট খরচ আগেই জানিয়ে দেওয়া হয়, পরে বাড়তি কিছু চাওয়া হয় না।"}},
-          {"@type":"Question","name":"কত দিনে পৌঁছায়?","acceptedAnswer":{"@type":"Answer","text":"অর্ডার কনফার্ম করার সময়ই ডেলিভারির তারিখ জানিয়ে দেওয়া হয়। এলাকা ও পরিমাণ অনুযায়ী তারিখ ঠিক হয়।"}},
-          {"@type":"Question","name":"টাকা কীভাবে দিতে হয়?","acceptedAnswer":{"@type":"Answer","text":"পণ্য হাতে পেয়ে, বস্তা ও মান দেখে তারপর টাকা দেবেন: নগদে (ক্যাশ অন ডেলিভারি), অথবা খামারভেস্টের নিজের নামের ব্যাংক অ্যাকাউন্টে ট্রান্সফার করে। আগে কোনো টাকা দিতে হয় না।"}},
-          {"@type":"Question","name":"সর্বনিম্ন কত বস্তা নিতে হয়?","acceptedAnswer":{"@type":"Answer","text":"কোনো ন্যূনতম অর্ডার নেই, এক বস্তাও নেওয়া যায়। তবে পরিবহন খরচ দূরত্ব ও পরিমাণভেদে আলাদা, তাই দূরের জেলায় অল্প বস্তায় কেজিপ্রতি পরিবহন খরচ বেশি পড়ে। এলাকার কয়েকজন মিলে অর্ডার করলে খরচ ভাগ হয়ে যায়।"}},
-          {"@type":"Question","name":"সাইলেজের মান ভালো কি না কীভাবে বুঝব?","acceptedAnswer":{"@type":"Answer","text":"বস্তার বাইরে ফুটো, ফোলা বা ভেজা দাগ নেই, খোলার পর গন্ধ টক-মিষ্টি, রং ভুট্টার স্বাভাবিক সবুজ-হলুদ এবং ভেতরে ঠান্ডা, এগুলোই ভালো সাইলেজের লক্ষণ। গরম, বাসি বা পচা গন্ধ পেলে সেই বস্তা খাওয়াবেন না, ছবিসহ আমাদের জানান।"}}
+          ${faqJsonLd}
         ]
       }
     ]
@@ -288,10 +293,7 @@ ${d.upazilas ? `      <h2 id="upazila" class="mt-9 text-2xl font-bold text-[#123
 
       <h2 class="mt-9 text-2xl font-bold text-[#123b28]">${d.loc} ডেলিভারি নিয়ে সাধারণ প্রশ্ন</h2>
       <div class="mt-4 space-y-3">
-        <details class="rounded-xl border border-[#184d32]/10 bg-white p-5" open><summary class="block cursor-pointer py-2 font-bold text-[#0b6a3e]">${gen(d.name)} সব উপজেলায় কি ডেলিভারি হয়?</summary><p class="mt-2 text-[#33483a]">হ্যাঁ। WhatsApp-এ ঠিকানা জানালে আপনার উপজেলা-গ্রামসহ মোট খরচ জানিয়ে দেওয়া হয়।</p></details>
-        <details class="rounded-xl border border-[#184d32]/10 bg-white p-5"><summary class="block cursor-pointer py-2 font-bold text-[#0b6a3e]">ডেলিভারি চার্জ কত?</summary><p class="mt-2 text-[#33483a]">দূরত্ব ও বস্তার সংখ্যাভেদে আলাদা। কনফার্মেশন কলে আগেই মোট খরচ বলা হয়, পরে বাড়তি কিছু নেই। এলাকার কয়েকজন মিলে অর্ডার করলে খরচ ভাগ হয়ে যায়; হিসাবের উদাহরণ আছে <a href="/blog/silage-poribohon-khoroch" class="font-semibold text-[#0b6a3e] underline underline-offset-4">পরিবহন খরচের গাইডে</a>।</p></details>
-        <details class="rounded-xl border border-[#184d32]/10 bg-white p-5"><summary class="block cursor-pointer py-2 font-bold text-[#0b6a3e]">আগে অল্প নিয়ে পরীক্ষা করা যাবে?</summary><p class="mt-2 text-[#33483a]">যাবে, কোনো ন্যূনতম অর্ডার নেই, এক বস্তাও নেওয়া যায়। দূরের জেলায় অল্প বস্তায় পরিবহন খরচ তুলনায় বেশি পড়ে। প্রথমে কয়েক বস্তা নিয়ে <a href="/vutta-silage-prothombar-khawano-rules" class="font-semibold text-[#0b6a3e] underline underline-offset-4">৭ দিনের নিয়মে</a> গরুকে অভ্যাস করান, তারপর প্রয়োজনমতো নিয়মিত অর্ডার দিন।</p></details>
-        <details class="rounded-xl border border-[#184d32]/10 bg-white p-5"><summary class="block cursor-pointer py-2 font-bold text-[#0b6a3e]">সাইলেজের মান ভালো কি না কীভাবে বুঝব?</summary><p class="mt-2 text-[#33483a]">বস্তার বাইরে ফুটো, ফোলা বা ভেজা দাগ নেই, খোলার পর গন্ধ টক-মিষ্টি, রং ভুট্টার স্বাভাবিক সবুজ-হলুদ এবং ভেতরে ঠান্ডা, এগুলোই ভালো সাইলেজের লক্ষণ। গরম, বাসি বা পচা গন্ধ পেলে সেই বস্তা খাওয়াবেন না, ছবিসহ আমাদের জানান। বিস্তারিত আছে <a href="/blog/silage-mano-jachai" class="font-semibold text-[#0b6a3e] underline underline-offset-4">মান যাচাইয়ের ৬টি পরীক্ষায়</a>।</p></details>
+        ${faqItems.map(([q, a], i) => `<details class="rounded-xl border border-[#184d32]/10 bg-white p-5"${i === 0 ? ' open' : ''}><summary class="block cursor-pointer py-2 font-bold text-[#0b6a3e]">${q}</summary><p class="mt-2 text-[#33483a]">${a}</p></details>`).join('\n        ')}
       </div>
 
       <p class="mt-6 text-[#456451]">সাইলেজ নিয়ে আরও প্রশ্ন? খামারিদের <a href="${FBG}" target="_blank" rel="noopener" data-cta="fb_group" class="font-semibold text-[#0b6a3e] underline underline-offset-4">Silage BD ফেসবুক গ্রুপে</a> জিজ্ঞেস করুন।</p>
