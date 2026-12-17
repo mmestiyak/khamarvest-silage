@@ -7,6 +7,7 @@ import { join } from 'node:path';
 // Price comes from scripts/product.json so 33 generated pages can never drift
 // from it. Change it with `npm run set-price`, never by hand.
 import { CALL_TEL } from './contact.mjs';
+import { isNoindexDistrict } from './area-noindex.mjs';
 import { product } from './product.mjs';
 import { wrapWithBase } from './basewrap.mjs';
 import { readFileSync } from 'node:fs';
@@ -177,7 +178,7 @@ function page(d) {
   <title>${title}</title>
   <meta name="description" content="${desc}">
   <meta name="keywords" content="${d.name} সাইলেজ, ${d.loc} সাইলেজ কোথায় পাওয়া যায়, সাইলেজ ${d.name}, ${d.name} গরুর খাদ্য, ভুট্টা সাইলেজ ${d.name}, silage ${d.en.toLowerCase()}, খামারভেস্ট সাইলেজ">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="${isNoindexDistrict(d.slug) ? 'noindex, follow' : 'index, follow'}">
   <link rel="canonical" href="${url}">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="bn_BD">

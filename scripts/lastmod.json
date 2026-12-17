@@ -27,37 +27,17 @@
     "date": "2026-12-01",
     "hash": "ed1dfca162dbea61"
   },
-  "/area/silage-chapainawabganj": {
-    "date": "2026-12-01",
-    "hash": "375f53ec847bb8ed"
-  },
   "/area/silage-chattogram": {
     "date": "2026-12-01",
     "hash": "4e98a9a386e2079c"
-  },
-  "/area/silage-chuadanga": {
-    "date": "2026-12-01",
-    "hash": "0e2cc27cd59f052c"
-  },
-  "/area/silage-coxsbazar": {
-    "date": "2026-12-01",
-    "hash": "d7c9a308a2c7b8f5"
   },
   "/area/silage-cumilla": {
     "date": "2026-12-01",
     "hash": "292848e11d6336d8"
   },
-  "/area/silage-dhaka": {
-    "date": "2026-12-01",
-    "hash": "af4351627e439f70"
-  },
   "/area/silage-dinajpur": {
     "date": "2026-12-01",
     "hash": "0a0393ffcc6d12e1"
-  },
-  "/area/silage-faridpur": {
-    "date": "2026-12-01",
-    "hash": "3075f6f8933a8697"
   },
   "/area/silage-gaibandha": {
     "date": "2026-12-01",
@@ -67,10 +47,6 @@
     "date": "2026-12-01",
     "hash": "51bf4ef5001ce3af"
   },
-  "/area/silage-habiganj": {
-    "date": "2026-12-01",
-    "hash": "9338bda11f5807a5"
-  },
   "/area/silage-jamalpur": {
     "date": "2026-12-01",
     "hash": "e638cdba1d7ce461"
@@ -78,14 +54,6 @@
   "/area/silage-jashore": {
     "date": "2026-12-01",
     "hash": "bf6fe24c398caf1f"
-  },
-  "/area/silage-jhenaidah": {
-    "date": "2026-12-01",
-    "hash": "65646612914b816b"
-  },
-  "/area/silage-joypurhat": {
-    "date": "2026-12-01",
-    "hash": "b2af52dd9f355d5c"
   },
   "/area/silage-khulna": {
     "date": "2026-12-01",
@@ -103,17 +71,9 @@
     "date": "2026-12-01",
     "hash": "a70a9b57a49d60e6"
   },
-  "/area/silage-lalmonirhat": {
-    "date": "2026-12-01",
-    "hash": "bfbcf6046e7e000b"
-  },
   "/area/silage-manikganj": {
     "date": "2026-12-01",
     "hash": "081c34882156e53e"
-  },
-  "/area/silage-meherpur": {
-    "date": "2026-12-01",
-    "hash": "036dad5a7b977427"
   },
   "/area/silage-mymensingh": {
     "date": "2026-12-01",
@@ -127,10 +87,6 @@
     "date": "2026-12-01",
     "hash": "d443434c5a74285f"
   },
-  "/area/silage-netrokona": {
-    "date": "2026-12-01",
-    "hash": "5c48d5024f48a86f"
-  },
   "/area/silage-nilphamari": {
     "date": "2026-12-01",
     "hash": "c2865f09a8b6a778"
@@ -143,10 +99,6 @@
     "date": "2026-12-14",
     "hash": "e188c5e525e13acf"
   },
-  "/area/silage-panchagarh": {
-    "date": "2026-12-01",
-    "hash": "e5fc08d44f2fb74c"
-  },
   "/area/silage-rajshahi": {
     "date": "2026-12-01",
     "hash": "46632639c1e06012"
@@ -154,14 +106,6 @@
   "/area/silage-rangpur": {
     "date": "2026-12-01",
     "hash": "3442f751b7cccb53"
-  },
-  "/area/silage-satkhira": {
-    "date": "2026-12-01",
-    "hash": "7455d45e0b0210fc"
-  },
-  "/area/silage-sherpur": {
-    "date": "2026-12-01",
-    "hash": "d001dbe3064d5b55"
   },
   "/area/silage-sirajganj": {
     "date": "2026-12-01",

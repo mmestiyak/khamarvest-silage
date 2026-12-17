@@ -13,6 +13,7 @@ import { evaluate, MARKER } from './calc.mjs';
 import { parse as parseFaq } from './faq.mjs';
 import { cssHash } from './css-version.mjs';
 import { bareNumbers } from './link-contact.mjs';
+import { NOINDEX_DISTRICTS } from './area-noindex.mjs';
 const CSS_V = await cssHash();
 
 const root = process.cwd();
@@ -79,6 +80,15 @@ const NOT_PUBLIC = new Set(['blog/article-template.html', 'gmb-cover-photo.html'
 // 404.html is served by Cloudflare for unknown paths: intentionally noindex,
 // no canonical and absent from the sitemap, so it skips the SEO page rules and
 // gets its own assertions at the bottom of this file instead.
+// District pages (owner decision 2026-12-17, see scripts/area-noindex.mjs): the
+// 14 in NOINDEX_DISTRICTS are noindex, follow with a self canonical (like
+// /guide-book) and stay out of sitemap/llms/IndexNow; the rest are indexable.
+// KNOWN_DISTRICTS is the explicit allow-list: owner rule, no NEW district pages
+// until the kept ones have real local details, so a new slug fails the checker
+// until someone adds it here on purpose.
+const KNOWN_DISTRICTS = new Set(('bogura pabna sirajganj natore rangpur dinajpur mymensingh tangail dhaka gazipur kushtia jashore khulna satkhira cumilla noakhali chattogram coxsbazar rajshahi naogaon joypurhat gaibandha nilphamari kurigram lalmonirhat thakurgaon jamalpur kishoreganj brahmanbaria sylhet habiganj faridpur barishal chapainawabganj panchagarh sherpur netrokona manikganj jhenaidah chuadanga meherpur bagerhat').split(' '));
+const areaSlug = (file) => file.match(/^area\/silage-(.+)\.html$/)?.[1];
+const isNoindexArea = (file) => NOINDEX_DISTRICTS.includes(areaSlug(file));
 const UTILITY = new Set(['guide-book.html', '404.html', 'form.html', 'courier.html', 'review.html']);
 // Generated, checked as a page but not as an article.
 const GENERATED = new Set(['blog/index.html']);
@@ -241,7 +251,9 @@ for (const file of files) {
 
   const robots = pick(/<meta name="robots" content="([^"]*)"/i);
   if (!robots) err(file, 'no meta robots');
-  else if (/noindex/i.test(robots)) err(file, 'still set to noindex');
+  else if (areaSlug(file) !== undefined && isNoindexArea(file)) {
+    if (!/noindex/i.test(robots) || !/follow/i.test(robots) || /nofollow/i.test(robots)) err(file, `district is in NOINDEX_DISTRICTS, so robots must be "noindex, follow" (got "${robots}")`);
+  } else if (/noindex/i.test(robots)) err(file, 'still set to noindex');
 
   const canonical = pick(/<link rel="canonical" href="([^"]*)"/i);
   if (!canonical) err(file, 'no canonical');
@@ -363,6 +375,7 @@ for (const url of sitemapUrls) {
 }
 for (const [canonical, file] of canonicals) {
   if (GENERATED.has(file)) continue;
+  if (isNoindexArea(file)) continue; // checked below: must be ABSENT
   if (!sitemapUrls.includes(canonical)) errors.push(`sitemap.xml: missing ${canonical} (${file}). Run npm run build:blog`);
 }
 
@@ -386,6 +399,33 @@ for (const name of LLMS_FILES) {
 }
 const llms = llmsText['llms.txt'];
 const llmsFull = llmsText['llms-full.txt'];
+
+// District indexation split (owner 2026-12-17): the 14 noindexed districts are absent
+// from sitemap and llms files, the others are indexable and in the sitemap, and the
+// set of district pages is closed (no new ones until the kept ones get real details).
+{
+  const areaFiles = files.filter((f) => areaSlug(f) !== undefined);
+  for (const f of areaFiles) {
+    const slug = areaSlug(f);
+    if (!KNOWN_DISTRICTS.has(slug)) errors.push(`${f}: new district page. Owner rule: no new district pages until the kept ones have real local details (see AGENTS.md). Add "${slug}" to KNOWN_DISTRICTS in scripts/check-site.mjs only with the owner's go-ahead`);
+  }
+  for (const slug of KNOWN_DISTRICTS) if (!areaFiles.includes(`area/silage-${slug}.html`)) errors.push(`area/silage-${slug}.html: known district page is missing`);
+  for (const slug of NOINDEX_DISTRICTS) if (!KNOWN_DISTRICTS.has(slug)) errors.push(`NOINDEX_DISTRICTS: "${slug}" is not a known district`);
+  if (NOINDEX_DISTRICTS.length !== 14) errors.push(`NOINDEX_DISTRICTS has ${NOINDEX_DISTRICTS.length} slugs, the 2026-12-17 owner decision is 14`);
+  for (const f of areaFiles) {
+    const slug = areaSlug(f);
+    const url = `${site}/area/silage-${slug}`;
+    const mapped = sitemapUrls.includes(url);
+    if (NOINDEX_DISTRICTS.includes(slug)) {
+      if (mapped) errors.push(`sitemap.xml: lists noindexed district ${url}`);
+      for (const [name, text] of Object.entries(llmsText)) if (new RegExp(`area/silage-${slug}(?![\\w-])`).test(text) || new RegExp(`slug:[^\\n]*\\b${slug}\\b`).test(text)) errors.push(`${name}: lists noindexed district ${slug}`);
+    } else {
+      if (!mapped) errors.push(`sitemap.xml: missing indexable district ${url}`);
+      if (/noindex/i.test(await readFile(join(DIST, f), 'utf8').then((h) => h.match(/<meta name="robots" content="([^"]*)"/i)?.[1] || ''))) errors.push(`${f}: indexable district is noindex (remove it from NOINDEX_DISTRICTS or fix the page)`);
+    }
+  }
+}
+
 for (const [name, text] of Object.entries(llmsText)) {
   if (/[—–]/.test(text)) errors.push(`${name}: contains an em or en dash`);
   for (const phrase of PROMISED_EARNINGS) {

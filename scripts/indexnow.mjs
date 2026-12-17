@@ -12,6 +12,7 @@
 // MUST contain exactly this key. npm run check asserts that.
 import { execSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
+import { isNoindexDistrict } from './area-noindex.mjs';
 
 export const INDEXNOW_KEY = 'a7f3c9e1b2d84f6a9c0e5d7b3f1a8c2e';
 const site = 'https://silage.khamarvest.com';
@@ -39,6 +40,7 @@ async function changedUrls(before, after) {
     if (!/^src\/pages\/.*\.astro$/.test(file)) continue;
     const page = file.replace(/^src\/pages\//, '').replace(/\.astro$/, '');
     if (NOT_PUBLIC.has(page)) continue;
+    if (/^area\/silage-/.test(page) && isNoindexDistrict(page.replace(/^area\/silage-/, ''))) continue; // noindexed district
     urls.add(toUrl(page));
   }
   // llms.txt (the short index) and llms-full.txt (per-guide summaries) are
