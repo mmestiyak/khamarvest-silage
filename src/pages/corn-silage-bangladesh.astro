@@ -50,6 +50,24 @@ import Base from '../layouts/Base.astro';
         "@type": "Organization",
         "name": "খামারভেস্ট (Khamarvest)",
         "url": "https://silage.khamarvest.com/",
+        "logo": "https://silage.khamarvest.com/favicon-512.png",
+        "sameAs": [
+          "https://www.facebook.com/khamarvestSilage/",
+          "https://www.youtube.com/@khamarvest"
+        ],
+        "contactPoint": [
+          {
+            "@type": "ContactPoint",
+            "telephone": "+8801334211984",
+            "contactType": "sales",
+            "url": "https://wa.me/8801334211984",
+            "areaServed": "BD",
+            "availableLanguage": [
+              "Bengali",
+              "English"
+            ]
+          }
+        ],
         "address": {
           "@type": "PostalAddress",
           "addressLocality": "Bogura",
@@ -200,7 +218,7 @@ import Base from '../layouts/Base.astro';
           "name": "What is the price of corn silage in Bangladesh?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Khamarvest Silage sells corn (maize) silage at BDT 8.50 per kg, packed in 50 kg airtight bags at BDT 425 per bag. Transport is charged separately and quoted for each order. The price per kg is the same for every order size. By the tonne, the price is the per-kg price times 1,000, with truck fare extra."
+            "text": "Khamarvest Silage sells corn (maize) silage at BDT 8.50 per kg, packed in 50 kg airtight bags at BDT 425 per bag. Transport is charged separately and quoted for each order. The price per kg is the same for every order size. By the tonne, the price is the per-kg price times 1,000 (BDT 8,500 per tonne), with truck fare extra."
           }
         },
         {
@@ -297,7 +315,7 @@ import Base from '../layouts/Base.astro';
       <div class="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14 lg:py-18">
         <p class="text-sm font-bold tracking-wide text-[#147447]">Khamarvest Silage · Bogura, Bangladesh</p>
         <h1 class="mt-4 max-w-4xl text-[31px] font-bold leading-[1.2] tracking-tight text-[#123b28] sm:text-5xl sm:leading-[1.2]">Corn Silage Price in Bangladesh: BDT 8.50 per kg</h1>
-        <p class="mt-5 max-w-3xl text-lg leading-8 text-[#456451] sm:text-xl sm:leading-9">Khamarvest Silage sells corn (maize) silage at <strong class="text-[#123b28]">BDT 8.50 per kg</strong>, in 50 kg airtight bags at <strong class="text-[#123b28]">BDT 425</strong>. It is made in Bogura district, around Sherpur, Dhunat and Shahjahanpur, ordered on WhatsApp and paid for on delivery. Transport is quoted separately for each order.</p>
+        <p class="mt-5 max-w-3xl text-lg leading-8 text-[#456451] sm:text-xl sm:leading-9">Khamarvest Silage sells corn (maize) silage at <strong class="text-[#123b28]">BDT 8.50 per kg</strong>, in 50 kg airtight bags at <strong class="text-[#123b28]">BDT 425</strong>. It is made in Bogura district, around Sherpur, Dhunat and Shahjahanpur, ordered on WhatsApp and paid for on delivery. Transport is quoted separately for each order. By the tonne: BDT <!--=1000*price|en-->8,500<!--/=--> (per-kg price times 1,000), truck fare extra. <!-- pricesince:start -->This price has applied since 30 September 2026 (Khamarvest Silage price list).<!-- pricesince:end --></p>
         <a href="https://wa.me/8801334211984?text=Hello%2C%20I%20found%20you%20on%20the%20Corn%20Silage%20Bangladesh%20page.%20I%20would%20like%20to%20buy%20corn%20silage.%20Could%20you%20tell%20me%20the%20price%3F" data-cta="hero" target="_blank" rel="noopener" class="mt-7 inline-flex rounded-xl bg-[#0b5b38] px-6 py-3.5 text-base font-bold text-white transition hover:bg-[#094a2e]">Order on WhatsApp: +880 1334-211984</a>
         <p class="mt-4 text-base"><a href="/blog/vutta-silage-dam-koto-kothay-kinben" lang="bn" class="inline-flex min-h-11 items-center font-semibold text-[#0b6a3e] underline underline-offset-4">বাংলায় পড়ুন: সাইলেজের দাম কত, কোন দামে কী পাচ্ছেন</a></p>
         <dl class="mt-8 grid max-w-4xl gap-3 sm:grid-cols-2">
@@ -329,7 +347,7 @@ import Base from '../layouts/Base.astro';
         <ul class="mt-4 space-y-2 ml-4 list-disc">
           <li>Price: BDT 8.50 per kg.</li>
           <li>Packaging: 50 kg airtight bag at BDT 425 per bag.</li>
-          <li>Larger orders: the price per kg stays the same. A tonne is the per-kg price times 1,000, truck fare extra; see the <a href="/bulk-supply" class="font-semibold text-[#0b6a3e] underline underline-offset-4">tonne price</a>.</li>
+          <li>Larger orders: the price per kg stays the same. A tonne is the per-kg price times 1,000 (BDT <!--=1000*price|en-->8,500<!--/=-->), truck fare extra; see the <a href="/bulk-supply" class="font-semibold text-[#0b6a3e] underline underline-offset-4">tonne price</a>.</li>
           <li>Large farms buying by the tonne: see <a href="/bulk-supply" class="font-semibold text-[#0b6a3e] underline">bulk silage price per tonne</a> (in Bangla). Transport is extra.</li>
           <li>Payment: when the bags arrive, in cash or by bank transfer to the account in Khamarvest's own name. No advance is taken. No minimum order: one bag is fine, though transport per kg costs more for a small order to a distant district.</li>
           <li>Transport: not included in the price. It depends on distance and the number of bags, and the total including delivery is quoted on the confirmation call before anything is sent.</li>
@@ -495,7 +513,7 @@ import Base from '../layouts/Base.astro';
         <!-- faq:start -->
         <h2 id="faq" class="mt-11 text-2xl font-bold text-[#123b28] sm:text-3xl">Frequently asked questions</h2>
         <h3 class="mt-6 text-xl font-bold text-[#123b28]">What is the price of corn silage in Bangladesh?</h3>
-        <p class="mt-2">Khamarvest Silage sells corn (maize) silage at BDT 8.50 per kg, packed in 50 kg airtight bags at BDT 425 per bag. Transport is charged separately and quoted for each order. The price per kg is the same for every order size. By the tonne, the price is the per-kg price times 1,000, with truck fare extra.</p>
+        <p class="mt-2">Khamarvest Silage sells corn (maize) silage at BDT 8.50 per kg, packed in 50 kg airtight bags at BDT 425 per bag. Transport is charged separately and quoted for each order. The price per kg is the same for every order size. By the tonne, the price is the per-kg price times 1,000 (BDT <!--=1000*price|en-->8,500<!--/=--> per tonne), with truck fare extra.</p>
         <h3 class="mt-6 text-xl font-bold text-[#123b28]">Where can I buy corn silage in Bangladesh?</h3>
         <p class="mt-2">Directly from the producer. Khamarvest Silage is made mainly in Bogura district, around the Sherpur, Dhunat and Shahjahanpur upazilas, and is ordered only on WhatsApp at <a href="https://wa.me/8801334211984" class="font-medium underline">+880 1334-211984</a>. There are no shops, depots, branches or dealers in any district, so check before paying anyone who shows you a Khamarvest shop or depot.</p>
         <h3 class="mt-6 text-xl font-bold text-[#123b28]">Do you deliver corn silage to Dhaka?</h3>
